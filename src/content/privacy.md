@@ -10,11 +10,12 @@ summary: what personal data we collect from visitors, donors, volunteers, people
 draft: false
 draftNote: This policy is a draft and may change.
 # change this whenever the policy changes (see "Changes to this policy")
-effectiveDate: "28 October 2026"
+effectiveDate: "3 December 2026"
 lede: >-
-  This policy explains what personal data Proud Indian collects, why we collect it, who we share it with and what
-  you can ask us to do with it. It covers this website, our volunteer dashboard at dash.proudindian.ngo, Proud Indian
-  in ChatGPT, Claude and other AI assistants, donations made through our Razorpay page, and our programmes.
+  This policy explains what personal data Proud Indian collects, why we collect it, who we share it with, how long we
+  keep it and what you can ask us to do with it. It covers this website, our volunteer dashboard at
+  dash.proudindian.ngo, Proud Indian in ChatGPT, Claude and other AI assistants, donations made through our Razorpay
+  page, and our programmes.
 ---
 
 ## Who we are
@@ -24,6 +25,8 @@ Proud Indian is a volunteer-run charitable trust in Bengaluru, registered under 
 For the personal data described here, Proud Indian is the Data Fiduciary under India's Digital Personal Data Protection Act, 2023 (the DPDP Act). That means we decide why and how the data is used, and we are responsible for it.
 
 To ask a question about your data or to use any of your rights, write to connect@proudindian.ngo. You can also call or WhatsApp us on +91 99864 31321, or write to the registered office above.
+
+This policy is in English. If you would like it in Kannada or another language listed in the Eighth Schedule to the Constitution, write to connect@proudindian.ngo and we will send it to you.
 
 ## What we collect
 
@@ -42,6 +45,7 @@ We also use PostHog, an analytics service, to see how the site is used so we can
 - the address and title of each page you view, and the page you came from;
 - how long you stay on a page and how far down you scroll;
 - the links and buttons you click, with their text, and where on the page you click (never anything you type);
+- how quickly the page loaded and responded;
 - your browser, operating system, device type, screen size and language.
 
 PostHog sets no cookies and stores nothing in your browser. To group the pages of one visit, PostHog's servers combine your IP address and browser details with a random value that is replaced every day, and keep only the result. PostHog does not store your IP address and does not look up your location. Because the value changes daily, we cannot recognise you on another day or on other websites, and we cannot link this data to your name, your email or a dashboard account. We don't record your screen, and we use this data only in totals, never to make decisions about a person. PostHog stores it in the United States under its own [privacy policy](https://posthog.com/privacy).
@@ -56,30 +60,40 @@ Links to Google Maps, our social media pages, the dashboard and Razorpay take yo
 
 ### If you donate
 
-Donations go through a Razorpay payment page. The form asks for:
+Donations go through a Razorpay payment page, which shows a short privacy notice in its terms. The form asks for:
 
 - your name, email address and phone number;
-- your city and pincode, and optionally your address;
-- optionally, your PAN, if you want an 80G receipt for a tax deduction;
+- your address, city and pincode, which income-tax law requires for the donations we report;
+- optionally, your PAN, if you want an 80G certificate for a tax deduction;
 - the amount you give.
 
-You pay by card, UPI, net banking or another method on Razorpay's page. Your card, UPI and bank details go to Razorpay and its payment partners. Proud Indian does not see or store them. We receive your donor details and a record of the payment (amount, date, status and Razorpay's reference numbers).
+You pay by card, UPI, net banking or another method on Razorpay's page. Your card, UPI and bank details go to Razorpay and its payment partners. Proud Indian does not see or store them. We receive your donor details and a record of the payment (amount, date, status and Razorpay's reference numbers). We also record that you gave us these details on that page, and which version of its notice you saw.
 
-We use these to email your donation receipt and 80G certificate, to answer questions about your donation, and to meet our duties under the Income Tax Act, 1961. Those duties include reporting donations to the Income Tax Department in Form 10BD and issuing donation certificates in Form 10BE, which need your name, address and PAN.
+We use these to email your donation receipt, to answer questions about your donation, and to meet our duties under the Income-tax Act, 2025. Those duties include reporting donations to the Income Tax Department in Form 113 (formerly Form 10BD), from which the department issues donation certificates in Form 114 (formerly Form 10BE). These need your name, address and PAN. Without a PAN we can't report your donation for an 80G deduction.
+
+We send donors only receipts and messages about their donation. We don't send fundraising appeals or newsletters, and we would ask for your agreement first if we ever wanted to.
 
 After you pay, Razorpay sends you back to our thank-you page. If Razorpay adds your payment ID to that page's address, the page shows it to you so you can quote it if you write to us. The page doesn't store it or send it anywhere.
+
+If you give by bank transfer, cheque or cash, or through a platform such as give.do (GiveIndia), we keep the same kind of donor record from what you or the platform give us.
 
 Razorpay handles your payment under its own [privacy policy](https://razorpay.com/privacy/).
 
 ### If you volunteer through the dashboard
 
-You sign up at dash.proudindian.ngo to volunteer. Volunteer accounts are for people aged 18 and over. When you register, we ask for your name, email address, phone number and gender, ask you to confirm that you are 18 or older, and you choose a password. We store the password only in hashed form, so nobody at Proud Indian can read it. If you sign up from a link for a particular group or event, we note that too.
+You sign up at dash.proudindian.ngo to volunteer. Volunteer accounts are for people aged 18 and over. When you register, we ask for your name, email address and phone number, you choose a password, and you confirm that you are 18 or older. We store the password only in hashed form, so nobody at Proud Indian can read it. We don't ask for your date of birth or your gender. If you sign up from a link for a particular group or event, we note that too.
 
-We don't ask for your date of birth, and we don't store your confirmation that you are 18 or older. We ask for your gender only to choose the style of your default cartoon avatar (see below). You can change it in the dashboard's settings.
+When you sign up, you see a short notice and agree to us using your details to run your volunteer account. We record that agreement, your confirmation that you are 18 or older, and the version of the notice you saw. Some uses are your choice, and we ask about each one separately:
 
-We use your phone number for WhatsApp messages and for adding you to the WhatsApp groups of your teams and events. We check whether the number you gave is registered on WhatsApp so we know whether to message you there.
+- **WhatsApp groups.** At sign-up you choose whether we add you to the WhatsApp groups of your teams and events. Other members of a group can see your phone number. You can volunteer without joining any group.
+- **Dashboard analytics.** The dashboard asks whether we may measure how you use it, to improve it. It sends nothing to our analytics service until you agree.
+- **Photos of you.** The first time you open an event you have joined, the dashboard asks whether photos of you taken at events may appear on our website and social media.
 
-<!-- NOTE: if the dashboard ever stops needing gender, stop collecting it and update this section (DPDP data minimisation). -->
+You can change any of these answers at any time in the dashboard under Settings > Privacy (see [Withdrawing consent](#withdrawing-consent)). We keep a record of each answer and when you gave it.
+
+If you signed up before December 2026, the dashboard asks you once to agree to the current notice and to answer these questions. Until you do, you can't use the dashboard.
+
+We use your phone number for WhatsApp messages about your teams and events, and, if you said yes, to add you to their WhatsApp groups. We check whether the number you gave is registered on WhatsApp so we know whether to message you there. If you said yes to groups but haven't joined one, we remind you after 7 days, and after 30 days we pause your account until you join one or tell us you'd rather not be in groups.
 
 While you use the dashboard, we also keep:
 
@@ -89,14 +103,15 @@ While you use the dashboard, we also keep:
 - your answers to event polls on WhatsApp, matched to your phone number;
 - feedback, updates and event photos you post;
 - your notification settings for email, WhatsApp and the in-app inbox;
+- your acknowledgement of policies such as our child-safeguarding policy, where a role needs it;
 - a record of the actions you take in the dashboard, with your name and role, so we can trace changes;
-- sign-in details: your session, the IP address you signed in from and your browser type.
+- sign-in details: your session, the IP address you signed in from, your browser type and when you last signed in.
 
-If you don't upload a photo, the dashboard shows a picture from Gravatar if your email address has one, or else a generated cartoon avatar from DiceBear. To do this it sends Gravatar a scrambled (hashed) form of your email address, and your browser loads the cartoon from DiceBear using a scrambled code and style options that follow the gender you chose. Neither service receives your email address in readable form.
+If you don't upload a photo, the dashboard shows a cartoon avatar that our own server generates from a scrambled (hashed) form of your email address. No other service receives your email address for this.
 
-If you claim a reimbursement or an advance for programme costs, we keep the claim, its line items, your bills and receipts, approval screenshots, and the bank account the money should go to (account holder name, account number and IFSC code). We need these to pay you and to keep proper accounts.
+If you claim a reimbursement or an advance for programme costs, we keep the claim, its line items, your bills and receipts, approval screenshots, and the bank account or UPI ID the money should go to (account holder name, account number and IFSC code). We store account numbers and UPI IDs encrypted, and show them in full only to the finance team when they pay you. We need these to pay you and to keep proper accounts.
 
-The dashboard sends page views and error reports to PostHog, an analytics service, linked to your account ID and role. Session recording is turned off. PostHog stores this data in the United States. We use it to find and fix problems.
+If you agree to dashboard analytics, the dashboard sends PostHog the pages you view (as page types, not full addresses), the buttons you press and where on the page you click, linked to your account ID and role. It doesn't send your IP address, and session recording is off. PostHog stores this data in the United States. When something goes wrong on our server, we send PostHog an error report without your account ID, whether or not you agreed to analytics, so we can fix it.
 
 ### If you use Proud Indian in ChatGPT or Claude
 
@@ -106,7 +121,7 @@ What you type in the chat goes to OpenAI (for ChatGPT) or Anthropic (for Claude)
 
 Without an account, the assistant can tell you about Proud Indian, list upcoming public sessions and give you the link to our donation page. None of this sends us anything about you.
 
-If you ask the assistant to sign you up for a session, it sends us your name, email address and phone number, your confirmation that you are 18 or older, and the session you chose. That is all: not your gender, and nothing else from your chat. With these we:
+If you ask the assistant to sign you up for a session, it sends us your name, email address and phone number, your confirmation that you are 18 or older, and the session you chose. That is all: nothing else from your chat. With these we:
 
 - create a dashboard account for you, with no password, that stays unverified until you confirm your email address;
 - email you a link to confirm it;
@@ -114,7 +129,7 @@ If you ask the assistant to sign you up for a session, it sends us your name, em
 
 <!-- NOTE: an account made through an assistant and never confirmed is kept like any other account. If the dashboard starts deleting unconfirmed accounts after a set time, say so here and under "How long we keep it". -->
 
-Once you confirm, the account and your session request are like any other volunteer's, and you set your own password. Everything under [If you volunteer through the dashboard](#if-you-volunteer-through-the-dashboard) then applies.
+Once you confirm, you set your own password and the dashboard asks you the same questions as any new volunteer. Everything under [If you volunteer through the dashboard](#if-you-volunteer-through-the-dashboard) then applies.
 
 If you already have an account, you can connect it to the assistant. You sign in on our own page at dash.proudindian.ngo and approve the connection there, so the assistant never sees your password. The assistant can then list your own session requests and ask to join a session for you; the team lead still approves it. For each connection we store the assistant's registered details (its name and the addresses it uses to connect), your approval, and hashed forms of the access and refresh tokens the assistant uses. An access token works for one hour, and a refresh token for 30 days.
 
@@ -125,19 +140,23 @@ What our tools send back, such as the list of sessions or your own session reque
 Kalakriti is our yearly arts festival for children. To run it we keep:
 
 - for each child taking part: name, date of birth, gender, the centre that registered them, the competitions they enter, any music files for their performance, and event-day records such as pickup, check-in, meals, attendance, drop-off and results;
-- for the centre coordinators (Guardians) who register children: name, email address and phone number, and a dashboard login;
+- for the centre coordinators who register children: name, email address and phone number, and a dashboard login;
 - for judges and guests: name, phone number and optional email address;
 - for drivers on transport routes: name and phone number.
 
-Children are registered by their partner centre, school or care home, which we ask to check with the child's parent or guardian first. We use the date of birth only to place a child in the right age category. Each child gets an ID and a QR code for the day so volunteers can check them in and out safely. See [Children's data](#childrens-data).
+Children are registered by a coordinator at their partner centre, school or care home. We use the date of birth only to place a child in the right age category, and gender only for competitions held separately for boys and girls. Each child gets an ID and a QR code for the day so volunteers can check them in and out safely. The QR code holds only that ID. See [Children's data](#childrens-data), which explains how we are changing how a parent's consent is given.
 
 ### If you contact us
 
-If you email us (connect@, hr@ or finance@proudindian.ngo), call or WhatsApp us, or message us on social media, we receive your name, contact details and whatever you choose to tell us. We use it to reply. Our email is hosted by Purelymail. Messages on social media are also handled by those platforms under their own policies.
+If you email us (connect@, hr@ or finance@proudindian.ngo), call or WhatsApp us, or message us on social media, we receive your name, contact details and whatever you choose to tell us. We use it to reply. Our email is handled by Resend. Messages on social media are also handled by those platforms under their own policies.
 
 ### Vendors and suppliers
 
-If you supply goods or services to us, we keep your name, contact details, address, bank account details, PAN and GST number, invoices and payment records. We need these to pay you and for our accounts and tax filings.
+If you supply goods or services to us, we keep your name, contact details, address, bank account details, PAN and GST number, invoices and payment records. We store ID and bank account numbers encrypted. We need these to pay you and for our accounts and tax filings.
+
+### Trustees
+
+For our trustees we keep the details the law and our trust deed need, including PAN and Aadhaar references, which we store encrypted. Trustees sign some documents with Aadhaar eSign through Leegality.
 
 ### Children and families in our programmes
 
@@ -150,18 +169,22 @@ We process personal data for these purposes:
 | Purpose | Legal basis |
 |---|---|
 | Running volunteer accounts, events, teams and messages | Your consent, given when you sign up |
+| Adding you to WhatsApp groups | Your separate consent, which you can withdraw |
+| Measuring how the dashboard is used | Your separate consent, which you can withdraw |
+| Publishing photos of adult volunteers | Your separate consent, which you can withdraw |
 | Signing you up for a session through an AI assistant | Your consent, given when you ask the assistant to sign you up and confirm your email address |
 | Letting an AI assistant act for your account | Your consent, given when you approve the connection on our page |
-| Paying reimbursements and vendors, and keeping accounts | Your consent, and our legal duty to keep accounts |
-| Issuing donation receipts and 80G certificates | Your consent when you donate |
-| Reporting donations to the Income Tax Department (Form 10BD) | Legal obligation under the Income Tax Act, 1961 |
-| Replying to your messages | Your consent, which you give by writing to us |
-| Running Kalakriti for children | Consent of the child's parent or guardian, which we ask the partner centre to obtain |
-| Publishing photos from our programmes | Consent of the adults in them; for children, the permission we ask of a parent or guardian or the partner centre |
-| Keeping our systems secure and fixing errors | Legitimate uses allowed under the DPDP Act, and our duty to protect your data |
+| Paying reimbursements and vendors | You gave us these details so that we could pay you (section 7(a) of the DPDP Act) |
+| Issuing donation receipts | You gave us these details to donate and get a receipt (section 7(a)) |
+| Reporting donations to the Income Tax Department (Form 113) | Disclosure the law requires (section 7(d)), under the Income-tax Act, 2025 |
+| Keeping financial records for audits and tax assessments | The law requires us to keep them (sections 8(7) and 12(3)) |
+| Replying to your messages | You gave us your details by writing to us (section 7(a)) |
+| Running Kalakriti for children | Consent of the child's parent or guardian. See [Children's data](#childrens-data) for how we are putting this in place |
+| Publishing photos of children | Consent of the child's parent or guardian |
+| Keeping our systems secure, keeping sign-in and activity logs, and fixing errors | Part of running the service you signed up for, and our duty under the DPDP Rules to protect personal data and keep these logs for at least a year |
 | Counting visits and understanding how this website is used (Cloudflare Web Analytics and PostHog) | Statistical purposes: the DPDP Act does not apply to processing for statistical purposes when the data is not used to make decisions about any person (section 17(2)(b)) |
 
-The DPDP Act calls the uses that do not need fresh consent "legitimate uses". Meeting a legal obligation, such as keeping tax records, is one of them.
+Withdrawing consent stops the uses that rest on it. It doesn't stop us keeping the financial records the law requires, or reporting donations to the Income Tax Department.
 
 We do not sell personal data, and we do not use it for advertising.
 
@@ -173,71 +196,109 @@ We share personal data only with the services that help us run Proud Indian, and
 |---|---|---|
 | Razorpay and its payment partners | Donor details and payment details | To process donations |
 | netcup (Germany) | Everything the dashboard stores, our photo library, and files kept on our server | Renting us the server they run on |
-| Cloudflare | Website requests and page-view analytics; files uploaded to the dashboard (photos, bills, receipts, music) | Website hosting, visit counts (Cloudflare Web Analytics) and file storage (Cloudflare R2) |
-| Purelymail (United States) | Your email address, the emails we send you, and emails you send to our proudindian.ngo addresses | Our email: sign-up, password reset and notification emails, and our connect@, hr@ and finance@ mailboxes |
+| Cloudflare | Website requests and page-view analytics; requests to the dashboard; files uploaded to the dashboard (photos, bills, receipts, music) | Website hosting and protection, visit counts (Cloudflare Web Analytics), the bot check on sign-in and sign-up (Turnstile) and file storage (Cloudflare R2) |
+| Resend (United States) | Your email address, the emails we send you, and emails you send to our proudindian.ngo addresses | Our email: sign-up, password reset, receipt and notification emails, and our connect@, hr@ and finance@ mailboxes |
 | WhatsApp (Meta) | Your phone number and the messages and polls we send | WhatsApp notifications and team groups |
-| PostHog (United States) | Account ID, role, page views and error reports from the dashboard; the pages viewed, time on page, scrolling, clicks and browser details from this website, without IP addresses | Fixing problems and understanding use |
-| Gravatar and DiceBear | A hashed form of your email address | Showing a default profile picture |
+| PostHog (United States) | From the dashboard, if you agree: account ID, role, page types and clicks; error reports without your account ID; from this website: the pages viewed, time on page, scrolling, clicks, load speed and browser details, without IP addresses | Fixing problems and understanding use |
+| Leegality | Trustees' names, contact details and the documents they sign | Aadhaar eSign for trust documents |
 | OpenAI (ChatGPT) or Anthropic (Claude), if you use Proud Indian in their assistant | What our tools send back to your chat: session details, the donation page link, the result of a sign-up and, if you connect your account, your session requests | Answering you in the assistant you chose. They handle it under their own policies |
-| Income Tax Department | Donor name, address, PAN and donation amount | 80G reporting (Form 10BD) |
+| Income Tax Department | Donor name, address, PAN and donation amount | 80G reporting (Form 113) |
 | Courts, police or regulators | Only what a lawful order or the law requires | Legal compliance |
 
-We store event photos in Immich, a photo library that we run ourselves on our own server, so no photo-sharing company receives them. Our WhatsApp messages go out through a WhatsApp account we connect ourselves, so they pass through WhatsApp's own systems.
+We store event photos in Immich, a photo library that we run ourselves on our own server, so no photo-sharing company receives them.
+
+Some WhatsApp messages to you go through Meta's official WhatsApp Business service. Group messages, event polls and some other messages go out through a WhatsApp account that we connect ourselves, using open-source software that we run on our own server. That software is not made or approved by Meta. Either way, the messages pass through WhatsApp's own systems.
 
 Inside Proud Indian, volunteers see only what their role needs. For example, event leads see the people signed up for their events, and the finance team sees reimbursement claims.
 
 ## Where your data is stored
 
-The dashboard, its database and our Immich photo library run on a server we rent from netcup, a hosting provider in Germany. Uploaded files are stored either on that server or in Cloudflare R2 object storage. Our email, including the emails the dashboard sends, is hosted by Purelymail in the United States. Donation records are held by Razorpay and in our accounts.
+The dashboard, its database and our Immich photo library run on a server we rent from netcup, a hosting provider in Germany. Uploaded files are stored either on that server or in Cloudflare R2 object storage, in Cloudflare's Asia-Pacific region, with a nightly backup copy there too. Our email is handled by Resend in the United States. Donation records are held by Razorpay and in our accounts.
 
-This means some of your data leaves India. The dashboard data and event photos are stored in Germany. Purelymail stores our email, and PostHog stores website and dashboard analytics and error reports, in the United States. Cloudflare may process website and file requests in data centres outside India. The DPDP Act allows this except to countries the Government of India restricts. We will stop using a service if the law no longer allows the transfer.
+This means some of your data leaves India. The dashboard data and event photos are stored in Germany. Resend stores our email, and PostHog stores website and dashboard analytics and error reports, in the United States. Cloudflare may process website and file requests in data centres outside India. The DPDP Act allows this except to countries the Government of India restricts. We will stop using a service if the law no longer allows the transfer.
 
 ## How long we keep it
 
-We keep personal data until it is deleted, either because you ask us to delete it or because we no longer need it. Some records have to be kept longer by law.
+We keep personal data only as long as we need it for the purpose we collected it for, or as long as the law requires. Then we delete it, or remove what identifies you.
 
-- Volunteer accounts and your dashboard activity, such as teams, sign-ups, attendance and posts, are kept until they are deleted on request or when we no longer need them. When we delete your account, we also delete your sessions, preferences and memberships, and remove you from our WhatsApp groups.
-- Event photos are kept until they are deleted on request or when we no longer need them.
-- Kalakriti records are kept until they are deleted on request or when we no longer need them.
-- The record of dashboard actions is kept until it is deleted when we no longer need it. It keeps the name and role of the person who acted, even after their account is deleted, so that changes to money and records stay traceable.
-- Financial records, including donations, PAN details, reimbursements, bills and vendor payments, are kept for as long as the Income Tax Act and other accounting laws require us to keep them for audits and tax assessments. We can't delete these on request before that time is up.
-- In-app notifications are deleted automatically 90 days after you archive them, or 180 days after you read them.
-- Unfinished uploads are deleted after 24 hours.
-- Sign-in sessions expire after 7 days unless you keep using the dashboard.
-- An AI assistant's access token stops working after one hour, and its refresh token after 30 days. We keep the record of a connection and your approval until you ask us to remove it or your account is deleted. Deleting your account removes all its connections.
-- Emails and messages you send us are kept as long as we need them to deal with your request.
-- PostHog keeps website analytics for one year. Since it can't be linked to you, we can't find or delete your part of it on request.
+- **Volunteer accounts.** We keep your account while you use it. If you don't sign in for 3 years, we email you, and we delete your account 30 days later unless you sign in. We keep an account longer while it has a reimbursement or payment in progress.
+- **Deleted accounts.** When an account is deleted, by you or by us, we delete your sessions, notifications and preferences, your memberships, future sign-ups, saved bank accounts and your nominee, remove you from our WhatsApp groups, and delete your analytics in PostHog. Your name, email, phone and photo are removed. Past attendance, claims and payments stay in our records under "Deleted volunteer", because our accounts and event records need them.
+- **Sign-in sessions.** A session signs you out after 7 days without use. The record of each session, with its IP address and browser, is deleted after 13 months.
+- **Record of dashboard actions.** After 13 months we replace the name of the person who acted with "Name removed", except for actions on money and trust governance, which keep the name with the financial records.
+- **Answers to event polls on WhatsApp.** Deleted after 13 months.
+- **Logs of the emails and WhatsApp messages we send.** Deleted after 90 days.
+- **In-app notifications.** Deleted 90 days after you archive them, or 180 days after you read them.
+- **Unfinished uploads.** Deleted after 24 hours. A file we delete leaves our backup copy within 31 days.
+- **Financial records**, including donations, PAN details, reimbursements, bills and vendor payments. Kept for 10 years after the end of the tax year they belong to, as income-tax law requires, or longer if a tax assessment is reopened. We can't delete these on request before that time is up.
+- **Donation files we import** (from Razorpay, banks or give.do). The rows of the file itself are cleared 180 days after import; the donation and donor records follow the financial records rule above.
+- **Kalakriti.** Children's records are kept until 31 March after the festival, then deleted, except for counts that identify nobody, and a child's first name and prize where a parent or guardian agreed. Music files are deleted 30 days after the results are final. Details of coordinators, judges, guests and drivers are kept for one year after the festival, or, for coordinators, while they register children with us.
+- **Event photos.** Photos we have published stay up until you, or a child's parent or guardian, ask us to take them down. Photos we haven't published are deleted after 3 years, or after 1 year if they show children.
+- **Your requests to us**, such as a request for your data or a complaint, and our replies. Kept for 3 years after we close them.
+- **Emails and messages you send us.** Kept as long as we need them to deal with your request.
+- **AI assistant connections.** An access token stops working after one hour, and a refresh token after 30 days. We keep the record of a connection and your approval until you ask us to remove it or your account is deleted.
+- **Website analytics.** PostHog keeps these for one year. Since they can't be linked to you, we can't find or delete your part of them on request.
+
+<!-- NOTE: the Kalakriti and event-photo periods above are commitments, not yet automated in the dashboard. Build the deletion jobs (and delete or anonymise past editions) by 31 March 2027. -->
 
 ## How we protect it
 
 - All our sites use HTTPS.
 - Passwords are stored only as hashes.
+- Admins and the finance team must sign in with a code from an authenticator app as well as their password. Any volunteer can turn this on in Settings > Account.
+- Bank account numbers, UPI IDs, PAN and other ID numbers are stored encrypted and shown masked. Each time someone reveals one in full, or exports personal data, we record who and when.
 - The dashboard gives each volunteer access only to what their role needs, and it records who changed what.
 - The dashboard shows an uploaded file only to people allowed to see it, through a link that works for a few minutes.
-- Sign-in and sign-up are rate-limited to slow down password guessing. Sign-ups through an AI assistant are limited to three a day for each email address and each phone number.
+- Sign-in and sign-up are rate-limited and protected by a bot check, to slow down password guessing. Sign-ups through an AI assistant are limited to three a day for each email address and each phone number.
 - AI assistants never see your password: you sign in on our own page to connect one, and we store only hashed forms of the tokens it uses.
 - We never see your card or UPI details.
+- We back up the database and uploaded files every day.
 
-If a personal data breach affects you, we will tell you and the Data Protection Board of India, as the DPDP Act and Rules require.
+If a personal data breach affects you, we will tell you without delay by email, or by phone or WhatsApp if we don't have your email, and say what happened, what it means for you and what we are doing about it. We will also report it to the Data Protection Board of India, as the DPDP Act and Rules require.
 
-<!-- NOTE: once the R2 private-storage cutover is done and the bucket's public URL is disabled (pi-dash DEPLOYMENT.md, steps 1 to 9), the line above can say "Uploaded files are kept in private storage". -->
+<!-- NOTE: once the R2 private-storage cutover is done and the bucket's public URL is disabled (pi-dash DEPLOYMENT.md, steps 1 to 9), this section can say "Uploaded files are kept in private storage". -->
 
 ## Your rights
 
 Under the DPDP Act you can:
 
 - ask for a summary of the personal data we have about you, how we use it, and who we have shared it with;
-- correct or update it. You can edit your name, phone, gender and photo yourself in the dashboard's settings, or ask us;
-- ask us to delete it, unless the law requires us to keep it, as it does for tax and accounting records;
-- withdraw your consent at any time. This stops future use. It does not undo what we did before, and we may no longer be able to offer the service that needed it;
+- correct or update it;
+- ask us to delete it, unless the law requires us to keep it, as it does for financial records;
+- withdraw your consent at any time (see [Withdrawing consent](#withdrawing-consent));
 - nominate someone to use these rights for you if you die or become unable to act;
 - complain to our Grievance Officer, and then to the Data Protection Board of India.
 
-To use any of these rights, write to our Grievance Officer, Somasundaram A (Secretary), at connect@proudindian.ngo from the email address we know you by, or tell us how we can confirm it is you. Somasundaram A also handles requests to correct or delete your data. You can't delete your own volunteer account in the dashboard yet, so write to connect@proudindian.ngo and we will delete it for you. We usually reply within a few days.
+Volunteers can do most of this themselves in the dashboard:
 
-You can turn off email or WhatsApp notifications yourself in the dashboard's settings.
+- **See your data.** Settings > Privacy > Download my data gives you a file with everything your account holds about you, and who we share it with.
+- **Correct it.** Edit your name, phone and photo in Settings > Profile.
+- **Delete your account.** Settings > Privacy > Delete my account, confirmed with your password. If you hold an admin role, are a trustee, have no password yet, or have a reimbursement or payment in progress, write to us instead.
+- **Nominate someone.** Add their name, contact and relationship to you in Settings > Privacy > Nominee. When your nominee writes to us, we will ask them for proof, such as a death certificate or a medical certificate.
+
+For anything else, or if you aren't a volunteer, write to our Grievance Officer, Somasundaram A (Secretary), at connect@proudindian.ngo. So that we can find your data and know the request is yours, tell us:
+
+- volunteers: the email address or phone number on your account, ideally writing from that email;
+- donors: your email address, and the Razorpay payment ID or the date and amount of your donation;
+- parents and guardians of a Kalakriti participant: the child's name, centre and festival year, and your relationship to the child;
+- vendors: your business name and an invoice number.
+
+We may ask for more to confirm it is you. We aim to reply within 30 days, and always within 90 days at most.
+
+If you are the lawful guardian of an adult with a disability who can't act for themselves, you can use these rights for them. We will ask for proof of guardianship.
 
 To stop an AI assistant using your account, disconnect Proud Indian in the assistant's settings. Its tokens then stop working within the times listed in [How long we keep it](#how-long-we-keep-it). There is no page in the dashboard to remove a connection yet, so you can also write to connect@proudindian.ngo and we will remove it for you.
+
+### Withdrawing consent
+
+You can withdraw consent as easily as you gave it, in the dashboard under Settings > Privacy:
+
+- **Add me to WhatsApp groups.** Turn it off and we remove you from your teams' and events' WhatsApp groups straight away. You keep getting individual messages about your events unless you turn those off in your notification settings.
+- **Help improve the dashboard.** Turn it off and the dashboard stops sending analytics at once.
+- **Use photos of me.** Turn it off and we won't publish new photos of you. To have photos already published taken down, write to connect@proudindian.ngo.
+
+To withdraw your consent to the account itself, delete your account (see above). You can turn off email or WhatsApp notifications in your notification settings, and notification emails you can turn off have an unsubscribe link.
+
+Withdrawing consent stops future use. It doesn't undo what we did before, and we may no longer be able to offer what needed it.
 
 ## Grievances
 
@@ -247,13 +308,15 @@ Somasundaram A, Secretary, Proud Indian
 Email: connect@proudindian.ngo
 Address: No. 224, 3rd Floor, WorkFlo Ranka Junction, 80/3, Old Madras Road, KR Puram, Bengaluru 560016
 
-We usually reply within a few days, and always within the time the DPDP Rules allow. If you are not satisfied with our answer, you can complain to the Data Protection Board of India, which accepts complaints online.
+We aim to reply within 30 days, and always within 90 days at most. If you are not satisfied with our answer, you can complain to the Data Protection Board of India through its official website.
+
+<!-- NOTE: link the Board's complaint page here once its official URL is confirmed. -->
 
 ## Cookies and local storage
 
 This website sets no cookies. Cloudflare Web Analytics and PostHog, which measure how the site is used, set no cookies either and store nothing in your browser. If you press "Pause motion" in the footer, it saves one small value (`pi-motion-paused`) in your browser's local storage so the site stays still on your next visit. It never leaves your device. You can clear it by pressing the button again or by clearing your browser's site data.
 
-The dashboard at dash.proudindian.ngo uses a cookie to keep you signed in. It is needed for the dashboard to work. The dashboard also stores a PostHog identifier in a cookie and in local storage to count page views.
+The dashboard at dash.proudindian.ngo uses a cookie to keep you signed in. It is needed for the dashboard to work. If you agree to dashboard analytics, it also stores a PostHog identifier in a cookie and in local storage.
 
 Razorpay's payment page sets its own cookies under Razorpay's policy.
 
@@ -263,15 +326,15 @@ We take extra care with children's personal data, as section 9 of the DPDP Act r
 
 We hold two kinds of personal data about children.
 
-- Photos. Volunteers photograph sessions and events, and some photos of children appear on this website and our social media. We use them to show our work and to raise support. Before photos are taken or published, we ask the child's parent or guardian, or the partner centre the child comes through. On this website we never publish a child's name or school next to their photo.
-- Kalakriti records. For the festival we keep each child's name, date of birth, gender, centre, competitions and event-day records, as listed under [Kalakriti](#kalakriti). We use them only to run the festival and keep children safe on the day. The partner centre registers the child, and we ask it to check with the parent or guardian first.
+- **Photos.** Volunteers photograph sessions and events, and some photos of children appear on this website and our social media. We use them to show our work and to raise support. We never publish a child's surname, school or name badge with their photo.
+- **Kalakriti records.** For the festival we keep each child's name, date of birth, gender, centre, competitions and event-day records, as listed under [Kalakriti](#kalakriti). We use them only to run the festival and keep children safe on the day.
 
-We do not track children's behaviour online, and we do not use their data for advertising. Volunteer accounts are for people aged 18 and over, and children do not have accounts.
+Until now, children have been registered for Kalakriti by their centre, and we have not collected a signed consent from each child's parent or guardian. We are changing this. Before registrations open for the next festival, every child's parent or guardian will be asked to sign a consent form, in English or Kannada, that explains what we collect and lets them say yes or no separately to Kalakriti, to photos and to their child's first name appearing with a photo. The centre will keep the signed form and send us a copy, and we won't register a child or publish a recognisable photo of a child without it. Records from past festivals will be deleted, or reduced to counts that identify nobody, by 31 March 2027.
 
-If you are a parent or guardian and want a photo of your child taken down, or your child's details removed, write to connect@proudindian.ngo. We will remove the photo from our website and our social media accounts, and delete the record unless the law requires us to keep it.
+We do not track children's behaviour online, and we do not use their data for advertising. Volunteer accounts are only for people aged 18 and over, who confirm their age when they sign up, and dashboard analytics only ever runs for those accounts. Children do not have accounts.
 
-<!-- NOTE: the DPDP Rules on verifiable parental consent (rule 10) apply from 13 May 2027. Before then, set up a written, verifiable consent process for photos and Kalakriti registrations, describe it here and in the legal-basis table, and decide who keeps the records. -->
+If you are a parent or guardian and want a photo of your child taken down, or your child's details removed, write to connect@proudindian.ngo. We will remove the photo from our website and our social media accounts within 7 days, and delete the record unless the law requires us to keep it.
 
 ## Changes to this policy
 
-We will update this policy when what we collect or how we use it changes. When we do, we will change the effective date at the top of this page.
+We will update this policy when what we collect or how we use it changes. When we do, we will change the effective date at the top of this page. If a change affects what you have agreed to in the dashboard, the dashboard will ask you again.
