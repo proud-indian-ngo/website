@@ -22,10 +22,11 @@ interface Props {
   view: View;
   /** the Gift a Smile disclosure of last year (reports.yaml), when there is one */
   report?: string;
-  section: "steps" | "after" | "lastYear";
+  section: "steps" | "invite" | "after" | "lastYear";
 }
 const { page, campaign, view, report, section } = Astro.props;
 const { steps, closed, results: r, lastYear, give } = page;
+const { invite } = page.fundraiser;
 const results = campaign?.results;
 
 /** "7 and 8 February 2027" from ISO dates in one month; anything else is listed in full */
@@ -75,6 +76,24 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
           ))}
         </ol>
         {handover && <p class="ga-handover">{handover}</p>}
+      </div>
+    </section>
+  )
+}
+
+{
+  section === "invite" && (
+    <section class="ga-band ga-wash ga-invite" id="together" aria-labelledby="ga-invite-h" data-when="open" hidden={view !== "open"}>
+      <div class="ga-wrap ga-narrow">
+        <h2 id="ga-invite-h" class="ga-h2">
+          {invite.heading.before} <AccentWord class="relative inline-block">{invite.heading.accent}</AccentWord>
+        </h2>
+        <p class="ga-lede">{invite.lede}</p>
+        <p class="ga-ctas">
+          <Button href="/gift-a-smile/fundraise/" variant="sky" size="lg" arrow>
+            {invite.cta}
+          </Button>
+        </p>
       </div>
     </section>
   )

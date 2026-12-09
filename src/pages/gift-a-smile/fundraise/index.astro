@@ -1,0 +1,135 @@
+---
+/**
+ * /gift-a-smile/fundraise/: starting a Fundraiser. Name, email, phone, a title, a short story and a goal in wishes; no
+ * password and no upload. pi-dash emails the organiser a link that confirms the address and manages the page
+ * (/gift-a-smile/fundraise/manage/), and a coordinator approves the title and story before the page is public.
+ * The form needs pi-dash and the Turnstile key, and only shows while the wishlist is open.
+ */
+import Footer from "../../../components/sections/Footer.astro";
+import Header from "../../../components/sections/Header.astro";
+import PhoneMenu from "../../../components/sections/PhoneMenu.astro";
+import AccentWord from "../../../components/ui/AccentWord.astro";
+import Button from "../../../components/ui/Button.astro";
+import Base from "../../../layouts/Base.astro";
+// after Base, so global.css (and its @layer order) comes first
+import "../../../styles/gift-a-smile-page.css";
+import { getGiftASmile } from "../../../lib/content";
+import { API } from "../../../lib/gift-a-smile/api";
+import { loadCampaign } from "../../../lib/gift-a-smile/load";
+
+const page = await getGiftASmile();
+const c = page.fundraiser.create;
+const { view } = await loadCampaign();
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+const ready = Boolean(API && turnstileKey);
+const state = { strings: c.strings, turnstileKey: turnstileKey ?? "" };
+const people = [
+  { name: "name", label: c.name, type: "text", autocomplete: "name", maxlength: 80 },
+  { name: "email", label: c.email, type: "email", autocomplete: "email", maxlength: 120 },
+  { name: "phone", label: c.phone, type: "tel", autocomplete: "tel-national", maxlength: 20, hint: c.phoneHint },
+] as const;
+---
+
+<Base title={c.meta.title} description={c.meta.description}>
+  <Header anchors={["#top"]} />
+  <PhoneMenu anchors={["#top"]} />
+  <main id="main" class="ga">
+    <section class="ga-band ga-wash ga-hero ga-formpage" id="top" aria-labelledby="ga-fc-h">
+      <div class="ga-wrap ga-co">
+        <div>
+          <p class="ga-when">{page.fundraiser.eyebrow}</p>
+          <h1 id="ga-fc-h" class="ga-h2" data-fc="heading" tabindex="-1">
+            {c.heading.before}{" "}<AccentWord class="relative inline-block">{c.heading.accent}</AccentWord>
+          </h1>
+          <p class="ga-lede">{c.lede}</p>
+          <ol class="ga-numbered">
+            {c.steps.map((step) => <li>{step}</li>)}
+          </ol>
+          <p class="ga-ctas">
+            <Button href="/gift-a-smile/" variant="ghost">{page.fundraiser.about}</Button>
+          </p>
+        </div>
+        {
+          ready && view === "open" ? (
+            <div class="ga-pay">
+              <p class="ga-notice" data-fc="problem" role="alert" tabindex="-1" hidden />
+              <form data-fc="form" novalidate>
+                <fieldset class="ga-fields ga-fields--first">
+                  <legend class="ga-payh">{c.legend}</legend>
+                  {people.map((f) => (
+                    <div class="ga-field">
+                      <label for={`ga-f-${f.name}`}>{f.label}</label>
+                      <input
+                        id={`ga-f-${f.name}`}
+                        name={f.name}
+                        type={f.type}
+                        autocomplete={f.autocomplete}
+                        maxlength={f.maxlength}
+                        required
+                        aria-describedby={`ga-f-${f.name}-err${"hint" in f ? ` ga-f-${f.name}-hint` : ""}`}
+                      />
+                      {"hint" in f && <small id={`ga-f-${f.name}-hint`}>{f.hint}</small>}
+                      <small class="ga-err" id={`ga-f-${f.name}-err`} hidden />
+                    </div>
+                  ))}
+                </fieldset>
+                <fieldset class="ga-fields">
+                  <legend class="ga-payh">{c.pageLegend}</legend>
+                  <div class="ga-field">
+                    <label for="ga-f-title">{c.title}</label>
+                    <input id="ga-f-title" name="title" maxlength="80" required aria-describedby="ga-f-title-err ga-f-title-hint" />
+                    <small id="ga-f-title-hint">{c.titleHint}</small>
+                    <small class="ga-err" id="ga-f-title-err" hidden />
+                  </div>
+                  <div class="ga-field">
+                    <label for="ga-f-story">{c.story}</label>
+                    <textarea id="ga-f-story" name="story" maxlength="500" rows="5" required aria-describedby="ga-f-story-err ga-f-story-hint" />
+                    <small id="ga-f-story-hint">
+                      {c.storyHint} <span data-fc="left" />
+                    </small>
+                    <small class="ga-err" id="ga-f-story-err" hidden />
+                  </div>
+                  <div class="ga-field">
+                    <label for="ga-f-goal">{c.goal}</label>
+                    <input id="ga-f-goal" name="goal" type="number" inputmode="numeric" min="1" max="500" step="1" required aria-describedby="ga-f-goal-err ga-f-goal-hint" />
+                    <small id="ga-f-goal-hint">{c.goalHint}</small>
+                    <small class="ga-err" id="ga-f-goal-err" hidden />
+                  </div>
+                </fieldset>
+                <p class="ga-small ga-formnote">
+                  {c.privacy} <a href="/privacy/#gift-a-smile-wishlist">{c.privacyLink}</a>
+                </p>
+                <div class="ga-turnstile" data-fc="turnstile" />
+                <button type="submit" class="pi-btn pi-btn--sky pi-btn--lg pi-btn--block" data-fc="submit">
+                  {c.submit}
+                </button>
+                <p class="ga-small ga-busy" data-fc="busy" role="status" />
+              </form>
+              <div data-fc="sent" tabindex="-1" hidden>
+                <h2 class="ga-h3 ga-sent-h">{c.strings.sentTitle}</h2>
+                <p class="ga-lede" data-fc="sent-line" />
+              </div>
+              <noscript><p class="ga-notice">{c.soon}</p></noscript>
+            </div>
+          ) : (
+            <div class="ga-pay">
+              <p class="ga-lede ga-formsoon">{ready ? c.notOpen : c.soon}</p>
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </main>
+  <Footer anchors={["#top"]} />
+</Base>
+
+{
+  ready && view === "open" && (
+    <Fragment>
+      <script>
+        import "../../../scripts/gift-a-smile/fundraise";
+      </script>
+      <script is:inline type="application/json" id="ga-fc-state" set:html={JSON.stringify(state).replaceAll("<", "\\u003c")} />
+    </Fragment>
+  )
+}

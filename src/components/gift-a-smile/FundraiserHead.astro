@@ -1,0 +1,59 @@
+---
+/**
+ * The top of a Fundraiser's page (/gift-a-smile/f/<slug>/): title, story, progress as wishes against the goal, and
+ * who has given, by first name and wish count. Never an amount. The page is static and one file serves every
+ * Fundraiser, so this is the frame: src/scripts/gift-a-smile/fundraiser.ts reads the slug from the address, asks
+ * pi-dash, and fills the [data-fr] slots. `data-fr-when` names the states that show an element: loading, live,
+ * closed, missing (pi-dash doesn't know the slug) and down (pi-dash can't be reached).
+ */
+import type { CollectionEntry } from "astro:content";
+import HeartBadge from "../doodles/HeartBadge.astro";
+import Button from "../ui/Button.astro";
+
+interface Props {
+  page: CollectionEntry<"giftASmile">["data"];
+  /** the wishlist is in this build, so the page can send donors to the jar */
+  jar: boolean;
+}
+const { page, jar } = Astro.props;
+const f = page.fundraiser;
+---
+
+<section class="ga-band ga-sky ga-hero ga-fr" id="top" aria-labelledby="ga-fr-h">
+  <div class="ga-wrap ga-frgrid">
+    <div>
+      <p class="ga-eyebrow"><HeartBadge class="pi-doodle" aria-hidden="true" />{f.eyebrow}</p>
+      <p class="ga-frcompany" data-fr="company" data-fr-when="live closed" hidden>
+        <img data-fr="logo" alt="" width="56" height="56" hidden /><span data-fr="company-name"></span>
+      </p>
+      <h1 id="ga-fr-h" class="ga-h1 ga-frtitle" data-fr="title" tabindex="-1">{f.title}</h1>
+      <p class="ga-lede ga-frstory" data-fr="story" aria-live="polite">{f.loading}</p>
+      <div class="ga-ctas">
+        {
+          jar && (
+            <Button href="#wishes" size="lg" data-fr-when="live" data-when="open" hidden>
+              {f.pick} <span aria-hidden="true">↓</span>
+            </Button>
+          )
+        }
+        <Button href="/gift-a-smile/" size="lg" data-fr-when="closed missing" hidden>{f.wishlist}</Button>
+        <Button href="/gift-a-smile/" variant="ghost" size="lg" data-fr-when="live">{f.about}</Button>
+      </div>
+    </div>
+    <div class="ga-frcard" data-fr-when="live closed" hidden>
+      <p class="ga-big" data-fr="progress" aria-live="polite"></p>
+      <span class="ga-bar" aria-hidden="true"><i data-fr="bar"></i></span>
+      <p class="ga-stateline" data-fr="state"></p>
+      <h2 class="ga-payh">{f.who}</h2>
+      <ul class="ga-who" data-fr="who"></ul>
+      <p class="ga-small" data-fr="nobody" hidden></p>
+      <p class="ga-small"><a href="/gift-a-smile/fundraise/">{f.start}</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import "../../scripts/gift-a-smile/fundraiser";
+</script>
+
+<script is:inline type="application/json" id="ga-fr-state" set:html={JSON.stringify(f.strings).replaceAll("<", "\\u003c")}></script>

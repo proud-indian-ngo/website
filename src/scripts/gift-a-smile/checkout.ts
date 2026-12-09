@@ -26,6 +26,15 @@ import {
 } from "../../lib/gift-a-smile/text";
 import { showEnding } from "./ending";
 import {
+  EMAIL,
+  field as fieldOf,
+  phone,
+  setError as setErrorOf,
+  showErrors as showErrorsOf,
+  value as valueOf,
+} from "./fields";
+import { PAID, fundraiserSlug } from "./fundraiser-context";
+import {
   mountTurnstile,
   payOrder,
   resetTurnstile,
@@ -49,13 +58,12 @@ const co = page?.checkout;
 const slot = <T extends HTMLElement = HTMLElement>(name: string) =>
   document.querySelector<T>(`[data-ga="${name}"]`);
 const form = slot<HTMLFormElement>("form");
-const field = (name: string) =>
-  form?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-    `[name="${name}"]`
-  ) ?? null;
-const value = (name: string) => field(name)?.value.trim() ?? "";
-const errorOf = (name: string) =>
-  document.getElementById(`ga-f-${name.replaceAll(".", "-")}-err`);
+const field = (name: string) => fieldOf(form, name);
+const value = (name: string) => valueOf(form, name);
+const setError = (name: string, message: string) =>
+  setErrorOf(form, name, message);
+const showErrors = (fields: Record<string, string>) =>
+  showErrorsOf(form, fields, co?.strings.errors ?? {});
 
 let host: Host | undefined;
 /** a payment is being started, paid or confirmed */
@@ -67,15 +75,6 @@ let unpaid: string | null = null;
 /** Wishes that get their own message, and what it says */
 const own = new Map<string, string>();
 let lines = "";
-
-const PHONE = /^[6-9]\d{9}$/;
-/** "+91 98450 12345", "098450 12345" and "9845012345" are all the same mobile number */
-function phone(raw: string) {
-  let digits = raw.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-  return PHONE.test(digits) ? `+91${digits}` : null;
-}
 
 const signKind = () =>
   (form?.querySelector<HTMLInputElement>('[name="signOff.kind"]:checked')
@@ -92,10 +91,7 @@ function invalidFields(): string[] {
   if (signKind() === "custom")
     need("signOff.text", value("signOff.text").length > 0);
   need("donor.name", value("donor.name").length >= 2);
-  need(
-    "donor.email",
-    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value("donor.email"))
-  );
+  need("donor.email", EMAIL.test(value("donor.email")));
   need("donor.phone", phone(value("donor.phone")) !== null);
   if (wants80g()) {
     need(
@@ -117,31 +113,6 @@ function invalidFields(): string[] {
     Boolean((field("noticeVersion") as HTMLInputElement | null)?.checked)
   );
   return bad;
-}
-
-function setError(name: string, message: string) {
-  const input = field(name);
-  const error = errorOf(name);
-  if (message) input?.setAttribute("aria-invalid", "true");
-  else input?.removeAttribute("aria-invalid");
-  if (error) {
-    error.textContent = message;
-    error.hidden = !message;
-  }
-}
-
-/** marks the fields, moves to the first one, and says whether there were any */
-function showErrors(fields: Record<string, string>) {
-  if (!co) return false;
-  const names = Object.keys(fields);
-  for (const name of names)
-    setError(
-      name,
-      (co.strings.errors as Record<string, string>)[name] ?? fields[name] ?? ""
-    );
-  const first = names.map(field).find((el) => el !== null);
-  first?.focus();
-  return names.length > 0;
 }
 
 function request(token: string): BasketRequest {
@@ -176,7 +147,17 @@ function request(token: string): BasketRequest {
     messages,
     signOff:
       kind === "custom" ? { kind, text: value("signOff.text") } : { kind },
-    fundraiser: null,
+    fundraiser: fundraiserSlug
+      ? {
+          slug: fundraiserSlug,
+          showAs:
+            form?.querySelector<HTMLInputElement>(
+              '[name="fundraiser.showAs"]:checked'
+            )?.value === "friend"
+              ? "friend"
+              : "first_name",
+        }
+      : null,
     noticeVersion: co?.noticeVersion ?? "",
     turnstileToken: token,
   };
@@ -231,6 +212,7 @@ function finish(funded: JarWish[], note: string, receipt: boolean) {
   showEnding(ending, co.strings, { funded, note, receipt });
   go("done", "ending");
   host?.recheck();
+  document.dispatchEvent(new CustomEvent(PAID));
 }
 
 /** pi-dash may still be waiting for Razorpay: ask a few times before giving up on this page (never on the payment) */

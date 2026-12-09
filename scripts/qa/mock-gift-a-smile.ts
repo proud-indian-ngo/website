@@ -16,6 +16,11 @@
  *                                                      taken) | lostall | closed | invalid | busy | error
  *   curl -X POST 127.0.0.1:8789/mock/confirm/partly    what a paid Basket becomes: paid | pending (twice, then paid) |
  *                                                      partly (the last Wish is refunded) | refunded | error
+ * Fundraisers (all made up): /gift-a-smile/f/rao-family/ is live, acme-team is a company's, ended is closed, waiting
+ * is not approved yet (404 in public). Management links: /gift-a-smile/fundraise/manage/#t=mock-token-live-0001,
+ * mock-token-waiting-0001, mock-token-ended-0001.
+ *   curl -X POST 127.0.0.1:8789/mock/fundraisers/busy  how POST /fundraisers answers: ok | closed | invalid | busy | error
+ *   curl -X POST 127.0.0.1:8789/mock/manage/error      how PATCH .../manage/:token answers: ok | invalid | busy | error
  *   curl 127.0.0.1:8789/mock/log                       the Baskets asked for and the calls made, for the QA script
  */
 // a module, so its names stay its own (the other mock declares the same ones)
@@ -89,10 +94,82 @@ let confirmMode = "paid";
 interface Basket {
   id: string;
   wishes: string[];
+  /** the Fundraiser the payment counts to, and the name it shows */
+  fundraiser: { slug: string; name: string } | null;
   paid: boolean;
   asked: number;
 }
 let baskets: Basket[] = [];
+let fundraiserMode = "ok";
+let manageMode = "ok";
+interface MockFundraiser {
+  slug: string;
+  title: string;
+  story: string;
+  goal: number;
+  funded: number;
+  status: "unconfirmed" | "pending" | "live" | "closed";
+  company: null | { name: string; logoUrl: string | null };
+  contributors: { name: string; wishes: number }[];
+  pendingEdit: null | { title: string; story: string };
+  token: string;
+}
+const makeFundraisers = (): MockFundraiser[] => [
+  {
+    slug: "rao-family",
+    title: "The Rao family’s wishes",
+    story:
+      "Every new year our family picks a cause together.\nThis year it is Gift a Smile. Join us and pick a wish or two.",
+    goal: 25,
+    funded: 9,
+    status: "live",
+    company: null,
+    contributors: [
+      { name: "Asha", wishes: 4 },
+      { name: "A friend", wishes: 3 },
+      { name: "Vikram", wishes: 2 },
+    ],
+    pendingEdit: null,
+    token: "mock-token-live-0001",
+  },
+  {
+    slug: "acme-team",
+    title: "Acme Robotics grants 100 wishes",
+    story: "Our Bengaluru office is granting wishes together this January.",
+    goal: 100,
+    funded: 100,
+    status: "live",
+    company: { name: "Acme Robotics", logoUrl: null },
+    contributors: [{ name: "Acme Robotics", wishes: 80 }],
+    pendingEdit: null,
+    token: "mock-token-acme-00001",
+  },
+  {
+    slug: "ended",
+    title: "Class of 2010",
+    story: "Our batch, back together for the children.",
+    goal: 20,
+    funded: 12,
+    status: "closed",
+    company: null,
+    contributors: [{ name: "Meera", wishes: 12 }],
+    pendingEdit: null,
+    token: "mock-token-ended-0001",
+  },
+  {
+    slug: "waiting",
+    title: "Fourth floor friends",
+    story: "The fourth floor is granting wishes this year.",
+    goal: 10,
+    funded: 0,
+    status: "unconfirmed",
+    company: null,
+    contributors: [],
+    pendingEdit: null,
+    token: "mock-token-waiting-0001",
+  },
+];
+let fundraisers = makeFundraisers();
 /** what the page sent and called, for the QA script to read */
 let log: { requests: unknown[]; calls: string[] } = { requests: [], calls: [] };
 
@@ -135,11 +212,16 @@ function control(parts: string[]): Response {
     basketMode = "ok";
     confirmMode = "paid";
     baskets = [];
+    fundraisers = makeFundraisers();
+    fundraiserMode = "ok";
+    manageMode = "ok";
     log = { requests: [], calls: [] };
     return new Response(mode);
   }
   if (what === "baskets") return new Response((basketMode = arg));
   if (what === "confirm") return new Response((confirmMode = arg));
+  if (what === "fundraisers") return new Response((fundraiserMode = arg));
+  if (what === "manage") return new Response((manageMode = arg));
   if (what === "log") return json({ ...log, baskets });
   if (what === "fund") {
     const free = wishes.filter((w) => w.state === "available");
@@ -192,7 +274,11 @@ const set = (ids: string[], state: WishState) => {
 };
 
 async function createBasket(req: Request): Promise<Response> {
-  const body = (await req.json()) as { wishes?: string[] };
+  const body = (await req.json()) as {
+    wishes?: string[];
+    donor?: { name?: string };
+    fundraiser?: { slug: string; showAs: string } | null;
+  };
   log.requests.push(body);
   const asked = (body.wishes ?? [])
     .map((id) => wishes.find((w) => w.id === id))
@@ -232,6 +318,15 @@ async function createBasket(req: Request): Promise<Response> {
   const basket: Basket = {
     id: `b${baskets.length + 1}mock`,
     wishes: asked.map((w) => w.id),
+    fundraiser: body.fundraiser
+      ? {
+          slug: body.fundraiser.slug,
+          name:
+            body.fundraiser.showAs === "friend"
+              ? "A friend"
+              : (body.donor?.name?.split(" ")[0] ?? "A friend"),
+        }
+      : null,
     paid: false,
     asked: 0,
   };
@@ -271,6 +366,14 @@ function confirmBasket(basket: Basket): Response {
   const funded = basket.wishes.filter((id) => !refunded.includes(id));
   // a refunded Wish went to whoever got there first, so it is funded all the same
   set(basket.wishes, "funded");
+  const counted = fundraisers.find((f) => f.slug === basket.fundraiser?.slug);
+  if (counted && basket.fundraiser && funded.length && basket.asked === 1) {
+    counted.funded += funded.length;
+    const { name } = basket.fundraiser;
+    const before = counted.contributors.find((c) => c.name === name);
+    if (before) before.wishes += funded.length;
+    else counted.contributors.push({ name, wishes: funded.length });
+  }
   return json({
     status:
       confirmMode === "refunded"
@@ -294,6 +397,81 @@ function basketRoute(req: Request, path: string): Promise<Response> | Response {
   if (action === "confirm") return confirmBasket(basket);
   if (!basket.paid) set(basket.wishes, "available");
   return new Response(null, { status: 204, headers: cors });
+}
+
+const shared = ({ token: _t, pendingEdit: _p, ...f }: MockFundraiser) => f;
+const managed = ({ token: _t, company: _c, ...f }: MockFundraiser) => f;
+const refuse = (how: string, field: string): Response | null =>
+  how === "error"
+    ? json({ error: "boom" }, 500)
+    : how === "busy"
+      ? json({ error: "rate_limited" }, 429)
+      : how === "closed"
+        ? json({ error: "closed" }, 403)
+        : how === "invalid"
+          ? json({ error: "invalid", fields: { [field]: "not allowed" } }, 422)
+          : null;
+
+async function fundraiserRoute(req: Request, path: string): Promise<Response> {
+  if (req.method === "POST" && path === "/fundraisers") {
+    const body = (await req.json()) as {
+      title?: string;
+      story?: string;
+      goal?: number;
+    };
+    log.requests.push(body);
+    const refused = refuse(fundraiserMode, "title");
+    if (refused) return refused;
+    fundraisers.push({
+      slug: `new-${fundraisers.length}`,
+      title: body.title ?? "",
+      story: body.story ?? "",
+      goal: body.goal ?? 1,
+      funded: 0,
+      status: "unconfirmed",
+      company: null,
+      contributors: [],
+      pendingEdit: null,
+      token: `mock-token-new-${String(fundraisers.length).padStart(5, "0")}`,
+    });
+    return json({ status: "sent" }, 202);
+  }
+  const [, token] = /^\/fundraisers\/manage\/([^/]+)$/.exec(path) ?? [];
+  if (token) {
+    const mine = fundraisers.find((f) => f.token === token);
+    if (!mine) return json({ error: "not_found" }, 404);
+    // opening the emailed link is what confirms the organiser's address
+    if (mine.status === "unconfirmed") mine.status = "pending";
+    if (req.method === "GET") return json(managed(mine));
+    if (req.method !== "PATCH") return json({ error: "not_found" }, 404);
+    const change = (await req.json()) as {
+      title?: string;
+      story?: string;
+      close?: boolean;
+    };
+    log.calls.push(`manage ${mine.slug} ${JSON.stringify(change)}`);
+    const refused = refuse(manageMode, "story");
+    if (refused) return refused;
+    if (change.close) mine.status = "closed";
+    else if (mine.status === "live")
+      mine.pendingEdit = {
+        title: change.title ?? mine.title,
+        story: change.story ?? mine.story,
+      };
+    else
+      Object.assign(mine, {
+        title: change.title ?? mine.title,
+        story: change.story ?? mine.story,
+      });
+    return json(managed(mine));
+  }
+  const [, slug] = /^\/fundraisers\/([^/]+)$/.exec(path) ?? [];
+  const found = fundraisers.find(
+    (f) => f.slug === slug && (f.status === "live" || f.status === "closed")
+  );
+  return req.method === "GET" && found
+    ? json(shared(found))
+    : json({ error: "not_found" }, 404);
 }
 
 /** Turnstile's script, reduced to what the page calls: a token straight away. */
@@ -355,6 +533,7 @@ Bun.serve({
       return down || mode === "none"
         ? json({ error: "unavailable" }, 503)
         : wishStatus();
+    if (path.startsWith("/fundraisers")) return fundraiserRoute(req, path);
     if (req.method === "POST" && path.startsWith("/baskets")) {
       if (mode !== "open") return json({ error: "closed" }, 403);
       return basketRoute(req, path);

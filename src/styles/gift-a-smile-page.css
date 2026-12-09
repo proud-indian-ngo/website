@@ -1,4 +1,4 @@
-/* /gift-a-smile/ only (src/pages/gift-a-smile.astro and src/components/gift-a-smile/): the campaign page, the wish
+/* /gift-a-smile/ only (src/pages/gift-a-smile/ and src/components/gift-a-smile/): the campaign page, the wish
    jar and the letters. Colours are the package's tokens; the drawings (src/lib/gift-a-smile/art.ts) take theirs from
    the .f* classes below. Loops run only with html[data-motion=on]; the one-shots are Web Animations in
    src/scripts/gift-a-smile/jar-motion.ts, which the script skips when motion is off. */
@@ -851,7 +851,7 @@
     line-height: 1.4;
     color: var(--color-text-muted);
   }
-  .ga-co .ga-err {
+  .ga .ga-err {
     justify-self: start;
     color: var(--color-ink);
     font-weight: 700;
@@ -1128,6 +1128,185 @@
     }
     .ga-bag svg {
       width: 150px;
+    }
+  }
+
+  /* ---------- fundraisers: a Fundraiser's page, starting one, managing one ---------- */
+  /* the wishlist under a Fundraiser only shows while the Fundraiser is live */
+  .ga[data-ga-fundraiser]:not([data-ga-fundraiser="live"])
+    :is(#wishes, #granted, .ga-basket) {
+    display: none;
+  }
+  .ga-frgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: start;
+  }
+  .ga-h1.ga-frtitle {
+    font-size: clamp(40px, 5.2vw, 84px);
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+  }
+  .ga-frtitle:focus,
+  .ga-formpage :is(h1, h2, [tabindex="-1"]):focus:not(:focus-visible) {
+    outline: none;
+  }
+  .ga-frstory {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .ga-frcompany {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    font-weight: 700;
+  }
+  .ga-frcompany img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-10);
+    padding: 4px;
+  }
+  .ga-frcard,
+  .ga-formpage .ga-pay {
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    box-shadow: 6px 6px 0 var(--color-ink);
+    padding: 24px;
+  }
+  .ga-frcard .ga-big,
+  .ga-formpage .ga-big {
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.05;
+  }
+  .ga-frcard .ga-payh,
+  .ga-who-h {
+    display: block;
+    margin-top: 24px;
+  }
+  .ga-who {
+    margin-top: 8px;
+    border-top: var(--line-ink);
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .ga-who li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: var(--line-ink-dashed);
+    font-size: 16px;
+  }
+  .ga-who b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .ga-who span {
+    flex: none;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-frcard .ga-small {
+    margin-top: 14px;
+  }
+  .ga-frcard a,
+  .ga-formnote a,
+  .ga-sharelink a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .ga-invite {
+    text-align: center;
+  }
+  .ga-invite .ga-lede {
+    margin-inline: auto;
+  }
+  .ga-invite .ga-ctas {
+    justify-content: center;
+  }
+  .ga-numbered {
+    counter-reset: step;
+    display: grid;
+    gap: 14px;
+    margin-top: 28px;
+    max-width: 52ch;
+  }
+  .ga-numbered li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    align-items: start;
+    line-height: 1.45;
+  }
+  .ga-numbered li::before {
+    content: counter(step);
+    display: grid;
+    place-content: center;
+    width: 34px;
+    height: 34px;
+    border: var(--line-ink);
+    border-radius: var(--radius-round);
+    background: var(--color-marigold);
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+  }
+  .ga-fields--first {
+    margin-top: 0;
+  }
+  .ga-formnote {
+    margin: 20px 0 16px;
+  }
+  .ga-formsoon,
+  .ga-formpage .ga-sent-h {
+    margin-top: 0;
+  }
+  .ga-save {
+    margin-top: 18px;
+  }
+  .ga-closebox {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: var(--line-ink-dashed);
+  }
+  .ga-pendingedit {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: var(--color-sky-wash);
+    border: var(--line-ink);
+    border-radius: var(--radius-10);
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .ga-sharelink {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin: 18px 0 22px;
+    overflow-wrap: anywhere;
+  }
+  .ga-formpage [data-fm="found"] {
+    margin-top: 22px;
+  }
+  @media (max-width: 899px) {
+    .ga-frgrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .ga-frcard,
+    .ga-formpage .ga-pay {
+      padding: 18px 16px;
+      box-shadow: 4px 4px 0 var(--color-ink);
     }
   }
 

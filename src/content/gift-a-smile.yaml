@@ -1,4 +1,4 @@
-# /gift-a-smile/: the Gift a Smile campaign page and its wishlist (src/pages/gift-a-smile.astro). The Campaign, its
+# /gift-a-smile/: the Gift a Smile campaign page and its wishlist (src/pages/gift-a-smile/). The Campaign, its
 # dates and the Wishes come from pi-dash's feed at build time (src/lib/gift-a-smile/); this file holds the words.
 # {placeholders} are filled by the page: {n}, {total}, {date} and so on, as each line's comment says.
 # Privacy: the page shows a child's age, neighbourhood, item and price, and nothing else. Never add a child's name, a
@@ -256,6 +256,140 @@ checkout:
     refunded: Someone else got to every wish in your basket a moment before your payment landed. We’ve refunded the full {amount}, and it reaches you in 5 to 7 working days. The jar still has wishes waiting.
     paymentReceived: Payment received
     again: Pick more wishes
+
+# Fundraisers: /gift-a-smile/f/<slug>/ (a shared page that counts the wishes paid for through it),
+# /gift-a-smile/fundraise/ (starting one) and /gift-a-smile/fundraise/manage/ (the organiser's page, opened from the
+# link pi-dash emails). A Fundraiser's title, story, progress and contributors come from pi-dash when the page is
+# opened. The pages show first names and wish counts, never an amount.
+fundraiser:
+  meta:
+    title: A Gift a Smile fundraiser | Proud Indian
+    description: Friends, families and teams granting children’s wishes together through Proud Indian’s Gift a Smile.
+  eyebrow: Gift a Smile fundraiser
+  # the heading and line until pi-dash has answered
+  title: A Gift a Smile fundraiser
+  loading: Loading this fundraiser…
+  who: Who has given
+  pick: Pick wishes from the jar
+  about: What is Gift a Smile?
+  wishlist: Go to the wishlist
+  start: Start your own fundraiser
+  # on the checkout, when the wishes are paid for through a Fundraiser
+  showAs:
+    legend: Show me on this fundraiser’s page as
+    first: My first name
+    friend: A friend
+    hint: The page lists first names and how many wishes each person granted, never an amount.
+  strings:
+    # {title} is the Fundraiser's
+    docTitle: "{title} · Gift a Smile | Proud Indian"
+    # {n} wishes funded, {goal} the goal
+    progress:
+      {
+        one: "{n} of {goal} wish granted",
+        many: "{n} of {goal} wishes granted",
+      }
+    how: Every wish paid for from this page counts towards the goal. Pick from the jar below.
+    goalMet: The goal is reached, and there are still wishes in the jar.
+    company: With {name}
+    contributor: { one: "{n} wish", many: "{n} wishes" }
+    nobody: Nobody has given yet. Pull a wish from the jar and be the first.
+    ended:
+      {
+        one: "This fundraiser has ended. Together you granted {n} wish.",
+        many: "This fundraiser has ended. Together you granted {n} wishes.",
+      }
+    endedNone: This fundraiser has ended.
+    missingTitle: We can’t find this fundraiser.
+    missing: The link may be mistyped, or the fundraiser may still be waiting for approval. The wishlist itself is one click away.
+    downTitle: This fundraiser didn’t load.
+    down: We couldn’t reach our server. Check your connection and reload the page.
+  # the call on /gift-a-smile/ while the wishlist is open
+  invite:
+    heading: { before: Grant wishes, accent: together. }
+    lede: Start a fundraiser for your family, friends or team. Set a goal in wishes, share the link, and everyone picks and pays for whole wishes. The page counts them up. No money passes through you.
+    cta: Start a fundraiser
+  create:
+    meta:
+      title: Start a Gift a Smile fundraiser | Proud Indian
+      description: Set a goal in wishes, share one link, and grant children’s wishes together with your family, friends or team.
+    heading: { before: Start a, accent: fundraiser. }
+    lede: A fundraiser is a page of your own on the wishlist. Everyone who opens it picks and pays for whole wishes, and the page counts them towards your goal. No money passes through you, and every contributor gets their own receipt.
+    steps:
+      - Tell us who you are and what your page should say.
+      - Open the link we email you. That confirms your address, and it is how you manage the page. There is no password.
+      - A coordinator reads your title and story. Once they approve, we email you the link to share.
+    legend: Your details
+    name: Your name
+    email: Email
+    phone: Phone
+    phoneHint: A 10-digit Indian mobile number. Only we see your email and phone.
+    pageLegend: Your page
+    title: Title
+    titleHint: Up to 80 characters. For example, “The Rao family’s wishes”.
+    story: Story
+    storyHint: A few lines on why you are doing this, up to 500 characters. No phone numbers or links.
+    goal: Goal, in wishes
+    goalHint: How many wishes you hope to grant together. It can’t be changed later, and falling short is fine.
+    privacy: We use your name, email and phone to send you the link and to write to you about your fundraiser. Your page shows your title and story, not your contact details.
+    privacyLink: Privacy policy
+    submit: Email me my link
+    soon: Fundraisers open here soon.
+    notOpen: You can start a fundraiser while the wishlist is open.
+    strings:
+      left: "{n} characters left"
+      checking: Checking you’re not a robot…
+      sending: Sending…
+      sentTitle: Check your email.
+      # {email} is what they typed
+      sent: We’ve sent a link to {email}. Open it to confirm your address and see your page. It can take a few minutes, and it is worth a look in spam.
+      invalid: Some details need another look.
+      closed: The wishlist isn’t open, so fundraisers can’t be started right now.
+      busy: Too many tries from this connection. Wait a minute, then try again.
+      failed: We couldn’t send that. Check your connection and try again.
+      robot: We couldn’t check that you’re not a robot. Reload the page and try again.
+      errors:
+        name: Enter your name.
+        email: Enter an email address, like name@example.com.
+        phone: Enter a 10-digit Indian mobile number.
+        title: Give your page a title.
+        story: Write a line or two for your page.
+        goal: Enter a goal between 1 and 500 wishes.
+  manage:
+    meta:
+      title: Manage your Gift a Smile fundraiser | Proud Indian
+      description: The organiser’s page for a Gift a Smile fundraiser.
+    heading: Your fundraiser
+    loading: Loading your fundraiser…
+    edit: Title and story
+    title: Title
+    story: Story
+    save: Send for approval
+    close: Close this fundraiser
+    closeAsk: Close it now? The page stops taking wishes, and it can’t be reopened.
+    closeYes: Yes, close it
+    closeNo: Keep it open
+    copy: Copy link
+    who: Who has given
+    strings:
+      missingTitle: This link doesn’t work.
+      missing: Open the newest link we emailed you. If it still doesn’t work, write to {email}.
+      downTitle: Your fundraiser didn’t load.
+      down: We couldn’t reach our server. Check your connection and reload the page.
+      unconfirmed: Your email address is being confirmed. Reload this page in a moment.
+      pending: Your email is confirmed. A coordinator is reading your title and story, and we’ll email you the link to share as soon as it is approved.
+      live: Your page is live. Share this link.
+      closed: This fundraiser is closed.
+      pendingEdit: Your change is waiting for approval. Until then your page shows the earlier text.
+      saved: Sent. A coordinator will read it, and your page changes once it is approved.
+      copied: Copied.
+      invalid: Some details need another look.
+      wishlistClosed: The wishlist has closed, so the page can’t be changed any more.
+      busy: Too many tries from this connection. Wait a minute, then try again.
+      failed: We couldn’t save that. Check your connection and try again.
+      errors:
+        title: Give your page a title.
+        story: Write a line or two for your page.
 
 # Granted wishes, listed under the jar
 granted:

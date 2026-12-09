@@ -89,13 +89,15 @@ On the [Gift a Smile](/gift-a-smile/) wishlist you pay for one or more children'
 
 We use your name, email and phone to confirm your gift, to send your receipt, and to tell you if a wish you paid for had already been taken and we refunded it. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
 
-The wishlist page does not show who paid for a wish. If you give through a fundraiser's page, that page lists your first name, or "A friend" if you choose, and how many wishes you paid for. It never shows an amount.
+The wishlist page does not show who paid for a wish. If you give through a fundraiser's page, that page lists your first name, or "A friend" if you choose, and how many wishes you paid for. It never shows an amount. The person who started the fundraiser sees the same list and nothing more: not your email, your phone or what you paid.
+
+If you start a fundraiser, we ask for your name, email address and phone number, and for the title and story of your page. We email you a link that confirms your address and lets you manage the page; anyone who has that link can change or close your page, so keep it to yourself. A coordinator reads the title and story before the page is public. The page shows your title and story, not your contact details. We use your contact details only to write to you about your fundraiser.
 
 Before you pay, Cloudflare Turnstile checks that the form is being filled in by a person. It receives details of your browser and your IP address, and sets no advertising cookies. The payment itself runs in Razorpay Checkout, which opens on top of our page. Your card, UPI and bank details go to Razorpay and its payment partners, and we receive only a record of the payment.
 
 About the children, the wishlist shows only a child's age, their neighbourhood, the gift they asked for and its price. It never shows a name, a photo or the place where we teach them, and no wish has a web address of its own. See [Children's data](#childrens-data).
 
-<!-- NOTE: confirm before the wishlist opens: how long donors' messages and the children's wishlist records are kept in the dashboard, and add both to "How long we keep it". -->
+<!-- NOTE: confirm before the wishlist opens: how long donors' messages, fundraisers (with their organisers' contact details) and the children's wishlist records are kept in the dashboard, and add both to "How long we keep it". -->
 
 ### If you volunteer through the dashboard
 
@@ -195,6 +197,7 @@ We process personal data for these purposes:
 | Paying reimbursements and vendors | You gave us these details so that we could pay you (section 7(a) of the DPDP Act) |
 | Issuing donation receipts | You gave us these details to donate and get a receipt (section 7(a)) |
 | Confirming a Gift a Smile wish you paid for, and printing your message on the card | Your consent, given when you agree to the wishlist privacy notice |
+| Running a Gift a Smile fundraiser you started | You gave us these details to start it (section 7(a)) |
 | Reporting donations to the Income Tax Department (Form 113) | Disclosure the law requires (section 7(d)), under the Income-tax Act, 2025 |
 | Keeping financial records for audits and tax assessments | The law requires us to keep them (sections 8(7) and 12(3)) |
 | Replying to your messages | You gave us your details by writing to us (section 7(a)) |
