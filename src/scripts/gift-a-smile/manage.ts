@@ -9,7 +9,11 @@ import {
   updateManaged,
 } from "../../lib/gift-a-smile/api";
 import type { ManageStrings } from "../../lib/gift-a-smile/page-state";
-import { type Plural, fill, plural } from "../../lib/gift-a-smile/text";
+import {
+  type Plural,
+  fillIn as fill,
+  plural,
+} from "../../lib/gift-a-smile/text";
 import { setError, showErrors, value } from "./fields";
 import { whoHtml } from "./who";
 

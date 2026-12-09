@@ -5,7 +5,7 @@
  */
 import { createFundraiser } from "../../lib/gift-a-smile/api";
 import type { CreateStrings } from "../../lib/gift-a-smile/page-state";
-import { fill } from "../../lib/gift-a-smile/text";
+import { fillIn as fill } from "../../lib/gift-a-smile/text";
 import { EMAIL, phone, setError, showErrors, value } from "./fields";
 import { mountTurnstile, resetTurnstile, turnstileToken } from "./pay";
 

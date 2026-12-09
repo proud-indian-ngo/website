@@ -341,6 +341,8 @@ const copy = defineCollection({
       eyebrow: z.string(),
       heading,
       lede: z.string(),
+      /** shown only while the Gift a Smile wishlist is open; {date} is its closing date */
+      giftASmile: z.object({ line: z.string(), cta: z.string() }),
       kid,
       facts: z.array(z.object({ value: z.string(), label: z.string() })),
       card: z.object({
@@ -935,7 +937,16 @@ const programmePages = defineCollection({
       eyebrow: z.string(),
       heading,
       lede: z.string(),
-      cards: z.array(z.object({ title: z.string(), line: z.string() })).min(1),
+      cards: z
+        .array(
+          z.object({
+            title: z.string(),
+            line: z.string(),
+            /** a page of its own for what the card describes (Gift a Smile) */
+            link: z.object({ label: z.string(), href: z.string() }).optional(),
+          })
+        )
+        .min(1),
     }),
     numbers: z.object({
       eyebrow: z.string(),

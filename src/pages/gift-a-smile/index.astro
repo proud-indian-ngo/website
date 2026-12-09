@@ -29,7 +29,7 @@ const report = (await getReports()).find((r) => r.id === "gift-a-smile-2026")?.u
 const anchors = ["#top", "#how", "#wishes", "#granted", "#together", "#closed", "#results", "#last-year"];
 ---
 
-<Base title={page.meta.title} description={page.meta.description}>
+<Base title={page.meta.title} description={page.meta.description} og="gift-a-smile" markdown>
   <Header anchors={anchors} />
   <PhoneMenu anchors={anchors} />
   <main id="main" class="ga" data-ga-view={view}>
