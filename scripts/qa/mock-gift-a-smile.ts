@@ -13,9 +13,15 @@
  *   curl -X POST 127.0.0.1:8789/mock/down/1            /status stops answering (0 brings it back)
  * The checkout (the page loads the stand-ins for Turnstile and Razorpay Checkout from here, /stand-in/*.js):
  *   curl -X POST 127.0.0.1:8789/mock/baskets/lost      how POST /baskets answers next: ok | lost (the first Wish is
- *                                                      taken) | lostall | closed | invalid | busy | error
+ *                                                      taken) | lostall | closed | invalid | busy | error | dropped
+ *                                                      (the Basket is made, the answer is lost once)
  *   curl -X POST 127.0.0.1:8789/mock/confirm/partly    what a paid Basket becomes: paid | pending (twice, then paid) |
  *                                                      partly (the last Wish is refunded) | refunded | error
+ *   curl -X POST 127.0.0.1:8789/mock/settle/paid       the newest Basket outside Checkout: paid (a UPI approval the
+ *                                                      page never heard of) | expired
+ *   curl -X POST 127.0.0.1:8789/mock/close             the wishlist closes, and the Wishes and Baskets stay
+ *   curl -X POST 127.0.0.1:8789/mock/stale/1           /status goes on listing released Wishes as held, like a
+ *                                                      status cached from before the release (0 ends it)
  *   curl 127.0.0.1:8789/mock/log                       the Baskets asked for and the calls made, for the QA script
  */
 // a module, so its names stay its own (the other mock declares the same ones)
@@ -90,8 +96,14 @@ interface Basket {
   id: string;
   wishes: string[];
   paid: boolean;
+  expired: boolean;
   asked: number;
+  clientKey: string;
+  order: unknown;
 }
+let stale = false;
+/** Wishes released while /status is stale */
+let lagging: string[] = [];
 let baskets: Basket[] = [];
 /** what the page sent and called, for the QA script to read */
 let log: { requests: unknown[]; calls: string[] } = { requests: [], calls: [] };
@@ -135,12 +147,29 @@ function control(parts: string[]): Response {
     basketMode = "ok";
     confirmMode = "paid";
     baskets = [];
+    stale = false;
+    lagging = [];
     log = { requests: [], calls: [] };
     return new Response(mode);
   }
   if (what === "baskets") return new Response((basketMode = arg));
   if (what === "confirm") return new Response((confirmMode = arg));
   if (what === "log") return json({ ...log, baskets });
+  if (what === "settle") {
+    const basket = baskets.at(-1);
+    if (basket && arg === "paid") basket.paid = true;
+    if (basket && arg === "expired") {
+      basket.expired = true;
+      set(basket.wishes, "available");
+    }
+    return new Response(basket ? arg : "no basket");
+  }
+  if (what === "close") return new Response((mode = "closed"));
+  if (what === "stale") {
+    stale = arg !== "0";
+    if (!stale) lagging = [];
+    return new Response(String(stale));
+  }
   if (what === "fund") {
     const free = wishes.filter((w) => w.state === "available");
     for (const w of free.slice(0, Number(arg) || 1)) w.state = "funded";
@@ -174,7 +203,7 @@ function wishStatus(): Response {
   const ids = (state: WishState) =>
     wishes.filter((w) => w.state === state).map((w) => w.id);
   const funded = ids("funded");
-  const unavailable = ids("held");
+  const unavailable = [...ids("held"), ...lagging];
   return json({
     status: mode,
     counts: {
@@ -192,8 +221,13 @@ const set = (ids: string[], state: WishState) => {
 };
 
 async function createBasket(req: Request): Promise<Response> {
-  const body = (await req.json()) as { wishes?: string[] };
+  const body = (await req.json()) as { wishes?: string[]; clientKey?: string };
   log.requests.push(body);
+  // a repeat of a request whose answer was lost: the same Basket, not a second Hold
+  const repeat = baskets.find(
+    (b) => b.clientKey && b.clientKey === body.clientKey
+  );
+  if (repeat) return json(repeat.order, 201);
   const asked = (body.wishes ?? [])
     .map((id) => wishes.find((w) => w.id === id))
     .filter((w) => w !== undefined);
@@ -229,30 +263,42 @@ async function createBasket(req: Request): Promise<Response> {
       { error: "wishes_unavailable", unavailable: taken.map((w) => w.id) },
       409
     );
+  const id = `b${baskets.length + 1}mock`;
   const basket: Basket = {
-    id: `b${baskets.length + 1}mock`,
+    id,
     wishes: asked.map((w) => w.id),
     paid: false,
+    expired: false,
     asked: 0,
-  };
-  baskets.push(basket);
-  set(basket.wishes, "held");
-  return json(
-    {
-      basketId: basket.id,
-      orderId: `order_mock${baskets.length}`,
+    clientKey: body.clientKey ?? "",
+    order: {
+      basketId: id,
+      orderId: `order_mock${baskets.length + 1}`,
       keyId: "rzp_test_mock",
       amount: asked.reduce((sum, w) => sum + w.price, 0) * 100,
       currency: "INR",
       holdExpiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
       checkoutTimeoutSeconds: 480,
     },
-    201
-  );
+  };
+  baskets.push(basket);
+  set(basket.wishes, "held");
+  if (basketMode === "dropped") {
+    basketMode = "ok";
+    return json({ error: "boom" }, 500);
+  }
+  return json(basket.order, 201);
 }
 
-function confirmBasket(basket: Basket): Response {
-  basket.paid = true;
+/** POST confirm (which makes it paid) and GET /baskets/:id share an answer */
+function basketState(basket: Basket): Response {
+  if (!basket.paid)
+    return json({
+      status: basket.expired ? "expired" : "open",
+      funded: [],
+      refunded: [],
+      receipt: false,
+    });
   basket.asked++;
   if (confirmMode === "error") return json({ error: "boom" }, 500);
   if (confirmMode === "pending" && basket.asked < 3)
@@ -287,12 +333,21 @@ function confirmBasket(basket: Basket): Response {
 function basketRoute(req: Request, path: string): Promise<Response> | Response {
   if (path === "/baskets") return createBasket(req);
   const [, id, action] =
-    /^\/baskets\/([^/]+)\/(confirm|release)$/.exec(path) ?? [];
+    /^\/baskets\/([^/]+)(?:\/(confirm|release))?$/.exec(path) ?? [];
   const basket = baskets.find((b) => b.id === id);
-  if (!basket || !action) return json({ error: "not_found" }, 404);
+  if (!basket || (req.method === "GET") !== (action === undefined))
+    return json({ error: "not_found" }, 404);
+  if (!action) return basketState(basket);
   log.calls.push(`${action} ${basket.id}`);
-  if (action === "confirm") return confirmBasket(basket);
-  if (!basket.paid) set(basket.wishes, "available");
+  if (action === "confirm") {
+    basket.paid = true;
+    return basketState(basket);
+  }
+  // a payment on the order keeps the Holds; the answer is the same either way
+  if (!basket.paid) {
+    set(basket.wishes, "available");
+    if (stale) lagging.push(...basket.wishes);
+  }
   return new Response(null, { status: 204, headers: cors });
 }
 
@@ -301,8 +356,8 @@ const TURNSTILE_JS = `window.turnstile = {
   render(el, o) { el.dataset.standIn = "turnstile"; this.o = o; this.reset(); return "w1"; },
   reset() { setTimeout(() => this.o.callback("mock-token-" + Date.now()), 30); }
 };`;
-/** Razorpay Checkout's script, reduced to a dialog a donor can pay in or close. It never closes itself, like a
- *  Checkout in a tab that was put to sleep, so the page's own timeout is what ends it. */
+/** Razorpay Checkout's script, reduced to a dialog a donor can pay in or close. Like the real one it closes itself
+ *  when its time runs out, and says so through ondismiss. */
 const CHECKOUT_JS = `window.Razorpay = class {
   constructor(o) { this.o = o; }
   open() {
@@ -322,6 +377,7 @@ const CHECKOUT_JS = `window.Razorpay = class {
     });
     document.body.append(d);
     d.showModal();
+    setTimeout(() => { if (d.isConnected) { this.close(); o.modal.ondismiss(); } }, o.timeout * 1000);
   }
   close() { if (this.d) this.d.remove(); }
 };`;
@@ -355,8 +411,10 @@ Bun.serve({
       return down || mode === "none"
         ? json({ error: "unavailable" }, 503)
         : wishStatus();
-    if (req.method === "POST" && path.startsWith("/baskets")) {
-      if (mode !== "open") return json({ error: "closed" }, 403);
+    if (path.startsWith("/baskets")) {
+      // a wishlist that closed takes no new Baskets, and still settles the ones it has
+      if (path === "/baskets" && mode !== "open")
+        return json({ error: "closed" }, 403);
       return basketRoute(req, path);
     }
     return json({ error: "not_found" }, 404);

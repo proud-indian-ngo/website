@@ -335,6 +335,8 @@ We aim to reply within 30 days, and always within 90 days at most. If you are no
 
 This website sets no cookies. Cloudflare Web Analytics and PostHog, which measure how the site is used, set no cookies either and store nothing in your browser. If you press "Pause motion" in the footer, it saves one small value (`pi-motion-paused`) in your browser's local storage so the site stays still on your next visit. It never leaves your device. You can clear it by pressing the button again or by clearing your browser's site data.
 
+While you pay on the Gift a Smile wishlist, the page keeps the reference number of your basket (`ga-basket`) in your browser's session storage, so that it can still show your confirmation if the page reloads during the payment. It holds no personal details and is deleted when the payment is settled or you close the tab.
+
 The dashboard at dash.proudindian.ngo uses a cookie to keep you signed in. It is needed for the dashboard to work. If you agree to dashboard analytics, it also stores a PostHog identifier in a cookie and in local storage.
 
 Razorpay's payment page sets its own cookies under Razorpay's policy.

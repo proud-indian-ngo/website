@@ -1,18 +1,20 @@
 /**
  * The checkout (src/components/gift-a-smile/Checkout.astro): the card's message and sign-off, the basket, the donor's
  * details, and the payment. Picking a Wish reserves nothing; pi-dash holds the Wishes when POST /baskets answers with
- * an order, Razorpay Checkout opens once for that order, and whatever ends it either confirms the Basket (paid) or
- * releases it (dismissed, timed out). While a payment is being started the store is locked, so a status update can't
- * take a Wish out of a basket that is on its way to pi-dash.
+ * an order, and Razorpay Checkout opens once for that order. A payment confirms the Basket. Checkout closing is not
+ * proof that nothing was paid (a donor can approve in a UPI app and close it), so pi-dash is asked what the Basket
+ * became before it is released, and the page never says "nothing was charged" on its own word. The Basket's id is
+ * kept for the tab, so a reload or a tab the phone put away mid-payment still learns how it ended. While a payment
+ * is being started the store is locked, so a status update can't take a Wish out of a basket on its way to pi-dash.
  */
 import { esc } from "../../lib/escape";
 import {
   type BasketRequest,
-  type Confirmation,
+  type BasketState,
   type Order,
-  type PaymentProof,
   confirmBasket,
   createBasket,
+  getBasket,
   releaseBasket,
 } from "../../lib/gift-a-smile/api";
 import { ART } from "../../lib/gift-a-smile/art";
@@ -31,7 +33,16 @@ import {
   resetTurnstile,
   turnstileToken,
 } from "./pay";
-import { type JarWish, page, picked, putBack, state, total } from "./store";
+import {
+  type JarWish,
+  page,
+  picked,
+  putBack,
+  released,
+  state,
+  total,
+  wishesOf,
+} from "./store";
 
 /** what the wishlist script lends the checkout */
 export interface Host {
@@ -62,11 +73,30 @@ let host: Host | undefined;
 let busy = false;
 let busyLine = "";
 let problem = "";
-/** the Basket whose Wishes pi-dash is holding and that isn't paid: released if the donor leaves */
-let unpaid: string | null = null;
+/** an order exists and the page doesn't know yet how it ended: leaving now would lose the answer */
+let paying = false;
 /** Wishes that get their own message, and what it says */
 const own = new Map<string, string>();
 let lines = "";
+
+/** The Basket this tab last started and hasn't seen the end of. Only its id is kept, and only for the tab. */
+const KEPT = "ga-basket";
+function keep(basketId: string | null) {
+  try {
+    if (basketId) sessionStorage.setItem(KEPT, basketId);
+    else sessionStorage.removeItem(KEPT);
+  } catch {
+    // no storage (a private window): the page then can't recover a payment after a reload, and nothing else changes
+  }
+}
+function kept() {
+  try {
+    return sessionStorage.getItem(KEPT);
+  } catch {
+    return null;
+  }
+}
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const PHONE = /^[6-9]\d{9}$/;
 /** "+91 98450 12345", "098450 12345" and "9845012345" are all the same mobile number */
@@ -144,7 +174,7 @@ function showErrors(fields: Record<string, string>) {
   return names.length > 0;
 }
 
-function request(token: string): BasketRequest {
+function request(token: string, clientKey: string): BasketRequest {
   const message = value("message");
   const messages: Record<string, string> = {};
   for (const w of picked()) {
@@ -179,6 +209,7 @@ function request(token: string): BasketRequest {
     fundraiser: null,
     noticeVersion: co?.noticeVersion ?? "",
     turnstileToken: token,
+    clientKey,
   };
 }
 
@@ -224,8 +255,9 @@ function finish(funded: JarWish[], note: string, receipt: boolean) {
   if (!co || !ending) return;
   for (const w of picked()) putBack(w.id);
   own.clear();
-  unpaid = null;
+  paying = false;
   busy = false;
+  busyLine = "";
   problem = "";
   state.locked = false;
   showEnding(ending, co.strings, { funded, note, receipt });
@@ -234,14 +266,13 @@ function finish(funded: JarWish[], note: string, receipt: boolean) {
 }
 
 /** pi-dash may still be waiting for Razorpay: ask a few times before giving up on this page (never on the payment) */
-async function confirmed(
-  basketId: string,
-  proof: PaymentProof
-): Promise<Confirmation | null> {
+async function settled(
+  ask: () => Promise<BasketState>
+): Promise<BasketState | null> {
   for (let attempt = 0; attempt < 8; attempt++) {
-    if (attempt) await new Promise((resolve) => setTimeout(resolve, 2500));
+    if (attempt) await wait(2500);
     try {
-      const answer = await confirmBasket(basketId, proof);
+      const answer = await ask();
       if (answer.status !== "pending") return answer;
     } catch {
       // try again: the payment exists, only the answer is missing
@@ -250,47 +281,62 @@ async function confirmed(
   return null;
 }
 
-async function afterPayment(order: Order, proof: PaymentProof) {
+/** Shows what a paid Basket became. The status decides; the lists say which Wishes. */
+function conclude(answer: BasketState, paidFor: JarWish[]) {
   if (!co || !host) return;
-  // paid: from here nothing may release the Basket or open Checkout for this order again
-  unpaid = null;
-  busyLine = co.strings.confirming;
-  host.render();
-  const paidFor = picked();
-  const amount = total();
-  const answer = await confirmed(order.basketId, proof);
-  if (!answer)
-    return finish(
-      [],
-      fill(co.strings.unconfirmed, {
-        email: co.email,
-        id: proof.razorpay_payment_id,
-      }),
-      false
-    );
-  // the status decides; the lists say which Wishes. A Wish pi-dash doesn't name as refunded was funded
+  // a Basket recovered after a reload that pi-dash names no Wishes for
+  if (!paidFor.length) return finish([], co.strings.recovered, false);
+  // a Wish pi-dash doesn't name as refunded was funded
   const refunded =
     answer.status === "paid"
       ? []
       : paidFor.filter((w) => answer.refunded.includes(w.id));
   const funded = paidFor.filter((w) => !refunded.includes(w));
+  const sum = (of: JarWish[]) => of.reduce((n, w) => n + w.item.price, 0);
   if (answer.status === "refunded" || !funded.length)
     return finish(
       [],
-      fill(co.strings.refunded, { amount: inr(amount) }),
+      fill(co.strings.refunded, { amount: inr(sum(paidFor)) }),
       false
     );
-  const back = refunded.reduce((sum, w) => sum + w.item.price, 0);
   finish(
     funded,
     answer.status === "partly_refunded" && refunded.length
       ? plural(refunded.length, co.strings.partly, {
           list: host.describe(refunded),
-          amount: inr(back),
+          amount: inr(sum(refunded)),
         })
       : "",
     answer.receipt
   );
+}
+
+/** A payment exists, or may: wait for pi-dash to say what the Basket became. `paymentId` is known when Checkout
+ *  reported the payment itself; without it pi-dash saw a payment Checkout never told the page about. */
+async function afterPayment(
+  order: Order,
+  ask: () => Promise<BasketState>,
+  paymentId?: string
+) {
+  if (!co || !host) return;
+  busyLine = co.strings.confirming;
+  host.render();
+  const paidFor = picked();
+  const answer = await settled(ask);
+  // the id stays kept: a reload later can still show how it ended
+  if (!answer)
+    return finish(
+      [],
+      paymentId
+        ? fill(co.strings.unconfirmed, { email: co.email, id: paymentId })
+        : fill(co.strings.unsettled, { email: co.email }),
+      false
+    );
+  // the attempt pi-dash saw came to nothing
+  if (answer.status === "open" || answer.status === "expired")
+    return letGo(order, co.strings.dismissed);
+  keep(null);
+  conclude(answer, paidFor);
 }
 
 /** stop being busy, with something to tell the donor */
@@ -300,6 +346,33 @@ function stop(message: string) {
   state.locked = false;
   say(message);
   host?.recheck();
+}
+
+/** Frees the Holds and returns the donor to the form. The Wishes are freed before the next status is read, and that
+ *  status may still be a few seconds old, so the store is told not to believe it about these Wishes. */
+async function letGo(order: Order, message: string) {
+  const ids = [...state.picked];
+  await releaseBasket(order.basketId);
+  released(ids);
+  keep(null);
+  paying = false;
+  stop(message);
+}
+
+/** After Checkout closed: has pi-dash seen a payment on this Basket? Asked three times over a few seconds, because
+ *  a UPI approval reaches pi-dash a moment after the donor sees it. */
+async function glance(basketId: string) {
+  let last: BasketState["status"] | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await wait(1500);
+    try {
+      last = (await getBasket(basketId)).status;
+      if (last !== "open") return last;
+    } catch {
+      // ask again
+    }
+  }
+  return last;
 }
 
 async function pay() {
@@ -313,23 +386,37 @@ async function pay() {
   state.locked = true;
   busyLine = s.checking;
   host.render();
-  const token = await turnstileToken();
-  if (!token) {
-    resetTurnstile();
+  // usually mounted since the donor opened the form; a slow or failed script is waited for, or tried again, here
+  const widget = slot("turnstile");
+  try {
+    if (widget) await mountTurnstile(widget, co.turnstileKey);
+  } catch {
     return stop(s.robot);
   }
-  busyLine = s.starting;
-  host.render();
-  const body = request(token);
+  // one key for this press: if the answer is lost and the request repeated, pi-dash returns the same Basket
+  const clientKey = crypto.randomUUID();
+  let body: BasketRequest;
   let answer: Awaited<ReturnType<typeof createBasket>>;
-  try {
-    answer = await createBasket(body);
-  } catch {
-    resetTurnstile();
-    return stop(s.failed);
+  for (let attempt = 0; ; attempt++) {
+    const token = await turnstileToken();
+    if (!token) {
+      resetTurnstile();
+      return stop(s.robot);
+    }
+    busyLine = s.starting;
+    host.render();
+    body = request(token, clientKey);
+    try {
+      answer = await createBasket(body);
+      // a token is spent once pi-dash has seen it
+      resetTurnstile();
+      break;
+    } catch {
+      resetTurnstile();
+      // no usable answer: the Wishes may be held all the same, so ask once more for the same Basket
+      if (attempt) return stop(s.failed);
+    }
   }
-  // a token is spent once pi-dash has seen it
-  resetTurnstile();
   if (answer.kind === "busy") return stop(s.busy);
   if (answer.kind === "invalid") {
     stop(s.invalid);
@@ -351,21 +438,18 @@ async function pay() {
     return;
   }
   if (answer.kind === "unavailable") {
-    const lost = picked().filter((w) => answer.unavailable.includes(w.id));
+    const taken = answer.unavailable;
+    const lost = picked().filter((w) => taken.includes(w.id));
     if (!lost.length) return stop(s.failed);
     stop("");
     return reportLost(lost);
   }
   const { order } = answer;
-  unpaid = order.basketId;
-  // the Holds are freed before the next status is read, or it would report the donor's own Wishes as taken
-  const giveUp = async (message: string) => {
-    await releaseBasket(order.basketId);
-    unpaid = null;
-    stop(message);
-  };
+  paying = true;
+  keep(order.basketId);
   // the order must be for exactly what the page showed
-  if (order.amount !== total() * 100) return giveUp(s.failed);
+  if (order.amount !== total() * 100) return letGo(order, s.failed);
+  const opened = Date.now();
   let result: Awaited<ReturnType<typeof payOrder>>;
   try {
     result = await payOrder(
@@ -374,10 +458,51 @@ async function pay() {
       plural(body.wishes.length, s.description)
     );
   } catch {
-    return giveUp(s.failed);
+    return letGo(order, s.failed);
   }
-  if (result.kind === "paid") return afterPayment(order, result.proof);
-  await giveUp(result.kind === "timeout" ? s.timedOut : s.dismissed);
+  if (result.kind === "paid") {
+    const { proof } = result;
+    return afterPayment(
+      order,
+      () => confirmBasket(order.basketId, proof),
+      proof.razorpay_payment_id
+    );
+  }
+  // Checkout closed without reporting a payment, which is not the same as no payment: ask pi-dash before releasing
+  busyLine = s.looking;
+  host.render();
+  const seen = await glance(order.basketId);
+  if (seen && seen !== "open" && seen !== "expired")
+    return afterPayment(order, () => getBasket(order.basketId));
+  const ranOut = Date.now() - opened >= order.checkoutTimeoutSeconds * 1000;
+  await letGo(order, ranOut ? s.timedOut : s.dismissed);
+}
+
+let misses = 0;
+/** A Basket this tab started and never saw the end of (a reload, Back, a tab the phone put away while the donor was
+ *  in a UPI app). Asked on load and with every status: a paid one shows its ending, an expired one is forgotten, and
+ *  an open or pending one is asked about again, since a payment may still land on it. */
+export async function recoverBasket() {
+  const basketId = kept();
+  if (!basketId || busy || state.step === "done") return;
+  let answer: BasketState;
+  try {
+    answer = await getBasket(basketId);
+  } catch {
+    // pi-dash doesn't know it, or can't be reached: a few tries, then let it go
+    if (++misses >= 3) keep(null);
+    return;
+  }
+  if (busy || kept() !== basketId) return;
+  if (answer.status === "open" || answer.status === "pending") return;
+  keep(null);
+  if (answer.status === "expired") return;
+  // whatever the donor has picked since stays in their hand, less the Wishes that payment covered
+  const settledIds = [...answer.funded, ...answer.refunded];
+  const hand = state.picked.filter((id) => !settledIds.includes(id));
+  conclude(answer, wishesOf(settledIds));
+  state.picked = hand;
+  host?.render();
 }
 
 function firstName() {
@@ -515,7 +640,11 @@ export function initCheckout(lent: Host) {
       problem = "";
       return go("browse", "hand-h");
     }
-    if (ga === "again") return go("browse", "hand-h");
+    if (ga === "again") {
+      go("browse", "hand-h");
+      // a status that arrived during the ending (the wishlist closing) was held back: read it now
+      return host?.recheck();
+    }
     if (ownId) {
       if (own.has(ownId)) own.delete(ownId);
       else own.set(ownId, value("message"));
@@ -530,8 +659,19 @@ export function initCheckout(lent: Host) {
       host?.render();
     }
   });
-  // a donor who leaves with Checkout open frees the Wishes at once instead of after the Hold runs out
-  addEventListener("pagehide", () => {
-    if (unpaid) releaseBasket(unpaid);
+  // Leaving mid-payment releases nothing: the donor may be approving in a UPI app, and the Hold lapses by itself.
+  // The browser asks before a reload or Back throws the payment's answer away.
+  addEventListener("beforeunload", (event) => {
+    if (paying) event.preventDefault();
   });
+  // in-app browsers (Instagram, Facebook and the like) often can't open Razorpay Checkout: say so, don't block
+  const inApp = slot("in-app");
+  if (
+    inApp &&
+    /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|LinkedInApp|Snapchat|Twitter|; wv\)/.test(
+      navigator.userAgent
+    )
+  )
+    inApp.hidden = false;
+  void recoverBasket();
 }

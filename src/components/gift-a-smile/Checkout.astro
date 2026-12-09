@@ -36,7 +36,7 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
   </h2>
   <p class="ga-lede">{c.lede}</p>
   <p class="ga-notice" data-ga="problem" role="alert" tabindex="-1" hidden></p>
-  <form class="ga-co" data-ga="form" novalidate>
+  <form class="ga-co ph-no-capture" data-ga="form" novalidate>
     <div class="ga-co-card">
       <div class="ga-cardprev" aria-hidden="true">
         <p class="ga-script">{c.card.dear} <i>{c.card.childName}</i>,</p>
@@ -92,7 +92,7 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
       </div>
       <div class="ga-noticebox">
         <h3 class="ga-payh">{c.notice.title}</h3>
-        <p class="ga-small">{c.notice.text} <a href="/privacy/#gift-a-smile-wishlist">{c.notice.link}</a></p>
+        <p class="ga-small">{c.notice.text} <a href="/privacy/#gift-a-smile-wishlist" target="_blank" rel="noopener">{c.notice.link}<span class="sr-only"> {c.notice.newTab}</span></a></p>
         <label class="ga-check"><input type="checkbox" name="noticeVersion" value={c.notice.version} required aria-describedby="ga-f-noticeVersion-err" /> {c.notice.accept}</label>
         <small class="ga-err" id="ga-f-noticeVersion-err" hidden></small>
       </div>
@@ -100,6 +100,7 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
       <p class="ga-total"><span>{page.jar.strings.total}</span> <b data-ga="co-total"></b></p>
       <button type="submit" class="pi-btn pi-btn--donate pi-btn--lg pi-btn--block" data-ga="pay" data-key="pay"></button>
       <p class="ga-small ga-busy" data-ga="busy" role="status"></p>
+      <p class="ga-small" data-ga="in-app" hidden>{c.inApp}</p>
       <p class="ga-small">{page.jar.price}</p>
       <p><button type="button" class="ga-link" data-ga="back" data-key="back">{c.back}</button></p>
     </div>

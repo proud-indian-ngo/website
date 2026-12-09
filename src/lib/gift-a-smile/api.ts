@@ -254,6 +254,8 @@ export interface BasketRequest {
   /** the version of the wishlist privacy notice the donor accepted */
   noticeVersion: string;
   turnstileToken: string;
+  /** a UUID the page makes for each Pay press: a repeat with the same key gets the same Basket, not a second Hold */
+  clientKey: string;
 }
 
 /** A Razorpay order for a Basket whose Wishes are now held. */
@@ -281,9 +283,16 @@ export type BasketAnswer =
   /** 429 */
   | { kind: "busy" };
 
-/** What became of a paid Basket. "pending" means ask again shortly. */
-export interface Confirmation {
-  status: "pending" | "paid" | "partly_refunded" | "refunded";
+/** Where a Basket stands. "open" has no payment yet, "pending" has one pi-dash is still waiting to hear about (ask
+ *  again shortly), and "expired" ran out of time unpaid. */
+export interface BasketState {
+  status:
+    | "open"
+    | "pending"
+    | "paid"
+    | "partly_refunded"
+    | "refunded"
+    | "expired";
   funded: string[];
   /** Wishes someone else got to first: their price is refunded */
   refunded: string[];
@@ -347,17 +356,18 @@ export async function createBasket(body: BasketRequest): Promise<BasketAnswer> {
   }
 }
 
-const CONFIRMED = new Set<string>([
+const BASKET = new Set<string>([
+  "open",
   "pending",
   "paid",
   "partly_refunded",
   "refunded",
+  "expired",
 ]);
-function parseConfirmation(json: unknown): Confirmation | null {
-  if (!obj(json) || !str(json.status) || !CONFIRMED.has(json.status))
-    return null;
+function parseBasket(json: unknown): BasketState | null {
+  if (!obj(json) || !str(json.status) || !BASKET.has(json.status)) return null;
   return {
-    status: json.status as Confirmation["status"],
+    status: json.status as BasketState["status"],
     funded: strings(json.funded),
     refunded: strings(json.refunded),
     receipt: json.receipt === true,
@@ -368,7 +378,7 @@ function parseConfirmation(json: unknown): Confirmation | null {
 export const confirmBasket = async (basketId: string, proof: PaymentProof) =>
   shaped(
     "/baskets/confirm",
-    parseConfirmation(
+    parseBasket(
       (
         await request(`/baskets/${basketId}/confirm`, 15_000, {
           method: "POST",
@@ -378,15 +388,22 @@ export const confirmBasket = async (basketId: string, proof: PaymentProof) =>
     )
   );
 
-/** POST /baskets/:id/release, when Checkout is dismissed or times out: pi-dash frees the Holds at once if no payment
- *  exists. Best effort (`keepalive` lets it leave a closing tab), and it never rejects; the Holds lapse by themselves
- *  otherwise. */
+/** GET /baskets/:id: where the Basket stands, for when Checkout ended without telling the page (closed after a UPI
+ *  approval, a reload, a tab the phone put away). */
+export const getBasket = async (basketId: string) =>
+  shaped(
+    "/baskets/:id",
+    parseBasket((await request(`/baskets/${basketId}`, 8000)).body)
+  );
+
+/** POST /baskets/:id/release, when Checkout closed without a payment: pi-dash frees the Holds at once, unless
+ *  Razorpay shows a payment attempt on the order, and answers 204 either way. Best effort, and it never rejects;
+ *  the Holds lapse by themselves otherwise. */
 export async function releaseBasket(basketId: string) {
   if (!API) return;
   await fetch(`${API}/baskets/${basketId}/release`, {
     method: "POST",
     credentials: "omit",
-    keepalive: true,
     signal: AbortSignal.timeout(6000),
   }).catch(() => undefined);
 }

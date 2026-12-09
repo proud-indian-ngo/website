@@ -22,7 +22,12 @@ import {
   withArticle,
 } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
-import { initCheckout, renderCheckout, reportLost } from "./checkout";
+import {
+  initCheckout,
+  recoverBasket,
+  renderCheckout,
+  reportLost,
+} from "./checkout";
 import { bump, flyNote, noteLeaves, popJar, unfold } from "./jar-motion";
 import { followStatus } from "./live";
 import {
@@ -328,10 +333,13 @@ function onStatus(status: Status) {
   const { granted, lost } = apply(status);
   counts = status.counts;
   const view = viewFor(status.status);
-  if (view !== state.view) setView(view);
+  // a wishlist that closes while this donor is paying, or reading their ending, closes for them afterwards
+  const settling = view === "closed" && (state.locked || state.step === "done");
+  if (view !== state.view && !settling) setView(view);
   if (lost.length)
     notice = plural(lost.length, s.lost, { list: list(lost.map(forChild)) });
   if (state.step === "checkout") reportLost(lost);
+  void recoverBasket();
   const first = granted[0];
   if (first) {
     ticker = fill(s.granted, {
