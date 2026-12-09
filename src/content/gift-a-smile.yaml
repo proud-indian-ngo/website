@@ -382,7 +382,7 @@ fundraiser:
     who: Who has given
     strings:
       missingTitle: This link doesn’t work.
-      missing: Open the newest link we emailed you. If it still doesn’t work, write to {email}.
+      missing: Open the newest link we emailed you. The page needs that link each time, also after a reload. If it still doesn’t work, write to {email}.
       downTitle: Your fundraiser didn’t load.
       down: We couldn’t reach our server. Check your connection and reload the page.
       unconfirmed: Your email address is being confirmed. Reload this page in a moment.

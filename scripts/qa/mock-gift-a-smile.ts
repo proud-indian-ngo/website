@@ -21,6 +21,7 @@
  * is not approved yet (404 in public). Management links: /gift-a-smile/fundraise/manage/#t=mock-token-live-0001,
  * mock-token-waiting-0001, mock-token-ended-0001.
  *   curl -X POST 127.0.0.1:8789/mock/fundraisers/busy  how POST /fundraisers answers: ok | closed | invalid | busy | error
+ *   curl -X POST 127.0.0.1:8789/mock/end/rao-family    that Fundraiser ends
  *   curl -X POST 127.0.0.1:8789/mock/manage/error      how PATCH .../manage/:token answers: ok | invalid | busy | error
  *   curl -X POST 127.0.0.1:8789/mock/settle/paid       the newest Basket outside Checkout: paid (a UPI approval the
  *                                                      page never heard of) | expired
@@ -236,6 +237,11 @@ function control(parts: string[]): Response {
   if (what === "confirm") return new Response((confirmMode = arg));
   if (what === "fundraisers") return new Response((fundraiserMode = arg));
   if (what === "manage") return new Response((manageMode = arg));
+  if (what === "end") {
+    const ended = fundraisers.find((f) => f.slug === arg);
+    if (ended) ended.status = "closed";
+    return new Response(ended ? "closed" : "unknown fundraiser");
+  }
   if (what === "log") return json({ ...log, baskets });
   if (what === "settle") {
     const basket = baskets.at(-1);

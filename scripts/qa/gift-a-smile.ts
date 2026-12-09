@@ -103,6 +103,7 @@ function serve(dir: string) {
           },
         },
         next: () => asset(url),
+        waitUntil: () => undefined,
         params: { path: rest.split("/") },
       });
     },
@@ -1119,6 +1120,54 @@ async function fundraisers(browser: Browser) {
   );
   await live.ctx.close();
 
+  // --- the Fundraiser ends while this donor is paying
+  await mock("campaign/open");
+  const ends = await open(browser, `${base}f/rao-family/`, {
+    reducedMotion: true,
+  });
+  page = ends.page;
+  await page.locator('[data-key="draw-main"]').click();
+  await page.locator('[data-ga="go"]').click();
+  await named(page, "donor.name").fill("Asha Rao");
+  await named(page, "donor.email").fill("asha@example.com");
+  await named(page, "donor.phone").fill("9845012345");
+  await named(page, "noticeVersion").check();
+  const before = await page.locator('[data-fr="progress"]').innerText();
+  await pay(page);
+  await dialog(page, "pay").waitFor();
+  await mock("end/rao-family");
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  // the page has read the Fundraiser again, and it now says closed
+  await page.waitForFunction(
+    (was) =>
+      document.querySelector('[data-fr="progress"]')?.textContent !== was,
+    before
+  );
+  const frState = () =>
+    page.evaluate(
+      () =>
+        document.querySelector<HTMLElement>("[data-ga-fundraiser]")?.dataset
+          .gaFundraiser
+    );
+  check(
+    "fundraiser ends mid-payment: the donor still gets their ending",
+    (await frState()) === "live" &&
+      (await visible(page, '[data-ga="ending"]')) &&
+      /Thank you\. 3 wishes/.test(await ending(page))
+  );
+  await page.locator('[data-ga="again"]').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector<HTMLElement>("[data-ga-fundraiser]")?.dataset
+        .gaFundraiser === "closed"
+  );
+  check(
+    "fundraiser ends mid-payment: it ends for them once they move on",
+    !(await visible(page, "#wishes"))
+  );
+  await ends.ctx.close();
+
   const main = await atCheckout(browser);
   check(
     "wishlist: a payment outside a fundraiser carries none, and the page invites one",
@@ -1276,6 +1325,12 @@ async function fundraisers(browser: Browser) {
         "/gift-a-smile/f/rao-family/"
       ) &&
       (await page.locator('[data-fm="who"] li').count()) >= 3
+  );
+  check(
+    "manage: the token is taken out of the address at once",
+    !page.url().includes("#") &&
+      !page.url().includes("mock-token") &&
+      (await page.evaluate(() => location.hash)) === ""
   );
   check(
     "manage: no emails, phones or amounts",
