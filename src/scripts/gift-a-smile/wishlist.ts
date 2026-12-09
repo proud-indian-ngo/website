@@ -364,10 +364,15 @@ function init() {
     }).observe(next);
   render();
   if (!API) return;
-  followStatus(onStatus, () => {
-    state.paused = true;
-    render();
-  });
+  followStatus(
+    onStatus,
+    () => {
+      state.paused = true;
+      render();
+    },
+    // a closed Campaign does not change again while the page is open: the results arrive with the next build
+    () => state.view === "closed" || state.view === "results"
+  );
 }
 
 init();
