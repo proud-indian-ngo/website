@@ -250,8 +250,12 @@ async function afterPayment(order: Order, proof: PaymentProof) {
       }),
       false
     );
-  const funded = paidFor.filter((w) => answer.funded.includes(w.id));
-  const refunded = paidFor.filter((w) => answer.refunded.includes(w.id));
+  // the status decides; the lists say which Wishes. A Wish pi-dash doesn't name as refunded was funded
+  const refunded =
+    answer.status === "paid"
+      ? []
+      : paidFor.filter((w) => answer.refunded.includes(w.id));
+  const funded = paidFor.filter((w) => !refunded.includes(w));
   if (answer.status === "refunded" || !funded.length)
     return finish(
       [],
