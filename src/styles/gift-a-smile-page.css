@@ -753,6 +753,384 @@
     rotate: -4deg;
   }
 
+  /* ---------- the checkout ---------- */
+  .ga-checkout,
+  .ga-ending {
+    scroll-margin-top: 110px;
+  }
+  .ga-co-card {
+    position: sticky;
+    top: 110px;
+  }
+  .ga-checkout :focus:not(:focus-visible),
+  .ga-ending:focus {
+    outline: none;
+  }
+  .ga-co {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    margin-top: 30px;
+  }
+  .ga-cardprev {
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-6);
+    box-shadow: 6px 6px 0 var(--color-ink);
+    padding: 26px 28px;
+    min-height: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 22px;
+    line-height: 1.35;
+    rotate: -1deg;
+    overflow-wrap: anywhere;
+  }
+  .ga-cardprev i {
+    border-bottom: var(--line-ink-dashed);
+    font-style: normal;
+    color: var(--color-text-muted);
+  }
+  .ga-msg {
+    flex: 1;
+    white-space: pre-wrap;
+  }
+  .ga-msg.is-sample {
+    color: var(--color-text-muted);
+  }
+  .ga-from {
+    text-align: right;
+  }
+  .ga-cardnote {
+    margin: 18px 0 22px;
+    max-width: 56ch;
+  }
+  .ga-field {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .ga-field label,
+  .ga-field legend,
+  .ga-payh {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .ga-payh {
+    font-family: var(--font-pi-display);
+    font-size: 20px;
+    letter-spacing: var(--tracking-label);
+    padding: 0;
+  }
+  .ga-field input:not([type="radio"]),
+  .ga-field textarea {
+    width: 100%;
+    font: inherit;
+    /* 16px keeps iOS from zooming the page on focus */
+    font-size: 16px;
+    color: var(--color-ink);
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-10);
+    padding: 11px 13px;
+    min-height: 48px;
+  }
+  .ga-field textarea {
+    resize: vertical;
+  }
+  .ga-field [aria-invalid="true"] {
+    box-shadow: 0 0 0 3px var(--color-marigold);
+  }
+  .ga-field small {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+  .ga-co .ga-err {
+    justify-self: start;
+    color: var(--color-ink);
+    font-weight: 700;
+    background: var(--color-marigold);
+    border-radius: var(--radius-6);
+    padding: 2px 8px;
+  }
+  .ga-sign label,
+  .ga-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 500;
+    font-size: 16px;
+    min-height: 32px;
+    cursor: pointer;
+  }
+  .ga-sign input[type="radio"],
+  .ga-check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex: none;
+    accent-color: var(--color-ink);
+  }
+  .ga-sign .ga-field label {
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 0;
+    cursor: default;
+  }
+  .ga-pay {
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    box-shadow: 6px 6px 0 var(--color-ink);
+    padding: 24px;
+  }
+  .ga-pay > .ga-small {
+    margin-top: 10px;
+  }
+  .ga-fields {
+    border: 0;
+    padding: 0;
+    margin: 22px 0 0;
+    min-width: 0;
+  }
+  .ga-pay .ga-check {
+    margin-top: 20px;
+  }
+  .ga-pay > .ga-check + .ga-small {
+    display: block;
+    margin: 4px 0 0 30px;
+  }
+  .ga-lines {
+    margin-top: 10px;
+    border-top: var(--line-ink);
+  }
+  .ga-lines li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: var(--line-ink-dashed);
+  }
+  .ga-line-art {
+    width: 40px;
+    height: 40px;
+    grid-row: span 2;
+  }
+  .ga-line-text {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .ga-line-text b {
+    display: block;
+    font-size: 16px;
+  }
+  .ga-line-price {
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-line-acts {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+  }
+  .ga-line-acts .ga-link {
+    min-height: 28px;
+    text-align: left;
+  }
+  .ga-link:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .ga-line-own {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+  }
+  .ga-noticebox {
+    margin-top: 24px;
+    padding: 16px;
+    background: var(--color-sky-wash);
+    border: var(--line-ink);
+    border-radius: var(--radius-14);
+  }
+  .ga-noticebox .ga-small {
+    margin-top: 6px;
+    color: var(--color-ink);
+  }
+  .ga-noticebox a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ga-noticebox .ga-check {
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  .ga-noticebox .ga-err {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13.5px;
+  }
+  .ga-turnstile {
+    margin-top: 16px;
+  }
+  .ga-turnstile:empty {
+    display: none;
+  }
+  .ga-pay .ga-total {
+    margin-top: 22px;
+  }
+  .ga-busy:empty {
+    display: none;
+  }
+  .ga-pay .ga-busy {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .ga-pay > p:last-child {
+    margin-top: 16px;
+  }
+
+  /* ---------- the ending: envelopes into the delivery bag ---------- */
+  .ga-sendrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 40px;
+    align-items: start;
+    margin-top: 34px;
+  }
+  .ga-envs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 34px 18px;
+    padding-top: 30px;
+  }
+  .ga-envwrap {
+    position: relative;
+    width: 150px;
+  }
+  .ga-envnote {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 54px;
+    height: 54px;
+    margin-left: -27px;
+    padding: 6px;
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-4);
+    transform: translateY(-10px);
+  }
+  .is-shut .ga-envnote {
+    display: none;
+  }
+  .ga-envbox {
+    position: relative;
+    display: block;
+    aspect-ratio: 200 / 150;
+  }
+  .ga-flap-shut,
+  .is-shut .ga-flap-open {
+    display: none;
+  }
+  .is-shut .ga-flap-shut {
+    display: inline;
+  }
+  .ga-envlabel {
+    position: absolute;
+    inset: auto 9% 9%;
+    padding: 3px 4px;
+    background: var(--color-white);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-3);
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .ga-envlabel b {
+    display: block;
+    font-weight: 600;
+  }
+  .ga-bag {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-weight: 700;
+  }
+  .ga-bag svg {
+    width: 200px;
+    height: auto;
+  }
+  .ga-bag b {
+    position: absolute;
+    top: 44%;
+    font-family: var(--font-pi-display);
+    font-size: 40px;
+    line-height: 1;
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    padding: 4px 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-thanks {
+    visibility: hidden;
+  }
+  .ga-thanks.is-in {
+    visibility: visible;
+  }
+  .ga-thanks .ga-big {
+    font-size: clamp(28px, 3.4vw, 44px);
+    line-height: 1;
+  }
+  @media (max-width: 899px) {
+    .ga-co {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .ga-co-card {
+      position: static;
+    }
+    .ga-cardprev {
+      font-size: 19px;
+      min-height: 200px;
+      padding: 20px;
+    }
+    .ga-pay {
+      padding: 18px 16px;
+      box-shadow: 4px 4px 0 var(--color-ink);
+    }
+    .ga-sendrow {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+    .ga-envs {
+      justify-content: center;
+      gap: 30px 10px;
+    }
+    .ga-envwrap {
+      width: 118px;
+    }
+    .ga-envlabel {
+      font-size: 9px;
+    }
+    .ga-bag svg {
+      width: 150px;
+    }
+  }
+
   /* ---------- the floating basket ---------- */
   .ga-basket {
     position: fixed;

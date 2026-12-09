@@ -11,7 +11,9 @@ import type { Wish } from "../../lib/gift-a-smile/api";
 import { JAR } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import { type WishlistState, pack } from "../../lib/gift-a-smile/page-state";
+import { getSite } from "../../lib/content";
 import AccentWord from "../ui/AccentWord.astro";
+import Checkout from "./Checkout.astro";
 
 interface Props {
   page: CollectionEntry<"giftASmile">["data"];
@@ -21,17 +23,35 @@ interface Props {
 const { page, wishes, view } = Astro.props;
 const { jar, granted } = page;
 const s = jar.strings;
-const state: WishlistState = { view, ...pack(wishes, page.items.rules, page.items.fallback), strings: s };
+// paying needs Turnstile: without the site key the wishlist stops at the filled-in basket
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY?.trim();
+const emails = (await getSite()).contacts.emails;
+const state: WishlistState = {
+  view,
+  ...pack(wishes, page.items.rules, page.items.fallback),
+  strings: s,
+  checkout: turnstileKey
+    ? {
+        strings: page.checkout.strings,
+        turnstileKey,
+        noticeVersion: page.checkout.notice.version,
+        sample: page.checkout.message.placeholder,
+        email: (emails.find((e) => e.label === "Donations") ?? emails[0]!).address,
+      }
+    : undefined,
+};
 const shown = view === "open";
 ---
 
 <section class="ga-band ga-wash ga-jarband" id="wishes" aria-labelledby="ga-jar-h" data-when="open" hidden={!shown}>
   <div class="ga-wrap">
-    <p class="ga-when">{jar.label}</p>
-    <h2 id="ga-jar-h" class="ga-h2">
-      {jar.heading.before}{" "}<AccentWord class="relative inline-block">{jar.heading.accent}</AccentWord>
-    </h2>
-    <p class="ga-lede">{jar.lede}</p>
+    <div data-ga="jar-head">
+      <p class="ga-when">{jar.label}</p>
+      <h2 id="ga-jar-h" class="ga-h2">
+        {jar.heading.before}{" "}<AccentWord class="relative inline-block">{jar.heading.accent}</AccentWord>
+      </h2>
+      <p class="ga-lede">{jar.lede}</p>
+    </div>
     <noscript><p class="ga-notice">{jar.noscript} <a href="/#donate">{jar.donate}</a></p></noscript>
     <p class="ga-notice" data-ga="paused" role="status" hidden>
       {s.paused} <a href="/#donate">{jar.donate}</a>
@@ -58,10 +78,21 @@ const shown = view === "open";
         <div class="ga-next" id="ga-next" data-ga="next" hidden>
           <p class="ga-total"><span>{s.total}</span> <b data-ga="total"></b></p>
           <p class="ga-small">{jar.price}</p>
-          <p class="ga-small" data-ga="pay"><b>{s.paySoon}</b></p>
+          {
+            turnstileKey ? (
+              <p class="ga-ctas">
+                <button type="button" class="pi-btn pi-btn--donate pi-btn--lg" data-ga="go" data-key="go" />
+              </p>
+            ) : (
+              <p class="ga-small">
+                <b>{s.paySoon}</b>
+              </p>
+            )
+          }
         </div>
       </div>
     </div>
+    {turnstileKey && <Checkout page={page} />}
     <p class="ga-about">{jar.about}</p>
   </div>
 </section>

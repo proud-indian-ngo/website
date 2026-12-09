@@ -11,6 +11,12 @@
  *   curl -X POST 127.0.0.1:8789/mock/fund/5            someone else pays for 5 available Wishes
  *   curl -X POST 127.0.0.1:8789/mock/hold/<wish id>    someone else starts paying for one Wish
  *   curl -X POST 127.0.0.1:8789/mock/down/1            /status stops answering (0 brings it back)
+ * The checkout (the page loads the stand-ins for Turnstile and Razorpay Checkout from here, /stand-in/*.js):
+ *   curl -X POST 127.0.0.1:8789/mock/baskets/lost      how POST /baskets answers next: ok | lost (the first Wish is
+ *                                                      taken) | lostall | closed | invalid | busy | error
+ *   curl -X POST 127.0.0.1:8789/mock/confirm/partly    what a paid Basket becomes: paid | pending (twice, then paid) |
+ *                                                      partly (the last Wish is refunded) | refunded | error
+ *   curl 127.0.0.1:8789/mock/log                       the Baskets asked for and the calls made, for the QA script
  */
 // a module, so its names stay its own (the other mock declares the same ones)
 export {};
@@ -78,6 +84,17 @@ function makeWishes(): MockWish[] {
 let mode = process.env.MODE ?? "open";
 let wishes = makeWishes();
 let down = false;
+let basketMode = "ok";
+let confirmMode = "paid";
+interface Basket {
+  id: string;
+  wishes: string[];
+  paid: boolean;
+  asked: number;
+}
+let baskets: Basket[] = [];
+/** what the page sent and called, for the QA script to read */
+let log: { requests: unknown[]; calls: string[] } = { requests: [], calls: [] };
 
 const campaign = (status: string) => ({
   slug: "2027",
@@ -115,8 +132,15 @@ function control(parts: string[]): Response {
     mode = arg;
     wishes = makeWishes();
     down = false;
+    basketMode = "ok";
+    confirmMode = "paid";
+    baskets = [];
+    log = { requests: [], calls: [] };
     return new Response(mode);
   }
+  if (what === "baskets") return new Response((basketMode = arg));
+  if (what === "confirm") return new Response((confirmMode = arg));
+  if (what === "log") return json({ ...log, baskets });
   if (what === "fund") {
     const free = wishes.filter((w) => w.state === "available");
     for (const w of free.slice(0, Number(arg) || 1)) w.state = "funded";
@@ -163,12 +187,157 @@ function wishStatus(): Response {
   });
 }
 
+const set = (ids: string[], state: WishState) => {
+  for (const w of wishes) if (ids.includes(w.id)) w.state = state;
+};
+
+async function createBasket(req: Request): Promise<Response> {
+  const body = (await req.json()) as { wishes?: string[] };
+  log.requests.push(body);
+  const asked = (body.wishes ?? [])
+    .map((id) => wishes.find((w) => w.id === id))
+    .filter((w) => w !== undefined);
+  if (basketMode === "error") return json({ error: "boom" }, 500);
+  if (basketMode === "busy") return json({ error: "rate_limited" }, 429);
+  if (basketMode === "closed") {
+    mode = "closed";
+    return json({ error: "closed" }, 403);
+  }
+  if (basketMode === "invalid")
+    return json(
+      { error: "invalid", fields: { "donor.email": "not deliverable" } },
+      422
+    );
+  if (!asked.length || asked.length > 10)
+    return json({ error: "invalid", fields: { wishes: "1 to 10" } }, 422);
+  // someone else got there first: once, so the donor's next try goes through
+  const taken =
+    basketMode === "lost"
+      ? asked.slice(0, 1)
+      : basketMode === "lostall"
+        ? asked
+        : asked.filter((w) => w.state !== "available");
+  if (basketMode === "lost" || basketMode === "lostall") {
+    set(
+      taken.map((w) => w.id),
+      "funded"
+    );
+    basketMode = "ok";
+  }
+  if (taken.length)
+    return json(
+      { error: "wishes_unavailable", unavailable: taken.map((w) => w.id) },
+      409
+    );
+  const basket: Basket = {
+    id: `b${baskets.length + 1}mock`,
+    wishes: asked.map((w) => w.id),
+    paid: false,
+    asked: 0,
+  };
+  baskets.push(basket);
+  set(basket.wishes, "held");
+  return json(
+    {
+      basketId: basket.id,
+      orderId: `order_mock${baskets.length}`,
+      keyId: "rzp_test_mock",
+      amount: asked.reduce((sum, w) => sum + w.price, 0) * 100,
+      currency: "INR",
+      holdExpiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+      checkoutTimeoutSeconds: 480,
+    },
+    201
+  );
+}
+
+function confirmBasket(basket: Basket): Response {
+  basket.paid = true;
+  basket.asked++;
+  if (confirmMode === "error") return json({ error: "boom" }, 500);
+  if (confirmMode === "pending" && basket.asked < 3)
+    return json({
+      status: "pending",
+      funded: [],
+      refunded: [],
+      receipt: false,
+    });
+  const refunded =
+    confirmMode === "refunded"
+      ? basket.wishes
+      : confirmMode === "partly"
+        ? basket.wishes.slice(-1)
+        : [];
+  const funded = basket.wishes.filter((id) => !refunded.includes(id));
+  // a refunded Wish went to whoever got there first, so it is funded all the same
+  set(basket.wishes, "funded");
+  return json({
+    status:
+      confirmMode === "refunded"
+        ? "refunded"
+        : confirmMode === "partly"
+          ? "partly_refunded"
+          : "paid",
+    funded,
+    refunded,
+    receipt: true,
+  });
+}
+
+function basketRoute(req: Request, path: string): Promise<Response> | Response {
+  if (path === "/baskets") return createBasket(req);
+  const [, id, action] =
+    /^\/baskets\/([^/]+)\/(confirm|release)$/.exec(path) ?? [];
+  const basket = baskets.find((b) => b.id === id);
+  if (!basket || !action) return json({ error: "not_found" }, 404);
+  log.calls.push(`${action} ${basket.id}`);
+  if (action === "confirm") return confirmBasket(basket);
+  if (!basket.paid) set(basket.wishes, "available");
+  return new Response(null, { status: 204, headers: cors });
+}
+
+/** Turnstile's script, reduced to what the page calls: a token straight away. */
+const TURNSTILE_JS = `window.turnstile = {
+  render(el, o) { el.dataset.standIn = "turnstile"; this.o = o; this.reset(); return "w1"; },
+  reset() { setTimeout(() => this.o.callback("mock-token-" + Date.now()), 30); }
+};`;
+/** Razorpay Checkout's script, reduced to a dialog a donor can pay in or close. It never closes itself, like a
+ *  Checkout in a tab that was put to sleep, so the page's own timeout is what ends it. */
+const CHECKOUT_JS = `window.Razorpay = class {
+  constructor(o) { this.o = o; }
+  open() {
+    const o = this.o, d = this.d = document.createElement("dialog");
+    d.id = "mock-razorpay";
+    d.dataset.order = o.order_id; d.dataset.key = o.key; d.dataset.amount = o.amount; d.dataset.timeout = o.timeout;
+    d.dataset.contact = o.prefill.contact;
+    d.innerHTML = "<p><b>" + o.name + "</b> (stand-in for Razorpay Checkout)</p><p>" + o.description + ": INR " + o.amount / 100 +
+      "</p><button data-do=pay>Pay</button> <button data-do=close>Close</button>";
+    d.addEventListener("cancel", (e) => e.preventDefault());
+    d.addEventListener("click", (e) => {
+      const what = e.target.dataset && e.target.dataset.do;
+      if (!what) return;
+      this.close();
+      if (what === "pay") o.handler({ razorpay_payment_id: "pay_mock1", razorpay_order_id: o.order_id, razorpay_signature: "sig" });
+      else o.modal.ondismiss();
+    });
+    document.body.append(d);
+    d.showModal();
+  }
+  close() { if (this.d) this.d.remove(); }
+};`;
+const script = (body: string) =>
+  new Response(body, {
+    headers: { ...cors, "content-type": "text/javascript" },
+  });
+
 Bun.serve({
   port: PORT,
   hostname: "127.0.0.1",
   async fetch(req) {
     const { pathname } = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (pathname === "/stand-in/turnstile.js") return script(TURNSTILE_JS);
+    if (pathname === "/stand-in/checkout.js") return script(CHECKOUT_JS);
     if (pathname.startsWith("/mock/"))
       return control(pathname.slice(6).split("/"));
     if (!pathname.startsWith(`${PREFIX}/`))
@@ -186,6 +355,10 @@ Bun.serve({
       return down || mode === "none"
         ? json({ error: "unavailable" }, 503)
         : wishStatus();
+    if (req.method === "POST" && path.startsWith("/baskets")) {
+      if (mode !== "open") return json({ error: "closed" }, 403);
+      return basketRoute(req, path);
+    }
     return json({ error: "not_found" }, 404);
   },
 });
