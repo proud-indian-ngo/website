@@ -79,6 +79,24 @@ If you give by bank transfer, cheque or cash, or through a platform such as give
 
 Razorpay handles your payment under its own [privacy policy](https://razorpay.com/privacy/).
 
+### Gift a Smile wishlist
+
+On the [Gift a Smile](/gift-a-smile/) wishlist you pay for one or more children's wishes on our own page. The form shows a short privacy notice and asks you to agree to it before you pay. It asks for:
+
+- your name, email address and phone number;
+- your PAN and address, only if you tick the box for an 80G receipt;
+- optionally, a message for the card that goes with each gift, and the name the card is signed with: your first name, a family or team name you type, or "A friend".
+
+We use your name, email and phone to confirm your gift, to send your receipt, and to tell you if a wish you paid for had already been taken and we refunded it. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
+
+The wishlist page does not show who paid for a wish. If you give through a fundraiser's page, that page lists your first name, or "A friend" if you choose, and how many wishes you paid for. It never shows an amount.
+
+Before you pay, Cloudflare Turnstile checks that the form is being filled in by a person. It receives details of your browser and your IP address, and sets no advertising cookies. The payment itself runs in Razorpay Checkout, which opens on top of our page. Your card, UPI and bank details go to Razorpay and its payment partners, and we receive only a record of the payment.
+
+About the children, the wishlist shows only a child's age, their neighbourhood, the gift they asked for and its price. It never shows a name, a photo or the place where we teach them, and no wish has a web address of its own. See [Children's data](#childrens-data).
+
+<!-- NOTE: confirm before the wishlist opens: how long donors' messages and the children's wishlist records are kept in the dashboard, and add both to "How long we keep it". -->
+
 ### If you volunteer through the dashboard
 
 You sign up at dash.proudindian.ngo to volunteer. Volunteer accounts are for people aged 18 and over. When you register, we ask for your name, email address and phone number, you choose a password, and you confirm that you are 18 or older. We store the password only in hashed form, so nobody at Proud Indian can read it. We don't ask for your date of birth or your gender. If you sign up from a link for a particular group or event, we note that too.
@@ -160,7 +178,7 @@ For our trustees we keep the details the law and our trust deed need, including 
 
 ### Children and families in our programmes
 
-Our programmes work with children in schools, shelters and communities. Apart from Kalakriti, we do not keep records about individual children in our systems. Volunteers take photos at sessions and events. Some of these photos, including photos of children, appear on this website and on our social media. See [Children's data](#childrens-data).
+Our programmes work with children in schools, shelters and communities. Apart from Kalakriti and the Gift a Smile wishlist, we do not keep records about individual children in our systems. Volunteers take photos at sessions and events. Some of these photos, including photos of children, appear on this website and on our social media. See [Children's data](#childrens-data).
 
 ## Why we use it, and on what basis
 
@@ -176,6 +194,7 @@ We process personal data for these purposes:
 | Letting an AI assistant act for your account | Your consent, given when you approve the connection on our page |
 | Paying reimbursements and vendors | You gave us these details so that we could pay you (section 7(a) of the DPDP Act) |
 | Issuing donation receipts | You gave us these details to donate and get a receipt (section 7(a)) |
+| Confirming a Gift a Smile wish you paid for, and printing your message on the card | Your consent, given when you agree to the wishlist privacy notice |
 | Reporting donations to the Income Tax Department (Form 113) | Disclosure the law requires (section 7(d)), under the Income-tax Act, 2025 |
 | Keeping financial records for audits and tax assessments | The law requires us to keep them (sections 8(7) and 12(3)) |
 | Replying to your messages | You gave us your details by writing to us (section 7(a)) |
@@ -194,9 +213,9 @@ We share personal data only with the services that help us run Proud Indian, and
 
 | Who | What they receive | Why |
 |---|---|---|
-| Razorpay and its payment partners | Donor details and payment details | To process donations |
+| Razorpay and its payment partners | Donor details and payment details | To process donations, including wishes paid for on the Gift a Smile wishlist |
 | netcup (Germany) | Everything the dashboard stores, our photo library, and files kept on our server | Renting us the server they run on |
-| Cloudflare | Website requests and page-view analytics; requests to the dashboard; files uploaded to the dashboard (photos, bills, receipts, music) | Website hosting and protection, visit counts (Cloudflare Web Analytics), the bot check on sign-in and sign-up (Turnstile) and file storage (Cloudflare R2) |
+| Cloudflare | Website requests and page-view analytics; requests to the dashboard; files uploaded to the dashboard (photos, bills, receipts, music) | Website hosting and protection, visit counts (Cloudflare Web Analytics), the bot check on sign-in, sign-up and the Gift a Smile wishlist (Turnstile) and file storage (Cloudflare R2) |
 | Resend (United States) | Your email address, the emails we send you, and emails you send to our proudindian.ngo addresses | Our email: sign-up, password reset, receipt and notification emails, and our connect@, hr@ and finance@ mailboxes |
 | WhatsApp (Meta) | Your phone number and the messages and polls we send | WhatsApp notifications and team groups |
 | PostHog (United States) | From the dashboard, if you agree: account ID, role, page types and clicks; error reports without your account ID; from this website: the pages viewed, time on page, scrolling, clicks, load speed and browser details, without IP addresses | Fixing problems and understanding use |
@@ -324,9 +343,10 @@ Razorpay's payment page sets its own cookies under Razorpay's policy.
 
 We take extra care with children's personal data, as section 9 of the DPDP Act requires.
 
-We hold two kinds of personal data about children.
+We hold three kinds of personal data about children.
 
 - **Photos.** Volunteers photograph sessions and events, and some photos of children appear on this website and our social media. We use them to show our work and to raise support. We never publish a child's surname, school or name badge with their photo.
+- **Gift a Smile wishes.** For the wishlist a volunteer writes down each child's name, age, neighbourhood and the gift they asked for, so that the right gift and card reach the right child. The website shows the age, neighbourhood and gift only. Donors never learn a child's name, and a child never learns a donor's surname or contact details. Guardians are told about the wishlist when the wishes are collected.
 - **Kalakriti records.** For the festival we keep each child's name, date of birth, gender, centre, competitions and event-day records, as listed under [Kalakriti](#kalakriti). We use them only to run the festival and keep children safe on the day.
 
 Until now, children have been registered for Kalakriti by their centre, and we have not collected a signed consent from each child's parent or guardian. We are changing this. Before registrations open for the next festival, every child's parent or guardian will be asked to sign a consent form, in English or Kannada, that explains what we collect and lets them say yes or no separately to Kalakriti, to photos and to their child's first name appearing with a photo. The centre will keep the signed form and send us a copy, and we won't register a child or publish a recognisable photo of a child without it. Records from past festivals will be deleted, or reduced to counts that identify nobody, by 31 March 2027.

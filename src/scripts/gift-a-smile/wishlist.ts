@@ -22,6 +22,7 @@ import {
   withArticle,
 } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
+import { initCheckout, renderCheckout, reportLost } from "./checkout";
 import { bump, flyNote, noteLeaves, popJar, unfold } from "./jar-motion";
 import { followStatus } from "./live";
 import {
@@ -237,7 +238,10 @@ function renderGranted(s: NonNullable<typeof page>["strings"]) {
 
 function renderBasket(s: NonNullable<typeof page>["strings"]) {
   const n = state.picked.length;
-  show("basket", n > 0 && state.view === "open" && !nextInView);
+  show(
+    "basket",
+    n > 0 && state.view === "open" && state.step === "browse" && !nextInView
+  );
   const line = plural(n, s.basket, { total: inr(total()) });
   if (slot("basket-line")?.textContent !== line) {
     text("basket-line", line);
@@ -263,6 +267,7 @@ function render() {
   renderHand(s);
   renderGranted(s);
   renderBasket(s);
+  renderCheckout();
   show("paused", state.paused);
   text("ticker", ticker);
   // a control that was re-drawn keeps the focus; one that is gone (a letter put back) hands it to the hand's heading
@@ -326,6 +331,7 @@ function onStatus(status: Status) {
   if (view !== state.view) setView(view);
   if (lost.length)
     notice = plural(lost.length, s.lost, { list: list(lost.map(forChild)) });
+  if (state.step === "checkout") reportLost(lost);
   const first = granted[0];
   if (first) {
     ticker = fill(s.granted, {
@@ -362,12 +368,22 @@ function init() {
       nextInView = Boolean(entry?.isIntersecting);
       renderBasket(built.strings);
     }).observe(next);
-  render();
-  if (!API) return;
-  followStatus(onStatus, () => {
-    state.paused = true;
-    render();
+  const check = API
+    ? followStatus(onStatus, () => {
+        state.paused = true;
+        render();
+      })
+    : () => undefined;
+  initCheckout({
+    render,
+    recheck: () => void check(),
+    setView,
+    notify: (message) => {
+      notice = message;
+    },
+    describe: (lost) => list(lost.map(forChild)),
   });
+  render();
 }
 
 init();

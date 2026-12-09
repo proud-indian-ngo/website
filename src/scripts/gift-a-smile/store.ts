@@ -45,6 +45,8 @@ export const state = {
   filter: null as Item | null,
   /** checkout owns the picked Wishes: status changes must not take them out of the hand */
   locked: false,
+  /** where the donor is: at the jar, in the checkout, or at the ending after a payment */
+  step: "browse" as "browse" | "checkout" | "done",
 };
 
 const isFree = (w: JarWish) =>

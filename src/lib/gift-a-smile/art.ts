@@ -11,7 +11,7 @@ const gift = (body: string) => svg("ga-art", "0 0 64 64", body);
  *  anything unknown gets the wrapped box. */
 export const ART = {
   badminton: gift(
-    `<ellipse class="fs" cx="24" cy="21" rx="13" ry="16" transform="rotate(-24 24 21)"/><path class="t" d="M15 12l17 19M12 22l20-2M21 8l7 27"/><path d="M31 36l12 20"/><path class="fw" d="M48 14l8 9-11 3z"/><circle class="fm" cx="45.500" cy="28" r="3.500"/>`
+    `<ellipse class="fs" cx="24" cy="21" rx="13" ry="16" transform="rotate(-24 24 21)"/><path class="t" d="M15 12l17 19M12 22l20-2M21 8l7 27"/><path d="M31 36l12 20"/><path class="fw" d="M48 14l8 9-11 3z"/><circle class="fm" cx="45.5" cy="28" r="3.5"/>`
   ),
   cricket: gift(
     `<path class="fm" d="M40 8l7 6-21 30c-3 4-10 0-8-5z"/><path d="M44 11l8-8"/><path class="t" d="M27 33l7 5"/><circle class="fw" cx="46" cy="48" r="8"/><path class="t" d="M40 44c4 2 8 6 9 11"/>`
@@ -23,7 +23,7 @@ export const ART = {
     `<rect class="fs" x="8" y="22" width="48" height="30" rx="7"/><path d="M8 32h48"/><rect class="fw" x="27" y="28" width="10" height="8" rx="2"/><path d="M22 22c0-10 20-10 20 0"/>`
   ),
   football: gift(
-    `<circle class="fw" cx="32" cy="34" r="21"/><path class="fi" d="M32 24l9 7-3.500 11h-11L23 31z"/><path class="t2" d="M32 24v-11M41 31l11-4M37.500 42l7 9M26.500 42l-7 9M23 31l-11-4"/>`
+    `<circle class="fw" cx="32" cy="34" r="21"/><path class="fi" d="M32 24l9 7-3.5 11h-11L23 31z"/><path class="t2" d="M32 24v-11M41 31l11-4M37.5 42l7 9M26.5 42l-7 9M23 31l-11-4"/>`
   ),
   colours: gift(
     `<path class="fm" d="M14 54V22l5-9 5 9v32z"/><path class="fs" d="M27 54V26l5-9 5 9v28z"/><path class="fw" d="M40 54V22l5-9 5 9v32z"/><path class="t" d="M14 44h10M27 44h10M40 44h10"/>`
@@ -60,3 +60,17 @@ export const JAR = svg(
 /** One folded note, drawn around its own centre; `fill` is one of the fill classes. */
 export const note = (fill: string) =>
   `<path class="${fill}" d="M-17 -11H9L17 -3V11H-17Z"/><path d="M9 -11V-3H17M-10 2H8"/>`;
+
+/** An envelope, drawn with its flap open (.ga-flap-open) and shut (.ga-flap-shut); CSS shows one of them. */
+export const ENVELOPE = svg(
+  "ga-art ga-env",
+  "0 0 200 150",
+  `<path class="ga-flap-open fp" d="M6 46L100 -8L194 46"/><rect class="fw" x="6" y="46" width="188" height="98" rx="8"/><path class="t" d="M6 138L78 92M194 138L122 92"/><path class="ga-flap-shut fp" d="M6 50L100 108L194 50"/>`
+);
+
+/** The delivery bag the sealed envelopes drop into. */
+export const BAG = svg(
+  "ga-art ga-bagart",
+  "0 0 240 250",
+  `<path d="M78 86C74 30 166 30 162 86"/><path class="t" d="M96 86C94 50 146 50 144 86"/><path class="fm" d="M40 84h160l18 138c2 12-6 22-18 22H40c-12 0-20-10-18-22z"/><path class="fs" d="M40 84h160l4 30H36z"/><path class="fw" d="M120 206c-34-22-44-40-34-54c9-12 26-8 34 6c8-14 25-18 34-6c10 14 0 32-34 54z"/>`
+);

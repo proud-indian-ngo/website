@@ -1073,7 +1073,6 @@ const giftASmile = defineCollection({
         "total",
         "remove",
         "paySoon",
-        "back",
         "paused",
         "progress",
         "grantedStamp",
@@ -1093,6 +1092,85 @@ const giftASmile = defineCollection({
           "summaryTitle"
         ).shape
       ),
+    }),
+    checkout: z.object({
+      heading,
+      lede: z.string(),
+      card: text("dear", "childName", "from", "note"),
+      message: text("label", "hint", "placeholder"),
+      sign: text(
+        "legend",
+        "first",
+        "custom",
+        "friend",
+        "customLabel",
+        "customPlaceholder"
+      ),
+      basket: z.string(),
+      donor: text("legend", "name", "email", "phone", "phoneHint"),
+      receipt: text(
+        "tick",
+        "hint",
+        "pan",
+        "line1",
+        "line2",
+        "city",
+        "state",
+        "pincode"
+      ),
+      notice: text("version", "title", "text", "link", "accept"),
+      back: z.string(),
+      strings: text(
+        "pay",
+        "left",
+        "firstName",
+        "friend",
+        "remove",
+        "ownOpen",
+        "ownLabel",
+        "ownSame",
+        "checking",
+        "starting",
+        "confirming",
+        "invalid",
+        "lostAll",
+        "closed",
+        "busy",
+        "failed",
+        "robot",
+        "dismissed",
+        "timedOut",
+        "unconfirmed",
+        "bag",
+        "thanksLine",
+        "thanksReceipt",
+        "refunded",
+        "paymentReceived",
+        "again"
+      ).extend({
+        ...plurals(
+          "go",
+          "description",
+          "lost",
+          "sealing",
+          "sealed",
+          "thanks",
+          "partly"
+        ).shape,
+        /** by the field's path in the request to pi-dash */
+        errors: text(
+          "donor.name",
+          "donor.email",
+          "donor.phone",
+          "receipt.pan",
+          "receipt.address.line1",
+          "receipt.address.city",
+          "receipt.address.state",
+          "receipt.address.pincode",
+          "signOff.text",
+          "noticeVersion"
+        ),
+      }),
     }),
     granted: z.object({ heading, lede: z.string(), empty: z.string() }),
     lastYear: z.object({

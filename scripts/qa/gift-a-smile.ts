@@ -3,7 +3,8 @@
  * Campaign state, serves each build, and checks the page in a browser. Prints one pass/fail row per check and exits 1
  * if any fails. It starts and stops the mock and the file servers itself.
  *   bun run qa:gift-a-smile
- *   MODES=open,closed bun run qa:gift-a-smile     only some builds (open, draft, none, missing, closed, handed_over)
+ *   MODES=open,closed bun run qa:gift-a-smile     only some builds (open, nopay, draft, none, missing, closed,
+ *                                                 handed_over; nopay is open without the Turnstile site key)
  *   KEEP=1                                        keep the builds (the folder is printed) and reuse them next time
  *   OUT=/some/folder                              where the builds and the screenshots go
  */
@@ -17,7 +18,17 @@ import type { Browser, Page } from "playwright";
 const OUT = process.env.OUT ?? join(tmpdir(), "pi-gift-a-smile");
 const MOCK = "http://127.0.0.1:8789";
 const API = `${MOCK}/api/gift-a-smile`;
-const ALL = ["open", "draft", "none", "missing", "closed", "handed_over"];
+const ALL = [
+  "open",
+  "nopay",
+  "draft",
+  "none",
+  "missing",
+  "closed",
+  "handed_over",
+];
+/** Cloudflare's test site key; the page loads the mock's stand-in for Turnstile anyway */
+const TURNSTILE_KEY = "1x00000000000000000000AA";
 const MODES = process.env.MODES?.split(",") ?? ALL;
 mkdirSync(join(OUT, "shots"), { recursive: true });
 
@@ -46,9 +57,13 @@ async function build(mode: string) {
   const dir = join(OUT, `dist-${mode}`);
   if (process.env.KEEP && existsSync(join(dir, "gift-a-smile/index.html")))
     return dir;
-  await mock(`campaign/${mode}`);
+  await mock(`campaign/${mode === "nopay" ? "open" : mode}`);
   const run = Bun.spawn(["bunx", "--bun", "astro", "build", "--outDir", dir], {
-    env: { ...process.env, PUBLIC_GIFT_A_SMILE_API: API },
+    env: {
+      ...process.env,
+      PUBLIC_GIFT_A_SMILE_API: API,
+      PUBLIC_TURNSTILE_SITE_KEY: mode === "nopay" ? "" : TURNSTILE_KEY,
+    },
     stdout: "ignore",
     stderr: "pipe",
   });
@@ -359,6 +374,439 @@ async function quiet(browser: Browser) {
   await phone.ctx.close();
 }
 
+// ---------- the checkout
+interface MockLog {
+  requests: {
+    wishes: string[];
+    donor: { name: string; email: string; phone: string };
+    receipt: null | { pan: string; address: Record<string, string> };
+    message: string | null;
+    messages: Record<string, string>;
+    signOff: { kind: string; text?: string };
+    fundraiser: unknown;
+    noticeVersion: string;
+    turnstileToken: string;
+  }[];
+  calls: string[];
+}
+const mockLog = async () =>
+  (await (await fetch(`${MOCK}/mock/log`)).json()) as MockLog;
+const named = (page: Page, name: string) => page.locator(`[name="${name}"]`);
+const rupees = async (page: Page, slot: string) =>
+  Number(
+    (await page.locator(`[data-ga="${slot}"]`).innerText()).replace(/\D/g, "")
+  );
+const dialog = (page: Page, what: "pay" | "close") =>
+  page.locator(`#mock-razorpay [data-do="${what}"]`);
+
+/** a donor with three wishes in the checkout and their details filled in */
+async function atCheckout(
+  browser: Browser,
+  options: Parameters<typeof open>[2] = {}
+) {
+  await mock("campaign/open");
+  const opened = await open(browser, sites.open!, {
+    reducedMotion: true,
+    ...options,
+  });
+  const { page } = opened;
+  await page.locator('[data-key="draw-main"]').click();
+  await page.locator('[data-ga="go"]').click();
+  await named(page, "donor.name").fill("Asha Rao");
+  await named(page, "donor.email").fill("asha@example.com");
+  await named(page, "donor.phone").fill("098450 12345");
+  await named(page, "noticeVersion").check();
+  return opened;
+}
+const pay = (page: Page) => page.locator('[data-ga="pay"]').click();
+const problem = (page: Page) => page.locator('[data-ga="problem"]').innerText();
+const ending = (page: Page) => page.locator('[data-ga="ending"]').innerText();
+
+async function checkout(browser: Browser) {
+  // --- the form, a dismissed payment, then a paid one
+  await mock("campaign/open");
+  const first = await open(browser, sites.open!, { reducedMotion: true });
+  let page = first.page;
+  await page.locator('[data-key="draw-main"]').click();
+  const go = page.locator('[data-ga="go"]');
+  check(
+    "checkout: the button counts the cards",
+    /^Sign 3 cards · ₹[\d,]+$/.test(await go.innerText())
+  );
+  const total = await rupees(page, "total");
+  await go.click();
+  check(
+    "checkout: the jar gives way to the form, and focus moves to its heading",
+    (await visible(page, '[data-ga="form"]')) &&
+      !(await visible(page, '[data-ga="pack"]')) &&
+      !(await visible(page, '[data-ga="basket"]')) &&
+      (await page.evaluate(
+        () =>
+          (document.activeElement as HTMLElement | null)?.dataset.ga ===
+          "checkout-h"
+      ))
+  );
+  check(
+    "checkout: the basket lists three wishes by age, neighbourhood and item",
+    (await page.locator("[data-line]").count()) === 3 &&
+      (await page.locator(".ga-line-text").allInnerTexts()).every((l) =>
+        /^[A-Z][a-z ]+\s+An? \d+-year-old from [^,]+, Bengaluru$/.test(l)
+      )
+  );
+  await pay(page);
+  check(
+    "checkout: empty details are named field by field, and nothing is sent",
+    (await page.locator(".ga-err:visible").count()) === 4 &&
+      (await named(page, "donor.name").getAttribute("aria-invalid")) ===
+        "true" &&
+      (await page.evaluate(
+        () => (document.activeElement as HTMLInputElement | null)?.name
+      )) === "donor.name" &&
+      (await mockLog()).requests.length === 0
+  );
+  await named(page, "donor.name").fill("Asha Rao");
+  await named(page, "donor.email").fill("asha@example.com");
+  await named(page, "donor.phone").fill("+91 98450 12345");
+  await named(page, "noticeVersion").check();
+  check(
+    "checkout: an error clears as the field is corrected",
+    (await page.locator(".ga-err:visible").count()) === 0
+  );
+  check(
+    "checkout: the card is signed with the first name",
+    (await page.locator('[data-ga="card-from"]').innerText()) === "Asha"
+  );
+  await named(page, "message").fill("Play well and have fun.");
+  check(
+    "checkout: the card shows the message and counts what is left",
+    (await page.locator('[data-ga="card-msg"]').innerText()) ===
+      "Play well and have fun." &&
+      (await page.locator('[data-ga="left"]').innerText()).startsWith("177 ")
+  );
+  await page.locator('[name="signOff.kind"][value="custom"]').check();
+  await named(page, "signOff.text").fill("The Rao family");
+  const lineId = await page
+    .locator("[data-line]")
+    .nth(1)
+    .getAttribute("data-line");
+  await page.locator(`[data-own="${lineId}"]`).click();
+  await page.locator(`[data-own-text="${lineId}"]`).fill("Happy birthday too!");
+  check(
+    "checkout: PAN and address stay hidden until the 80G tick",
+    !(await named(page, "receipt.pan").isVisible())
+  );
+  await named(page, "wants80g").check();
+  await named(page, "receipt.pan").fill("abcde1234");
+  await pay(page);
+  check(
+    "checkout: the 80G tick asks for PAN and address",
+    (await page.locator(".ga-err:visible").count()) === 5
+  );
+  await named(page, "receipt.pan").fill("abcde1234f");
+  await named(page, "receipt.address.line1").fill("12 Example Street");
+  await named(page, "receipt.address.city").fill("Bengaluru");
+  await named(page, "receipt.address.state").fill("Karnataka");
+  await named(page, "receipt.address.pincode").fill("560103");
+  await shot(page, "checkout");
+  await pay(page);
+  await dialog(page, "close").waitFor();
+  const frame = page.locator("#mock-razorpay");
+  check(
+    "pay: Checkout opens for the returned order, key and amount",
+    (await frame.getAttribute("data-order")) === "order_mock1" &&
+      (await frame.getAttribute("data-key")) === "rzp_test_mock" &&
+      Number(await frame.getAttribute("data-amount")) === total * 100 &&
+      (await frame.getAttribute("data-timeout")) === "480" &&
+      (await frame.getAttribute("data-contact")) === "+919845012345"
+  );
+  let log = await mockLog();
+  const sent = log.requests[0]!;
+  check(
+    "pay: the basket carries everything pi-dash needs",
+    (sent.wishes.length === 3 &&
+      sent.donor.phone === "+919845012345" &&
+      sent.message === "Play well and have fun." &&
+      sent.messages[lineId!] === "Happy birthday too!" &&
+      Object.keys(sent.messages).length === 1 &&
+      sent.signOff.kind === "custom" &&
+      sent.signOff.text === "The Rao family" &&
+      sent.receipt?.pan === "ABCDE1234F" &&
+      sent.receipt.address.pincode === "560103" &&
+      sent.fundraiser === null &&
+      /^\d{4}-\d\d-\d\d$/.test(sent.noticeVersion) &&
+      sent.turnstileToken.startsWith("mock-token")) ||
+      JSON.stringify(sent)
+  );
+  await dialog(page, "close").click();
+  await page.waitForFunction(
+    () => !document.querySelector<HTMLElement>('[data-ga="problem"]')?.hidden
+  );
+  log = await mockLog();
+  check(
+    "pay: closing Checkout releases the basket and keeps the wishes",
+    /closed before it finished/.test(await problem(page)) &&
+      log.calls.join() === "release b1mock" &&
+      (await page.locator("[data-line]").count()) === 3
+  );
+  await pay(page);
+  await dialog(page, "pay").waitFor();
+  check(
+    "pay: trying again makes a new order, never the old one",
+    (await frame.getAttribute("data-order")) === "order_mock2"
+  );
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  log = await mockLog();
+  check(
+    "paid: the basket is confirmed, not released",
+    log.calls.join() === "release b1mock,confirm b2mock"
+  );
+  check(
+    "paid: three envelopes in the bag and the thank-you",
+    (await page.locator(".ga-envwrap").count()) === 3 &&
+      (await page.locator('[data-ga="bag-n"]').innerText()) === "3" &&
+      /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
+      /80G receipt/.test(await ending(page))
+  );
+  const labels = await page.locator(".ga-envlabel").allTextContents();
+  check(
+    "paid: an envelope is addressed by age, neighbourhood and item only",
+    labels.every((l) =>
+      /^An? \d+-year-old[A-Za-z ]+, Bengaluru[A-Za-z ]+$/.test(l)
+    ) || labels.join(" | ")
+  );
+  await page.locator('[data-ga="again"]').click();
+  check(
+    "paid: back at the jar with an empty hand",
+    (await visible(page, '[data-ga="pack"]')) &&
+      (await page.locator(".ga-letter").count()) === 0 &&
+      !(await visible(page, '[data-ga="ending"]'))
+  );
+  check(
+    "checkout: no errors",
+    first.errors.length === 0 || first.errors.join(" | ")
+  );
+  await first.ctx.close();
+
+  // --- with motion: the envelopes are sealed and dropped one by one
+  const moving = await atCheckout(browser, { reducedMotion: false });
+  await pay(moving.page);
+  await dialog(moving.page, "pay").click();
+  await moving.page.waitForTimeout(1700);
+  await shot(moving.page, "ending-sealing");
+  await moving.page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "motion: every envelope lands in the bag",
+    (await moving.page.locator('[data-ga="bag-n"]').innerText()) === "3"
+  );
+  await shot(moving.page, "ending");
+  await moving.ctx.close();
+
+  // --- someone else takes one wish at Pay; the payment then lands a moment late for another
+  const lost = await atCheckout(browser);
+  page = lost.page;
+  const before = await rupees(page, "co-total");
+  await mock("baskets/lost");
+  await mock("confirm/partly");
+  await pay(page);
+  await page.locator("[data-line]").nth(2).waitFor({ state: "detached" });
+  const after = await rupees(page, "co-total");
+  check(
+    "lost: the wish is named, the total drops, and nothing opened",
+    /^Someone else just took the wish for an? [a-z ]+ for an? \d+-year-old from [^.]+\. Your total is now ₹/.test(
+      await problem(page)
+    ) &&
+      after < before &&
+      (await page.locator("[data-line]").count()) === 2 &&
+      (await page.locator("#mock-razorpay").count()) === 0
+  );
+  await shot(page, "checkout-lost");
+  await pay(page);
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "partly refunded: one envelope, and the refund is said with its amount",
+    (await page.locator(".ga-envwrap").count()) === 1 &&
+      /Someone else got to the wish for .+ We’ve refunded ₹\d+/.test(
+        await ending(page)
+      ) &&
+      /Thank you\. 1 wish is on the way\./.test(await ending(page))
+  );
+  await shot(page, "ending-partly");
+  await lost.ctx.close();
+
+  // --- every wish taken at Pay
+  const all = await atCheckout(browser);
+  page = all.page;
+  await mock("baskets/lostall");
+  await pay(page);
+  await page.locator('[data-ga="pack"]').waitFor();
+  check(
+    "lost: when every wish is gone the donor is back at the jar and told",
+    /took every wish you were holding/.test(
+      await page.locator('[data-ga="notice"]').innerText()
+    ) && (await page.locator(".ga-letter").count()) === 0
+  );
+  await all.ctx.close();
+
+  // --- a full refund
+  const refund = await atCheckout(browser);
+  page = refund.page;
+  const paid = await rupees(page, "co-total");
+  await mock("confirm/refunded");
+  await pay(page);
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="ending"] .ga-notice').waitFor();
+  check(
+    "refunded: the full amount is said, and there is no envelope",
+    (await ending(page)).includes(
+      `refunded the full ₹${paid.toLocaleString("en-IN")}`
+    ) && (await page.locator(".ga-envwrap").count()) === 0
+  );
+  await refund.ctx.close();
+
+  // --- what pi-dash can refuse
+  const refused = await atCheckout(browser);
+  page = refused.page;
+  await mock("baskets/invalid");
+  await pay(page);
+  await page.locator("#ga-f-donor-email-err:visible").waitFor();
+  check(
+    "refused: a field pi-dash rejects is marked",
+    /need another look/.test(await problem(page)) &&
+      (await named(page, "donor.email").getAttribute("aria-invalid")) === "true"
+  );
+  for (const [switched, says] of [
+    ["busy", "Too many tries"],
+    ["error", "start the payment"],
+  ] as const) {
+    await mock(`baskets/${switched}`);
+    await pay(page);
+    await page.waitForFunction(
+      (text) =>
+        document
+          .querySelector('[data-ga="problem"]')
+          ?.textContent?.includes(text),
+      says
+    );
+    check(`refused: ${switched}`, (await problem(page)).includes(says));
+  }
+  await mock("baskets/closed");
+  await pay(page);
+  await page.locator("#closed").waitFor();
+  check(
+    "refused: the wishlist closed at Pay",
+    !(await visible(page, "#wishes")) &&
+      /closed a moment ago/.test(
+        await page.locator('[data-ga="closed-note"]').innerText()
+      )
+  );
+  check(
+    "refused: Checkout never opened and nothing was held",
+    (await page.locator("#mock-razorpay").count()) === 0 &&
+      (await mockLog()).calls.length === 0
+  );
+  check(
+    "refused: no errors",
+    refused.errors.length === 0 || refused.errors.join(" | ")
+  );
+  await refused.ctx.close();
+
+  // --- on the page's clock: a Checkout left open, a slow confirmation, and one that never comes
+  const step = async (target: Page, ms: number, times = 1) => {
+    for (let i = 0; i < times; i++) {
+      await target.clock.runFor(ms);
+      await target.waitForTimeout(120);
+    }
+  };
+  const slow = await atCheckout(browser, { clock: true });
+  page = slow.page;
+  await pay(page);
+  await step(page, 100, 3);
+  await dialog(page, "close").waitFor();
+  await step(page, 499_000);
+  check(
+    "timeout: not before eight minutes and the grace",
+    await dialog(page, "close").isVisible()
+  );
+  await step(page, 2000);
+  check(
+    "timeout: Checkout is closed, the basket released and the donor told",
+    (await page.locator("#mock-razorpay").count()) === 0 &&
+      /ran out of time/.test(await problem(page)) &&
+      (await mockLog()).calls.join() === "release b1mock"
+  );
+  await mock("confirm/pending");
+  await pay(page);
+  await step(page, 100, 3);
+  await dialog(page, "pay").click();
+  await step(page, 2600, 3);
+  check(
+    "pending: the page asks again until pi-dash has confirmed",
+    /Thank you\. 3 wishes/.test(await ending(page)) &&
+      (await mockLog()).calls.filter((c) => c === "confirm b2mock").length === 3
+  );
+  await slow.ctx.close();
+
+  const silent = await atCheckout(browser, { clock: true });
+  page = silent.page;
+  await mock("confirm/error");
+  await pay(page);
+  await step(page, 100, 3);
+  await dialog(page, "pay").click();
+  await step(page, 2600, 9);
+  const said = await ending(page);
+  check(
+    "unconfirmed: the donor is told not to pay again, with the payment id",
+    (/Please don’t pay again/.test(said) &&
+      said.includes("pay_mock1") &&
+      /@proudindian\.ngo/.test(said) &&
+      !(await visible(page, '[data-ga="form"]'))) ||
+      said
+  );
+  check(
+    "unconfirmed: a paid basket is never released",
+    !(await mockLog()).calls.some((c) => c.startsWith("release"))
+  );
+  await silent.ctx.close();
+
+  // --- a phone
+  const phone = await atCheckout(browser, { phone: true });
+  check(
+    "checkout on a phone: no sideways scroll",
+    await phone.page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  );
+  await phone.page.locator('[data-ga="checkout"]').screenshot({
+    path: join(OUT, "shots", "checkout-phone.png"),
+  });
+  await pay(phone.page);
+  await dialog(phone.page, "pay").click();
+  await phone.page.locator('[data-ga="thanks"].is-in').waitFor();
+  await shot(phone.page, "ending-phone");
+  await phone.ctx.close();
+}
+
+async function nopay(browser: Browser) {
+  await mock("campaign/open");
+  const { ctx, page, errors } = await open(browser, sites.nopay!, {
+    reducedMotion: true,
+  });
+  await page.locator('[data-key="draw-main"]').click();
+  check(
+    "no Turnstile key: the wishlist stops at the basket",
+    (await visible(page, '[data-ga="next"]')) &&
+      (await page.locator('[data-ga="go"], [data-ga="form"]').count()) === 0 &&
+      /opens here soon/.test(await page.locator('[data-ga="next"]').innerText())
+  );
+  check(
+    "no Turnstile key: no errors",
+    errors.length === 0 || errors.join(" | ")
+  );
+  await ctx.close();
+}
+
 const browser = await chromium.launch();
 try {
   if (sites.none)
@@ -390,7 +838,9 @@ try {
   if (sites.open) {
     await wishlist(browser);
     await quiet(browser);
+    await checkout(browser);
   }
+  if (sites.nopay) await nopay(browser);
 } finally {
   await browser.close();
   mockServer.kill();
