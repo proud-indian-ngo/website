@@ -2,8 +2,8 @@
  * The two outside services the checkout needs, each loaded only when the donor reaches it:
  *   Cloudflare Turnstile   a token that pi-dash checks before it holds Wishes
  *   Razorpay Checkout      Standard Checkout for the order pi-dash created
- * An order is opened at most once: after it is paid, dismissed or timed out, the next Pay starts a new Basket and a
- * new order, so Checkout can never be opened for an order that is already paid.
+ * An order is opened at most once: after it is paid or closed, the next Pay starts a new Basket and a new order, so
+ * Checkout can never be opened for an order that is already paid.
  * Against the local mock (an http://127.0.0.1 or localhost API) both scripts come from the mock's stand-ins instead,
  * so development and the QA script never touch the real services.
  */
@@ -50,7 +50,6 @@ interface RazorpayOptions {
 }
 interface RazorpayCheckout {
   open(): void;
-  close(): void;
 }
 declare global {
   interface Window {
@@ -92,10 +91,16 @@ const settle = (value: string | null) => {
   waiting = [];
 };
 
-/** Puts the widget in `el`. It only shows itself when it needs the visitor to do something. */
+/** Puts the widget in `el`. It only shows itself when it needs the visitor to do something. Rejects when the script
+ *  did not load within 20 seconds; calling it again tries again. */
 export async function mountTurnstile(el: HTMLElement, sitekey: string) {
   if (widget !== undefined) return;
-  await load(TURNSTILE_JS);
+  await Promise.race([
+    load(TURNSTILE_JS),
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Turnstile took too long")), 20_000)
+    ),
+  ]);
   if (widget !== undefined || !window.turnstile) return;
   widget = window.turnstile.render(el, {
     sitekey,
@@ -133,12 +138,13 @@ export function resetTurnstile() {
 // ---------- Razorpay
 export type PaymentResult =
   | { kind: "paid"; proof: PaymentProof }
-  /** closed by the donor, or by Razorpay after a failure they gave up on */
-  | { kind: "dismissed" }
-  | { kind: "timeout" };
+  /** closed by the donor, or by Razorpay when its time ran out. This is not proof that nothing was paid: a donor
+   *  can approve in a UPI app and close Checkout before it hears, so the caller asks pi-dash. */
+  | { kind: "dismissed" };
 
-/** Opens Standard Checkout for `order` and resolves once: paid, dismissed or timed out. A failed attempt inside
- *  Checkout is Razorpay's to show; the donor can retry there, and it only counts once they close it. */
+/** Opens Standard Checkout for `order` and resolves once, when Razorpay says it was paid or closed. A failed attempt
+ *  inside Checkout is Razorpay's to show; the donor can retry there, and it only counts once they close it. Nothing
+ *  here ends Checkout on a timer of the page's own: that would drop a payment that lands a moment later. */
 export async function payOrder(
   order: Order,
   donor: { name: string; email: string; phone: string },
@@ -148,15 +154,7 @@ export async function payOrder(
   const Razorpay = window.Razorpay;
   if (!Razorpay) throw new Error("Razorpay Checkout did not load");
   return new Promise((resolve) => {
-    let done = false;
-    let timer = 0;
-    const finish = (result: PaymentResult) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      resolve(result);
-    };
-    const checkout = new Razorpay({
+    new Razorpay({
       key: order.keyId,
       order_id: order.orderId,
       amount: order.amount,
@@ -170,21 +168,11 @@ export async function payOrder(
           .getPropertyValue("--color-ink")
           .trim(),
       },
-      handler: (proof) => finish({ kind: "paid", proof }),
+      handler: (proof) => resolve({ kind: "paid", proof }),
       modal: {
-        ondismiss: () => finish({ kind: "dismissed" }),
+        ondismiss: () => resolve({ kind: "dismissed" }),
         confirm_close: true,
       },
-    });
-    // Razorpay closes Checkout itself at the timeout; this is the backstop if a paused tab kept it open
-    timer = window.setTimeout(
-      () => {
-        if (done) return;
-        checkout.close();
-        finish({ kind: "timeout" });
-      },
-      (order.checkoutTimeoutSeconds + 20) * 1000
-    );
-    checkout.open();
+    }).open();
   });
 }

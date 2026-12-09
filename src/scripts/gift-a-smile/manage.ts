@@ -1,6 +1,8 @@
 /**
  * The organiser's page (src/pages/gift-a-smile/fundraise/manage/index.astro). The management token comes from the
  * address's fragment (#t=...), is only ever sent to pi-dash, and is the organiser's only key: there is no account.
+ * It is read once, kept in memory, and taken out of the address before anything else can read the address; the page
+ * also runs no analytics (src/scripts/analytics.ts). A reload therefore needs the emailed link again.
  * Opening the link is what confirms the organiser's email address (pi-dash does that when it is first asked).
  */
 import {
@@ -29,6 +31,14 @@ const text = (name: string, line: string) => {
 };
 const form = slot<HTMLFormElement>("form");
 
+/** the token, and an address without it: this runs with the module, long before the load event */
+function takeToken() {
+  const token = new URLSearchParams(location.hash.slice(1)).get("t") ?? "";
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  return token;
+}
+const token = takeToken();
+
 function init() {
   const raw = document.getElementById("ga-fm-state")?.textContent;
   if (!raw) return;
@@ -39,7 +49,6 @@ function init() {
     email: string;
   };
   const s = state.strings;
-  const token = new URLSearchParams(location.hash.slice(1)).get("t") ?? "";
   let busy = false;
 
   const render = (f: ManagedFundraiser) => {

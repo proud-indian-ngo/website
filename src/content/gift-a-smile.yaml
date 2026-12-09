@@ -189,7 +189,10 @@ checkout:
     title: Wishlist privacy notice
     text: We use your name, email and phone to confirm your gift and send your receipt, and your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
     link: Read the full privacy policy
+    newTab: (opens in a new tab)
     accept: I have read this notice and agree to it.
+  # shown beside Pay inside an app's own browser (Instagram, Facebook and the like)
+  inApp: You’re in an app’s built-in browser, where the payment window sometimes won’t open. If Pay does nothing, open this page in Chrome or Safari from the app’s menu.
   back: Back to the jar
   strings:
     # {n} cards, {total} a rupee amount
@@ -208,6 +211,7 @@ checkout:
     checking: Checking you’re not a robot…
     starting: Holding your wishes and opening the payment…
     confirming: Confirming your payment…
+    looking: Checking whether a payment was made…
     errors:
       "donor.name": Enter your name.
       "donor.email": Enter an email address, like name@example.com.
@@ -230,10 +234,15 @@ checkout:
     closed: The wishlist closed a moment ago, and every wish is covered. Nothing has been charged.
     busy: Too many tries from this connection. Wait a minute, then press Pay again.
     failed: We couldn’t start the payment, and nothing has been charged. Check your connection and press Pay again.
-    robot: We couldn’t check that you’re not a robot. Reload the page and try again.
-    dismissed: The payment was closed before it finished. Nothing has been charged, and the wishes are back in the jar for now. Press Pay to try again.
-    timedOut: The payment window ran out of time. Nothing has been charged. Press Pay to try again.
+    robot: We couldn’t check that you’re not a robot. Check your connection and press Pay again. If it keeps happening, reload the page.
+    # after Checkout closed and pi-dash saw no payment. Never say nothing was charged: a UPI approval can land late
+    dismissed: The payment window closed before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
+    timedOut: The payment window ran out of time before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
     unconfirmed: Your payment went through, but this page couldn’t confirm it. Please don’t pay again. Your confirmation will come by email and WhatsApp. If it hasn’t within an hour, write to {email} with payment ID {id}.
+    # Checkout closed, and the bank is still deciding
+    unsettled: Your bank is still confirming a payment for these wishes. Please don’t pay again. Your confirmation will come by email and WhatsApp once it goes through; if it doesn’t, nothing is charged. Questions go to {email}.
+    # a payment this page lost sight of (a reload, a closed tab) and found again
+    recovered: Your payment from earlier went through. Your confirmation is coming by email and WhatsApp, so please don’t pay again.
     sealing: { one: Sealing your card…, many: Sealing your cards… }
     sealed:
       {
@@ -373,7 +382,7 @@ fundraiser:
     who: Who has given
     strings:
       missingTitle: This link doesn’t work.
-      missing: Open the newest link we emailed you. If it still doesn’t work, write to {email}.
+      missing: Open the newest link we emailed you. The page needs that link each time, also after a reload. If it still doesn’t work, write to {email}.
       downTitle: Your fundraiser didn’t load.
       down: We couldn’t reach our server. Check your connection and reload the page.
       unconfirmed: Your email address is being confirmed. Reload this page in a moment.
