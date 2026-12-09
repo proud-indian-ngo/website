@@ -329,6 +329,13 @@ async function wishlist(browser: Browser) {
       (await visible(page, "#closed")) &&
       !(await visible(page, '[data-ga="basket"]'))
   );
+  let asked = 0;
+  page.on("request", (r) => {
+    if (r.url().endsWith("/status")) asked++;
+  });
+  await page.clock.runFor(95_000);
+  await page.waitForTimeout(200);
+  check("closed: the status is no longer asked for", asked === 0);
   check("open: no errors", errors.length === 0 || errors.join(" | "));
   await ctx.close();
 }
