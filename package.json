@@ -29,6 +29,8 @@
     "design:sync": "bun scripts/check-design.ts --sync",
     "qa:events": "bun scripts/qa/events.ts",
     "qa:events:mock": "bun scripts/qa/mock-events.ts",
+    "qa:gift-a-smile": "bun scripts/qa/gift-a-smile.ts",
+    "qa:gift-a-smile:mock": "bun scripts/qa/mock-gift-a-smile.ts",
     "check:updates": "bunx taze -I"
   },
   "dependencies": {

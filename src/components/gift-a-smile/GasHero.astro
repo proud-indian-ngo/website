@@ -1,0 +1,96 @@
+---
+/**
+ * The top fold of /gift-a-smile/: what Gift a Smile is, the film's slot, and one line for the state the page is in
+ * (before opening, open, closed, results). Every state's line and call to action is in the markup; `data-when` names
+ * the views that show it, and the browser script switches them if pi-dash's status has moved on since the build.
+ */
+import type { CollectionEntry } from "astro:content";
+import type { Campaign, Wish } from "../../lib/gift-a-smile/api";
+import type { View } from "../../lib/gift-a-smile/load";
+import { fill, inr, longDate } from "../../lib/gift-a-smile/text";
+import { asset } from "../../lib/images";
+import HeartBadge from "../doodles/HeartBadge.astro";
+import HeroSun from "../doodles/HeroSun.astro";
+import AccentWord from "../ui/AccentWord.astro";
+import Button from "../ui/Button.astro";
+import Sticker from "../ui/Sticker.astro";
+import Film from "./Film.astro";
+
+interface Props {
+  page: CollectionEntry<"giftASmile">["data"];
+  campaign: Campaign | null;
+  wishes: Wish[];
+  view: View;
+}
+const { page, campaign, wishes, view } = Astro.props;
+const h = page.hero;
+const prices = wishes.map((w) => w.price);
+const numbers = {
+  count: wishes.length.toLocaleString("en-IN"),
+  min: inr(Math.min(...prices)),
+  max: inr(Math.max(...prices)),
+};
+/** the state lines this build can show: without a Campaign only "soon", and the wishlist's only with Wishes */
+const lines: { when: View; text: string }[] = campaign
+  ? [
+      { when: "before", text: fill(h.state.opens, { date: longDate(campaign.opensAt) }) },
+      { when: "open", text: fill(h.state.open, { date: longDate(campaign.closesAt) }) },
+      { when: "closed", text: h.state.closed },
+      { when: "results", text: h.state.results },
+    ]
+  : [{ when: "before", text: h.state.soon }];
+const ctas = [
+  { when: "open", href: "#wishes", label: h.cta.open },
+  { when: "closed", href: "#closed", label: h.cta.closed },
+  { when: "results", href: "#results", label: h.cta.results },
+] as const;
+const facts = [
+  ...(wishes.length ? [h.facts.wishes, h.facts.price].map((f) => ({ ...f, when: "open" })) : []),
+  { ...h.facts.lastYear, when: undefined },
+  { ...h.facts.places, when: "before closed results" },
+];
+---
+
+<section class="ga-band ga-sky ga-hero" id="top" aria-labelledby="ga-h">
+  <div class="ga-wrap ga-herogrid">
+    <div class="ga-herotext" data-stagger="80">
+      <p class="ga-eyebrow" data-reveal="rise">
+        <HeartBadge class="pi-doodle" aria-hidden="true" />{campaign ? `${campaign.title} · Bengaluru` : h.eyebrow}
+      </p>
+      <h1 id="ga-h" class="ga-h1" data-reveal="wipe">
+        {h.heading.before}{" "}<AccentWord variant="outline" class="relative inline-block">{h.heading.accent}</AccentWord>
+      </h1>
+      <p class="ga-lede" data-reveal="rise">{h.lede}</p>
+      {
+        lines.map((l) => (
+          <p class="ga-stateline" data-when={l.when} hidden={l.when !== view}>
+            {l.text}
+          </p>
+        ))
+      }
+      <div class="ga-ctas">
+        {
+          ctas.map((c) => (
+            <Button href={c.href} size="lg" data-when={c.when} hidden={c.when !== view}>
+              {c.label} <span aria-hidden="true">↓</span>
+            </Button>
+          ))
+        }
+      </div>
+      <ul class="ga-facts">
+        {
+          facts.map((f) => (
+            <li data-when={f.when} hidden={f.when !== undefined && !f.when.split(" ").includes(view)}>
+              <b>{fill(f.number, numbers)}</b> {f.label}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="ga-herofilm">
+      <Film film={page.film} />
+      <Sticker src={asset(h.kid.image)} alt={h.kid.alt} width={190} class="ga-herokid" />
+      <HeroSun class="loop ga-herosun overflow-visible" aria-hidden="true" />
+    </div>
+  </div>
+</section>

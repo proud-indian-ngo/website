@@ -1,0 +1,243 @@
+# /gift-a-smile/: the Gift a Smile campaign page and its wishlist (src/pages/gift-a-smile.astro). The Campaign, its
+# dates and the Wishes come from pi-dash's feed at build time (src/lib/gift-a-smile/); this file holds the words.
+# {placeholders} are filled by the page: {n}, {total}, {date} and so on, as each line's comment says.
+# Privacy: the page shows a child's age, neighbourhood, item and price, and nothing else. Never add a child's name, a
+# centre or a real wish to this file.
+meta:
+  title: "Gift a Smile: grant a child’s wish in Bengaluru (Bangalore) | Proud Indian"
+  description: "Gift a Smile is Proud Indian’s yearly gift drive in Bengaluru. Every child we teach tells us one thing they wish for. You pay for a wish, and we hand the gift over with a card in your words."
+
+hero:
+  eyebrow: Gift a Smile · Bengaluru
+  heading: { before: Grant a child’s, accent: wish. }
+  lede: Gift a Smile is our yearly gift drive. We ask every child we teach what they would love, you pay for one or more of those wishes, and on handover day we give each child their gift with a card in your words.
+  # the cut-out beside the film
+  kid:
+    image: cutouts/GiftASmile2026_DSC_0036.png
+    alt: A boy with the badminton set he got at Gift a Smile
+  # facts under the lede. {count}, {min} and {max} come from the feed, so that row only shows while the wishlist is open
+  facts:
+    wishes: { number: "{count}", label: wishes this year }
+    price: { number: "{min} to {max}", label: a wish }
+    lastYear: { number: "851", label: children last year }
+    places: { number: "6", label: places last year }
+  # one line per state of the page. {date} is the opening or closing date
+  state:
+    opens: The wishlist opens on {date}. We’ll announce it on our usual channels.
+    soon: This season’s wishlist isn’t open yet. We’ll announce the date on our usual channels.
+    open: Open until {date}.
+    closed: The wishlist has closed. Every wish is covered.
+    results: The gifts have been handed over. Thank you.
+  cta:
+    open: Pick wishes from the jar
+    closed: See what happens next
+    results: See the results
+
+# The promotional film's slot. There is no film yet: the slot shows the poster photo with `soon` over it. To add the
+# film, put its address in `src` (an .mp4 under public/, or a full https address); the slot then plays it in place.
+film:
+  title: What is Gift a Smile?
+  soon: Our film is on its way
+  note: Until then, this is last year’s handover day.
+  play: Play the film
+  src: ""
+  poster:
+    image: photos/collage-gift-day.jpg
+    alt: Children at a Gift a Smile handover day
+
+# How it works, shown in every state
+steps:
+  label: How it works
+  heading: { before: From a wish to a, accent: smile. }
+  items:
+    - when: First
+      title: It starts with a question.
+      line: Volunteers sit down with each child and ask what they’d like. Every answer is written down, folded and dropped in the jar.
+      art: kit
+    - when: Your part
+      title: You pick wishes from the jar.
+      line: One person grants a whole wish. Its price covers the gift, the wrapping and the trip.
+      art: badminton
+    - when: One minute
+      title: You sign a card.
+      line: Your words go on a card. We add the child’s name when we print it, and a volunteer reads every message first.
+      art: colours
+    - when: Handover day
+      title: We hand it over.
+      line: Every child gets a gift and a card. Proud Indian pays for the wishes nobody picks, so no child is left out.
+      art: gift
+
+# The wishlist, while it is open
+jar:
+  label: Your part
+  heading: { before: Reach into the wish, accent: jar. }
+  lede: Each folded note is one child’s wish. Pull out one, or a handful. Whatever you’re holding, you can put back.
+  # the notes are ours, not the children’s words
+  about: Volunteers wrote each note from what the child asked for. We share a child’s age and neighbourhood, never a name.
+  noscript: Picking wishes needs JavaScript. You can still give through our donation page.
+  # the price note under the basket
+  price: Each price is all-in. If a gift costs more when we buy it, Proud Indian pays the difference. If it costs less, the rest stays with Gift a Smile.
+  # the general donation link, offered in every state
+  donate: Donate any amount instead
+  # {n} is a count, {total} a rupee amount, {item} "a badminton set", {child} "a 7-year-old from Bellandur, Bengaluru"
+  strings:
+    jarLabel: Pick a wish from the jar
+    inside: { one: wish inside, many: wishes inside }
+    emptyJar: Every wish in the jar has been granted.
+    drawFirst: { one: Pick 1 wish, many: "Pick a handful: {n}" }
+    drawMore: { one: Pick 1 more, many: "Pick {n} more" }
+    drawOne: Just 1
+    drawN: "{n}"
+    drawAll: All {n}
+    full: You’re holding ten. That’s the most for one payment.
+    filterAny: Any wish
+    filterLabel: Pick only this kind of gift
+    noneOfKind: Every {item} wish has been granted. Try another kind.
+    handEmpty: Your hand is empty
+    hand:
+      {
+        one: "In your hand: {n} wish · {total}",
+        many: "In your hand: {n} wishes · {total}",
+      }
+    emptyTitle: Reach in.
+    emptyLine: You don’t choose the child. The jar does. Tap the jar, or pull out a handful and read the notes here.
+    nudge0: Start with one, or pull out a handful.
+    nudgeToThree:
+      {
+        one: "{n} more makes it a handful of three.",
+        many: "{n} more make it a handful of three.",
+      }
+    nudgeToFive:
+      {
+        one: "Lovely. {n} more and five children get their wish from you.",
+        many: "Lovely. {n} more and five children get their wish from you.",
+      }
+    nudgeToTen:
+      {
+        one: "{n} more fills your bag of ten.",
+        many: "{n} more fill your bag of ten.",
+      }
+    nudgeFull: "Your bag is full: ten children."
+    wishesFor: wishes for
+    wishedFor: wished for
+    putBack: Put back
+    putBackLabel: Put back the wish for {item}
+    oneMore: One more wish
+    drew:
+      {
+        one: "You pulled out 1 wish: {list}.",
+        many: "You pulled out {n} wishes: {list}.",
+      }
+    putBackDone: You put a wish back.
+    granted: Someone just granted a wish for {item} in {place}.
+    lost:
+      {
+        one: "Someone else just took the wish for {list}, so it has left your hand.",
+        many: "Someone else just took {n} of your wishes ({list}), so they have left your hand.",
+      }
+    basket: { one: "{n} wish · {total}", many: "{n} wishes · {total}" }
+    basketGo: Review your wishes
+    summaryTitle: { one: Your wish, many: "Your {n} wishes" }
+    total: Total
+    remove: Remove
+    paySoon: Paying for wishes opens here soon.
+    back: Back to the jar
+    paused: We can’t reach the wishlist right now, so picking is paused. What you see is from our last update. This page will carry on by itself once we’re back.
+    progress: "{funded} of {total} wishes granted so far."
+    grantedStamp: Granted
+    showMore: Show more granted wishes
+
+# Granted wishes, listed under the jar
+granted:
+  heading: { before: Already, accent: granted. }
+  lede: A granted wish stays on the page. We never show who paid for it.
+  empty: No wish has been granted yet. Yours could be the first.
+
+# Before the wishlist opens, and the photos shown in every state
+lastYear:
+  label: Last year
+  heading: { before: "851 children, six", accent: places. }
+  lede: In 2026 that was badminton sets, cricket bats, school kits and lunch boxes, handed over in six places across Bengaluru.
+  report: Read the Gift a Smile 2026 disclosure
+  photos:
+    - image: photos/connect-gift-a-smile.jpg
+      alt: Three girls with the badminton sets they got at Gift a Smile
+      caption: Handover day
+    - image: photos/strip-gift-a-smile.jpg
+      alt: A boy smiling with his Gift a Smile present
+      caption: Gift a Smile 2026
+    - image: photos/collage-gift-day.jpg
+      alt: Children at a Gift a Smile handover day
+      caption: The whole class
+
+# After the wishlist closes, until the results are published
+closed:
+  heading: { before: Every wish is, accent: covered. }
+  lede: The wishlist has closed. Donors granted most of the wishes and Proud Indian pays for the rest, so every child gets a gift and a card on handover day.
+  next: We’ll publish the results and photos here after the handover. If you paid for a wish, your confirmation and receipt are in your email.
+  # {dates} is "7 and 8 February 2027"
+  handover: "Handover: {dates}."
+
+# After handover. The numbers and photos come from the feed
+results:
+  heading: { before: "{granted} wishes", accent: granted. }
+  lede: Every child got a gift and a card. Thank you to everyone who picked a wish, started a fundraiser or covered a block of wishes.
+  byDonors: granted by donors
+  byFundraisers: through fundraisers
+  byCompanies: by companies
+  covered: covered by Proud Indian
+  neighbourhoods: Neighbourhoods reached
+  photos: From the handover days
+
+# The general donation link at the foot of the page, in every state
+give:
+  heading: Want to give another way?
+  line: A donation of any amount pays for classes, meals and days like this one. Every gift gets an 80G receipt by email.
+  donate: Donate to Proud Indian
+
+# A kind of gift: `match` is a word in the feed's item name (lower case), `art` its drawing (src/lib/gift-a-smile/art.ts)
+# and `note` the line our volunteers' note carries. Notes describe the gift. They never speak as the child. An item
+# with no rule here gets the wrapped box and the `fallback` note.
+items:
+  fallback: Bought, wrapped and handed over by our volunteers.
+  rules:
+    - {
+        match: badminton,
+        art: badminton,
+        note: "Two rackets and a shuttle, for a game with a friend.",
+      }
+    - {
+        match: cricket,
+        art: cricket,
+        note: "A bat for the lane, the ground and every match in between.",
+      }
+    - {
+        match: kit,
+        art: kit,
+        note: "Notebooks, pencils and a geometry box for the school year.",
+      }
+    - {
+        match: lunch,
+        art: lunch,
+        note: "A lunch box that closes properly, for school days.",
+      }
+    - {
+        match: football,
+        art: football,
+        note: "A ball to share with the whole street.",
+      }
+    - {
+        match: colour,
+        art: colours,
+        note: "Colours for drawing at home and in art class.",
+      }
+    - {
+        match: bag,
+        art: bag,
+        note: "A sturdy bag for books, tiffin and everything else.",
+      }
+    - {
+        match: bottle,
+        art: bottle,
+        note: "A bottle to carry to school and to play.",
+      }
