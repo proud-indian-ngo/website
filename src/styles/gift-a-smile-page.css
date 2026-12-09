@@ -397,7 +397,7 @@
     transform-origin: center;
   }
   @media (hover: hover) and (pointer: fine) {
-    .ga-jarbtn:hover:enabled {
+    html[data-motion="on"] .ga-jarbtn:hover:enabled {
       scale: 1.03;
     }
     html[data-motion="on"] .ga-jarbtn:hover:enabled .ga-lid {
