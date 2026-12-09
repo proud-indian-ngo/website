@@ -2,11 +2,14 @@
  * A Fundraiser's page (src/components/gift-a-smile/FundraiserHead.astro): asks pi-dash for the Fundraiser named in
  * the address and fills the page's top with it, again after a payment made here and every minute while the page is
  * visible. The wishlist beneath only shows while the Fundraiser is live (the page's CSS reads data-ga-fundraiser).
+ * A Fundraiser that ends while this donor is paying, or reading their ending, ends for them once they move on: the
+ * payment form and the ending are part of that wishlist.
  */
 import { type Fundraiser, getFundraiser } from "../../lib/gift-a-smile/api";
 import type { FundraiserStrings } from "../../lib/gift-a-smile/page-state";
 import { fill, plural } from "../../lib/gift-a-smile/text";
 import { PAID, fundraiserSlug } from "./fundraiser-context";
+import { state as jar } from "./store";
 import { whoHtml } from "./who";
 
 type State = "loading" | "live" | "closed" | "missing" | "down";
@@ -60,7 +63,10 @@ function show(s: FundraiserStrings, f: Fundraiser) {
   const who = slot("who");
   if (who) who.innerHTML = whoHtml(f.contributors, s.contributor);
   text("nobody", f.status === "live" ? s.nobody : "");
-  setState(f.status);
+  const settling =
+    main?.dataset.gaFundraiser === "live" &&
+    (jar.locked || jar.step === "done");
+  setState(settling ? "live" : f.status);
   const company = slot("company");
   if (company) company.hidden = !f.company;
   const nobody = slot("nobody");
@@ -93,6 +99,10 @@ function init() {
   if (!fundraiserSlug) return fail(s.missingTitle, s.missing, "missing");
   void load();
   document.addEventListener(PAID, () => void load());
+  // the donor leaves their ending: an end that was held back for them applies now
+  document.addEventListener("click", (event) => {
+    if ((event.target as HTMLElement).closest('[data-ga="again"]')) void load();
+  });
   setInterval(() => {
     if (!document.hidden) void load();
   }, 60_000);

@@ -5,14 +5,17 @@
  * writes its title and progress into the page's title and share tags: wishes against the goal, never an amount.
  * pi-dash's address comes from the page itself (<meta name="ga-api">, set at build), so the Function needs no
  * variables of its own. If pi-dash is slow or down the page goes out as built; an unknown slug gets it with a 404.
- * Always noindex.
+ * What pi-dash said is kept in Cloudflare's cache for a minute, so a shared link that many people open asks pi-dash
+ * once a minute, not once a view; the page's own script still shows the live count. Always noindex.
  */
 interface Context {
   request: Request;
   env: { ASSETS: { fetch: (input: URL | Request) => Promise<Response> } };
   next: () => Promise<Response>;
+  waitUntil: (work: Promise<unknown>) => void;
   params: { path?: string | string[] };
 }
+declare const caches: { default: Cache };
 interface Preview {
   title: string;
   story: string;
@@ -23,6 +26,26 @@ interface Preview {
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const PAGE = "/gift-a-smile/f/";
 
+/** what pi-dash said about a slug in the last minute; `{ found: null }` is a remembered "unknown" */
+async function remembered(key: string) {
+  try {
+    const hit = await caches.default.match(key);
+    return hit ? ((await hit.json()) as { found: Preview | null }) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+async function remember(key: string, found: Preview | null) {
+  try {
+    await caches.default.put(
+      key,
+      Response.json({ found }, { headers: { "cache-control": "max-age=60" } })
+    );
+  } catch {
+    // no cache here (a preview address): every view asks pi-dash, as before
+  }
+}
+
 /** the Fundraiser, null when pi-dash doesn't know it, undefined when pi-dash didn't answer in time or properly */
 async function lookUp(
   api: string,
@@ -31,7 +54,7 @@ async function lookUp(
   try {
     const res = await fetch(`${api}/fundraisers/${slug}`, {
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(1500),
     });
     if (res.status === 404) return null;
     if (!res.ok) return undefined;
@@ -53,7 +76,13 @@ const clip = (text: string, max: number) => {
   return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
 };
 
-export async function onRequest({ request, env, next, params }: Context) {
+export async function onRequest({
+  request,
+  env,
+  next,
+  waitUntil,
+  params,
+}: Context) {
   const parts = [params.path ?? []].flat();
   const slug = parts[0] ?? "";
   const reads = request.method === "GET" || request.method === "HEAD";
@@ -65,7 +94,14 @@ export async function onRequest({ request, env, next, params }: Context) {
   const api = /<meta name="ga-api" content="(https?:\/\/[^"]+)"/.exec(
     html
   )?.[1];
-  const found = api ? await lookUp(api, slug) : undefined;
+  let found: Preview | null | undefined;
+  if (api) {
+    const key = `${api}/fundraisers/${slug}`;
+    const kept = await remembered(key);
+    found = kept ? kept.found : await lookUp(api, slug);
+    // an answer that didn't come is not remembered: the next view asks again
+    if (!kept && found !== undefined) waitUntil(remember(key, found));
+  }
 
   const headers = new Headers(page.headers);
   headers.set("X-Robots-Tag", "noindex");
