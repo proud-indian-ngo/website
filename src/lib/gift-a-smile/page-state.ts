@@ -13,6 +13,9 @@ import { type ItemRule, ruleFor } from "./text";
 type Copy = CollectionEntry<"giftASmile">["data"];
 export type Strings = Copy["jar"]["strings"];
 export type CheckoutStrings = Copy["checkout"]["strings"];
+export type FundraiserStrings = Copy["fundraiser"]["strings"];
+export type CreateStrings = Copy["fundraiser"]["create"]["strings"];
+export type ManageStrings = Copy["fundraiser"]["manage"]["strings"];
 
 /** One kind of gift at one price. */
 export interface Item {

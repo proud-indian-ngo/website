@@ -15,6 +15,8 @@ import { join, normalize } from "node:path";
 import { chromium } from "playwright";
 import type { Browser, Page } from "playwright";
 
+import { onRequest as fundraiserPage } from "../../functions/gift-a-smile/f/[[path]]";
+
 const OUT = process.env.OUT ?? join(tmpdir(), "pi-gift-a-smile");
 const MOCK = "http://127.0.0.1:8789";
 const API = `${MOCK}/api/gift-a-smile`;
@@ -75,17 +77,34 @@ async function build(mode: string) {
 }
 
 function serve(dir: string) {
+  const asset = async (url: URL) => {
+    const path = normalize(decodeURIComponent(url.pathname));
+    const file = Bun.file(
+      join(dir, path.endsWith("/") ? `${path}index.html` : path)
+    );
+    return (await file.exists())
+      ? new Response(file, { headers: { "content-type": file.type } })
+      : new Response("not found", { status: 404 });
+  };
   const server = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
-    async fetch(req) {
-      const path = normalize(decodeURIComponent(new URL(req.url).pathname));
-      const file = Bun.file(
-        join(dir, path.endsWith("/") ? `${path}index.html` : path)
-      );
-      return (await file.exists())
-        ? new Response(file)
-        : new Response("not found", { status: 404 });
+    fetch(req) {
+      const url = new URL(req.url);
+      // Fundraiser addresses go through the Pages Function, as they do on Cloudflare
+      const [, rest] = /^\/gift-a-smile\/f\/(.+?)\/?$/.exec(url.pathname) ?? [];
+      if (!rest) return asset(url);
+      return fundraiserPage({
+        request: req,
+        env: {
+          ASSETS: {
+            fetch: (input) =>
+              asset(new URL(input instanceof Request ? input.url : input)),
+          },
+        },
+        next: () => asset(url),
+        params: { path: rest.split("/") },
+      });
     },
   });
   return `http://127.0.0.1:${server.port}/gift-a-smile/`;
@@ -788,6 +807,321 @@ async function checkout(browser: Browser) {
   await phone.ctx.close();
 }
 
+// ---------- fundraisers
+async function fundraisers(browser: Browser) {
+  await mock("campaign/open");
+  const base = sites.open!;
+  // what a link preview reads: the Pages Function has written the title and the progress into the page
+  const raw = await fetch(`${base}f/rao-family/`);
+  const html = await raw.text();
+  check(
+    "fundraiser: the share preview carries the title and the progress",
+    raw.status === 200 &&
+      html.includes(
+        "<title>The Rao family’s wishes · Gift a Smile | Proud Indian</title>"
+      ) &&
+      /property="og:title" content="The Rao family’s wishes · Gift a Smile/.test(
+        html
+      ) &&
+      /property="og:description" content="9 of 25 wishes granted\. Every new year/.test(
+        html
+      )
+  );
+  check(
+    "fundraiser: kept out of search, and no amount in the preview",
+    raw.headers.get("x-robots-tag") === "noindex" &&
+      html.includes('name="robots" content="noindex,nofollow"') &&
+      !/og:description" content="[^"]*₹/.test(html)
+  );
+  check(
+    "fundraiser: an unknown or unapproved one answers 404",
+    (await fetch(`${base}f/nope/`)).status === 404 &&
+      (await fetch(`${base}f/waiting/`)).status === 404
+  );
+
+  const live = await open(browser, `${base}f/rao-family/`, {
+    reducedMotion: true,
+  });
+  let page = live.page;
+  const head = () => page.locator(".ga-fr").innerText();
+  check(
+    "fundraiser: title, story and progress in wishes",
+    (await page.locator('[data-fr="title"]').innerText()) ===
+      "The Rao family’s wishes" &&
+      /Every new year our family/.test(await head()) &&
+      (await page.locator('[data-fr="progress"]').innerText()) ===
+        "9 of 25 wishes granted"
+  );
+  const who = await page.locator('[data-fr="who"] li').allInnerTexts();
+  check(
+    "fundraiser: contributors by first name and wish count, no amounts",
+    (who.length === 3 &&
+      /^Asha\s+4 wishes$/.test(who[0]!) &&
+      /^A friend\s+3 wishes$/.test(who[1]!) &&
+      !(await head()).includes("₹")) ||
+      who.join(" | ")
+  );
+  check(
+    "fundraiser: the wishlist is beneath",
+    await visible(page, '[data-ga="jar"]')
+  );
+  await shot(page, "fundraiser");
+  await page.locator('[data-key="draw-main"]').click();
+  await page.locator('[data-ga="go"]').click();
+  check(
+    "fundraiser: the checkout asks how to show the donor",
+    (await page.locator('[name="fundraiser.showAs"]').count()) === 2 &&
+      (await page
+        .locator('[name="fundraiser.showAs"][value="first_name"]')
+        .isChecked())
+  );
+  await named(page, "donor.name").fill("Asha Rao");
+  await named(page, "donor.email").fill("asha@example.com");
+  await named(page, "donor.phone").fill("9845012345");
+  await named(page, "noticeVersion").check();
+  await pay(page);
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[data-fr="progress"]')?.textContent ===
+      "12 of 25 wishes granted"
+  );
+  const sent = (await mockLog()).requests[0]!.fundraiser as {
+    slug: string;
+    showAs: string;
+  };
+  check(
+    "fundraiser: the payment carries the slug, and the page counts it",
+    sent.slug === "rao-family" &&
+      sent.showAs === "first_name" &&
+      /^Asha\s+7 wishes$/.test(
+        await page.locator('[data-fr="who"] li').first().innerText()
+      )
+  );
+  check(
+    "fundraiser: no errors",
+    live.errors.length === 0 || live.errors.join(" | ")
+  );
+  await live.ctx.close();
+
+  const main = await atCheckout(browser);
+  check(
+    "wishlist: a payment outside a fundraiser carries none, and the page invites one",
+    (await main.page.locator('[name="fundraiser.showAs"]').count()) === 0 &&
+      (await main.page
+        .locator('#together a[href="/gift-a-smile/fundraise/"]')
+        .count()) === 1
+  );
+  await main.ctx.close();
+
+  for (const [slug, title, says, shown] of [
+    [
+      "ended",
+      "Class of 2010",
+      /has ended\. Together you granted 12 wishes\./,
+      1,
+    ],
+    ["acme-team", "Acme Robotics grants 100 wishes", /goal is reached/, 2],
+    ["nope", "We can’t find this fundraiser.", /may be mistyped/, 0],
+  ] as const) {
+    const other = await open(browser, `${base}f/${slug}/`, {
+      reducedMotion: true,
+    });
+    const text = await other.page.locator(".ga-fr").innerText();
+    check(
+      `fundraiser: ${slug}`,
+      ((await other.page.locator('[data-fr="title"]').innerText()) === title &&
+        says.test(text) &&
+        // only a live one has the wishlist under it
+        (await visible(other.page, '[data-ga="jar"]')) === (shown === 2) &&
+        (await visible(
+          other.page,
+          '.ga-fr a[href="/gift-a-smile/"]:visible'
+        )) &&
+        (slug !== "acme-team" || text.includes("With Acme Robotics"))) ||
+        text
+    );
+    if (slug === "ended") await shot(other.page, "fundraiser-ended");
+    await other.ctx.close();
+  }
+
+  // pi-dash is down: the page goes out as built and says so
+  await mock("campaign/error");
+  const down = await open(browser, `${base}f/rao-family/`, {
+    reducedMotion: true,
+  });
+  check(
+    "fundraiser: when pi-dash is down the page says so and takes no payment",
+    down.status === 200 &&
+      (await down.page.locator('[data-fr="title"]').innerText()) ===
+        "This fundraiser didn’t load." &&
+      !(await visible(down.page, '[data-ga="jar"]'))
+  );
+  await down.ctx.close();
+  await mock("campaign/open");
+
+  const phone = await open(browser, `${base}f/rao-family/`, { phone: true });
+  check(
+    "fundraiser on a phone: no sideways scroll",
+    await phone.page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  );
+  await shot(phone.page, "fundraiser-phone");
+  await phone.ctx.close();
+
+  // --- starting one
+  const create = await open(browser, `${base}fundraise/`, {
+    reducedMotion: true,
+  });
+  page = create.page;
+  const submit = () => page.locator('[data-fc="submit"]').click();
+  await submit();
+  check(
+    "start: every empty field is named, and nothing is sent",
+    (await page.locator(".ga-err:visible").count()) === 6 &&
+      (await mockLog()).requests.length === 0
+  );
+  await named(page, "name").fill("Asha Rao");
+  await named(page, "email").fill("asha@example.com");
+  await named(page, "phone").fill("98450 12345");
+  await named(page, "title").fill("Asha’s friends");
+  await named(page, "story").fill("We are granting wishes together this year.");
+  await named(page, "goal").fill("15");
+  await shot(page, "fundraise");
+  await mock("fundraisers/busy");
+  await submit();
+  await page.locator('[data-fc="problem"]:visible').waitFor();
+  check(
+    "start: a refusal is said, and the form stays",
+    /Too many tries/.test(
+      await page.locator('[data-fc="problem"]').innerText()
+    ) && (await visible(page, '[data-fc="form"]'))
+  );
+  await mock("fundraisers/ok");
+  await submit();
+  await page.locator('[data-fc="sent"]:visible').waitFor();
+  const made = (await mockLog()).requests.at(-1) as unknown as Record<
+    string,
+    unknown
+  >;
+  check(
+    "start: the request, and then check your email",
+    (/sent a link to asha@example\.com/.test(
+      await page.locator('[data-fc="sent"]').innerText()
+    ) &&
+      !(await visible(page, '[data-fc="form"]')) &&
+      made.phone === "+919845012345" &&
+      made.goal === 15 &&
+      made.title === "Asha’s friends" &&
+      String(made.turnstileToken).startsWith("mock-token")) ||
+      JSON.stringify(made)
+  );
+  check(
+    "start: no errors",
+    create.errors.length === 0 || create.errors.join(" | ")
+  );
+  await create.ctx.close();
+  if (sites.nopay) {
+    const soon = await open(browser, `${sites.nopay}fundraise/`, {});
+    check(
+      "start: without the Turnstile key the form is not there",
+      (await soon.page.locator("form").count()) === 0 &&
+        /open here soon/.test(await soon.page.locator("main").innerText())
+    );
+    await soon.ctx.close();
+  }
+  if (sites.draft) {
+    const early = await open(browser, `${sites.draft}fundraise/`, {});
+    check(
+      "start: before the wishlist opens there is no form",
+      (await early.page.locator("form").count()) === 0 &&
+        /while the wishlist is open/.test(
+          await early.page.locator("main").innerText()
+        )
+    );
+    await early.ctx.close();
+    await mock("campaign/open");
+  }
+
+  // --- the organiser's page
+  const manage = await open(
+    browser,
+    `${base}fundraise/manage/#t=mock-token-live-0001`,
+    { reducedMotion: true }
+  );
+  page = manage.page;
+  const text = () => page.locator("main").innerText();
+  check(
+    "manage: the state, the link to share and who has given",
+    (await page.locator('[data-fm="title"]').innerText()) ===
+      "The Rao family’s wishes" &&
+      /Your page is live/.test(await text()) &&
+      (await page.locator('[data-fm="link"]').getAttribute("href"))!.endsWith(
+        "/gift-a-smile/f/rao-family/"
+      ) &&
+      (await page.locator('[data-fm="who"] li').count()) >= 3
+  );
+  check(
+    "manage: no emails, phones or amounts",
+    !/[₹@]|\+91/.test(await text())
+  );
+  await shot(page, "manage");
+  await named(page, "story").fill("short");
+  await page.locator('[data-fm="save"]').click();
+  check(
+    "manage: a story that is too short is refused before it is sent",
+    (await page.locator(".ga-err:visible").count()) === 1 &&
+      !(await mockLog()).calls.some((c) => c.startsWith("manage"))
+  );
+  await named(page, "story").fill("A new story for our page, a little longer.");
+  await page.locator('[data-fm="save"]').click();
+  await page.locator('[data-fm="pending-edit"]:visible').waitFor();
+  check(
+    "manage: an edit goes for approval",
+    (await page.locator('[data-fm="saved"]').innerText()).startsWith("Sent.") &&
+      (await mockLog()).calls.some((c) =>
+        c.includes('"story":"A new story for our page, a little longer."')
+      )
+  );
+  await page.locator('[data-fm="close"]').click();
+  check(
+    "manage: closing asks first",
+    await visible(page, '[data-fm="close-yes"]')
+  );
+  await page.locator('[data-fm="close-yes"]').click();
+  await page.locator('[data-fm="panel"]').waitFor({ state: "hidden" });
+  check(
+    "manage: closed, and nothing left to change",
+    /This fundraiser is closed\./.test(await text()) &&
+      (await mockLog()).calls.some((c) => c.includes('"close":true'))
+  );
+  check(
+    "manage: no errors",
+    manage.errors.length === 0 || manage.errors.join(" | ")
+  );
+  await manage.ctx.close();
+  for (const [hash, says] of [
+    ["#t=mock-token-waiting-0001", /A coordinator is reading/],
+    ["#t=not-a-real-token-000000", /This link doesn’t work/],
+    ["", /This link doesn’t work/],
+  ] as const) {
+    const other = await open(browser, `${base}fundraise/manage/${hash}`, {});
+    await other.page.waitForFunction(
+      () =>
+        !document
+          .querySelector('[data-fm="line"]')
+          ?.textContent?.startsWith("Loading")
+    );
+    check(
+      `manage: ${hash || "no token"}`,
+      says.test(await other.page.locator("main").innerText())
+    );
+    await other.ctx.close();
+  }
+}
+
 async function nopay(browser: Browser) {
   await mock("campaign/open");
   const { ctx, page, errors } = await open(browser, sites.nopay!, {
@@ -839,6 +1173,7 @@ try {
     await wishlist(browser);
     await quiet(browser);
     await checkout(browser);
+    await fundraisers(browser);
   }
   if (sites.nopay) await nopay(browser);
 } finally {

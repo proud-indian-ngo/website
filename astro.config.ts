@@ -22,7 +22,7 @@ const drafts = readdirSync(content)
   )
   .map((f) => f.slice(0, -3));
 const hidden = new RegExp(
-  `/(${["styleguide", "brand", "404", "thanks", ...drafts].join("|")})/?$`
+  `/(${["styleguide", "brand", "404", "thanks", "gift-a-smile/f", "gift-a-smile/fundraise/manage", ...drafts].join("|")})/?$`
 );
 
 // Fully prerendered static site (no adapter). Output: dist/, deployed to Cloudflare Pages.
@@ -32,7 +32,7 @@ export default defineConfig({
   build: { format: "directory", inlineStylesheets: "always" },
   integrations: [
     sitemap({
-      // the style guide, the brand kit, the 404 page and draft Markdown pages stay out of search
+      // the style guide, the brand kit, the 404 page, Fundraiser pages and draft Markdown pages stay out of search
       filter: (page) => !hidden.test(page),
     }),
   ],

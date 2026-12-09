@@ -1,0 +1,38 @@
+---
+/**
+ * A Fundraiser's page, /gift-a-smile/f/<slug>/. Fundraisers are created after the site is built, so this one static
+ * page serves them all: functions/gift-a-smile/f/[[path]].ts answers every slug with it (and writes the title and
+ * progress into the share preview), and the browser script reads the slug from the address and asks pi-dash. The
+ * wishlist beneath is the campaign page's own, with the same checkout; a payment made here carries the Fundraiser's
+ * slug. Kept out of search. The `ga-api` meta tells the Function where pi-dash is.
+ */
+import FundraiserHead from "../../../components/gift-a-smile/FundraiserHead.astro";
+import GasSections from "../../../components/gift-a-smile/GasSections.astro";
+import WishJar from "../../../components/gift-a-smile/WishJar.astro";
+import Footer from "../../../components/sections/Footer.astro";
+import Header from "../../../components/sections/Header.astro";
+import PhoneMenu from "../../../components/sections/PhoneMenu.astro";
+import Base from "../../../layouts/Base.astro";
+// after Base, so global.css (and its @layer order) comes first
+import "../../../styles/gift-a-smile-page.css";
+import { getGiftASmile } from "../../../lib/content";
+import { API } from "../../../lib/gift-a-smile/api";
+import { loadCampaign } from "../../../lib/gift-a-smile/load";
+
+const page = await getGiftASmile();
+const { campaign, wishes, view } = await loadCampaign();
+const anchors = ["#top", "#wishes", "#granted", "#closed", "#results", "#last-year"];
+---
+
+<Base title={page.fundraiser.meta.title} description={page.fundraiser.meta.description} noindex>
+  <meta slot="head" name="ga-api" content={API ?? ""} />
+  <Header anchors={anchors} />
+  <PhoneMenu anchors={anchors} />
+  <main id="main" class="ga" data-ga-view={view} data-ga-fundraiser="loading">
+    <FundraiserHead page={page} jar={wishes.length > 0} />
+    {wishes.length > 0 && <WishJar page={page} wishes={wishes} view={view} fundraiser />}
+    <GasSections page={page} campaign={campaign} view={view} section="after" />
+    <GasSections page={page} campaign={campaign} view={view} section="lastYear" />
+  </main>
+  <Footer anchors={anchors} />
+</Base>
