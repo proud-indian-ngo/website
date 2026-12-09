@@ -149,10 +149,14 @@ The page always answers 200 and always offers the general donation link.
 
 **The checkout** (`Checkout.astro`, `src/scripts/gift-a-smile/checkout.ts`, `pay.ts`, `ending.ts`) is the same section's second step, and is only built when `PUBLIC_TURNSTILE_SITE_KEY` is set. The form's fields are named by their path in the request (`donor.email`, `receipt.pan`), so a 422 from pi-dash marks the field it names.
 
-1. Pay validates the form, takes a Turnstile token and sends `POST /baskets`. pi-dash holds the Wishes and answers with a Razorpay order (`orderId`, `keyId`, `amount` in paise, `checkoutTimeoutSeconds`). The Razorpay key id only ever comes from this answer.
-2. Razorpay Standard Checkout opens once for that order, with the timeout pi-dash gave (8 minutes). If the donor closes it or it times out, the page sends `POST /baskets/:id/release` and says nothing was charged; Pay then starts a new Basket and a new order. Checkout is never opened again for an order, so never for a paid one.
-3. After a payment the page sends `POST /baskets/:id/confirm` with Razorpay's payment id, order id and signature, and asks again while the answer is `pending`. `paid` shows the ending (each card sealed in an envelope and dropped in the delivery bag); `partly_refunded` shows it for the funded Wishes and says which were refunded and how much; `refunded` says the full amount is on its way back. If no answer comes, the page says the payment went through, gives the payment id and asks the donor not to pay again.
-4. Refusals: `409 wishes_unavailable` names the lost Wishes and shows the new total (or sends the donor back to the jar when none are left), `403 closed` switches to the closed view, `429` and failures say nothing was charged.
+1. Pay validates the form, waits for the Turnstile widget if its script was slow, takes a token and sends `POST /baskets` with a `clientKey` (a UUID made for that press). pi-dash holds the Wishes and answers with a Razorpay order (`orderId`, `keyId`, `amount` in paise, `checkoutTimeoutSeconds`). The Razorpay key id only ever comes from this answer. If no usable answer comes, the page sends the request once more with the same key, and pi-dash returns the same Basket instead of holding again.
+2. Razorpay Standard Checkout opens once for that order, with the timeout pi-dash gave (8 minutes). The page sets no timer of its own. Checkout closing is not proof that nothing was paid (a donor can approve in a UPI app and close it), so the page first asks `GET /baskets/:id` three times over a few seconds. `paid`, `partly_refunded`, `refunded` or `pending` takes the path in step 3. Otherwise it sends `POST /baskets/:id/release` (pi-dash keeps the Holds if Razorpay shows a payment attempt) and tells the donor that no payment was seen and that money that did leave will be matched or refunded. It never says nothing was charged. Pay then starts a new Basket and a new order; Checkout is never opened again for an order.
+3. After a payment the page sends `POST /baskets/:id/confirm` with Razorpay's payment id, order id and signature (or reads `GET /baskets/:id` when Checkout never reported the payment), and asks again while the answer is `pending`. `paid` shows the ending (each card sealed in an envelope and dropped in the delivery bag); `partly_refunded` shows it for the funded Wishes and says which were refunded and how much; `refunded` says the full amount is on its way back. If no answer comes, the page says so and asks the donor not to pay again.
+4. Refusals: `409 wishes_unavailable` names the lost Wishes and shows the new total (or sends the donor back to the jar when none are left), `403 closed` switches to the closed view, `429` and a request that failed before any order existed say nothing was charged.
+5. Leaving mid-payment releases nothing, and the browser asks before a reload or Back. The Basket's id (nothing else) is kept in `sessionStorage` (`ga-basket`); on load and with every status the page asks `GET /baskets/:id`: a paid Basket shows its ending, an expired one is forgotten, an open or pending one is asked about again.
+6. A status that says the wishlist closed does not switch the view while a payment is running or the ending is showing. Wishes of a Basket the page just released are not believed to be held by someone else for 30 seconds, since `/status` can be a few seconds old.
+
+In an app's built-in browser (Instagram, Facebook and the like) a note beside Pay asks the donor to open the page in their own browser; Pay is not blocked.
 
 The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice`; its `version` goes to pi-dash with the Basket, so change it whenever the text changes, and keep `src/content/privacy.md` ("Gift a Smile wishlist") in line. `public/_headers` gives `/gift-a-smile/*` its own CSP, Permissions-Policy and Cross-Origin-Opener-Policy for Turnstile and Razorpay Checkout.
 
@@ -165,8 +169,11 @@ bun run qa:gift-a-smile:mock &                                             # htt
 PUBLIC_GIFT_A_SMILE_API=http://127.0.0.1:8789/api/gift-a-smile bun run dev
 curl -X POST 127.0.0.1:8789/mock/campaign/closed    # none | draft | open | closed | handed_over | error | missing | bad | slow
 curl -X POST 127.0.0.1:8789/mock/fund/5             # someone else pays for five Wishes; /mock/hold/<id>, /mock/down/1
-curl -X POST 127.0.0.1:8789/mock/baskets/lost       # the next Pay: ok | lost | lostall | closed | invalid | busy | error
+curl -X POST 127.0.0.1:8789/mock/baskets/lost       # the next Pay: ok | lost | lostall | closed | invalid | busy | error | dropped
 curl -X POST 127.0.0.1:8789/mock/confirm/partly     # a paid Basket becomes: paid | pending | partly | refunded | error
+curl -X POST 127.0.0.1:8789/mock/settle/paid        # the newest Basket, outside Checkout: paid | expired
+curl -X POST 127.0.0.1:8789/mock/close              # the wishlist closes; Wishes and Baskets stay
+curl -X POST 127.0.0.1:8789/mock/stale/1            # /status keeps listing released Wishes as held (0 ends it)
 bun run qa:gift-a-smile                             # builds once per state and checks them all (MODES=open,draft picks; KEEP=1 reuses the builds)
 ```
 

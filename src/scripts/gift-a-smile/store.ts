@@ -55,8 +55,10 @@ const isFree = (w: JarWish) =>
     state.held.has(w.id) ||
     state.picked.includes(w.id)
   );
-export const picked = () =>
-  state.picked.map((id) => byId.get(id)).filter((w) => w !== undefined);
+/** the Wishes with these ids; ids the page was not built with are dropped */
+export const wishesOf = (ids: string[]) =>
+  ids.map((id) => byId.get(id)).filter((w) => w !== undefined);
+export const picked = () => wishesOf(state.picked);
 export const total = () => picked().reduce((sum, w) => sum + w.item.price, 0);
 export const room = () => MAX_WISHES - state.picked.length;
 /** Wishes still in the jar: not paid for, not being paid for, not in this donor's hand */
@@ -86,6 +88,13 @@ export interface Change {
   lost: JarWish[];
 }
 
+/** Wishes of a Basket this page just let go, and until when a status that still lists them as held is not believed:
+ *  pi-dash's status is a few seconds old, and it would report the donor's own Wishes as taken by someone else. */
+const letGo = new Map<string, number>();
+export function released(ids: string[]) {
+  for (const id of ids) letGo.set(id, Date.now() + 30_000);
+}
+
 export function apply(status: Status): Change {
   const first = !state.known;
   const granted = first
@@ -95,7 +104,10 @@ export function apply(status: Status): Change {
         .map((id) => byId.get(id))
         .filter((w) => w !== undefined);
   state.funded = new Set(status.funded);
-  state.held = new Set(status.unavailable);
+  for (const [id, until] of letGo)
+    if (!status.unavailable.includes(id) || Date.now() > until)
+      letGo.delete(id);
+  state.held = new Set(status.unavailable.filter((id) => !letGo.has(id)));
   state.known = true;
   state.paused = false;
   const lost = state.locked

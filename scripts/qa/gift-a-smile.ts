@@ -393,7 +393,9 @@ interface MockLog {
     fundraiser: unknown;
     noticeVersion: string;
     turnstileToken: string;
+    clientKey: string;
   }[];
+  baskets: unknown[];
   calls: string[];
 }
 const mockLog = async () =>
@@ -541,7 +543,8 @@ async function checkout(browser: Browser) {
       sent.receipt.address.pincode === "560103" &&
       sent.fundraiser === null &&
       /^\d{4}-\d\d-\d\d$/.test(sent.noticeVersion) &&
-      sent.turnstileToken.startsWith("mock-token")) ||
+      sent.turnstileToken.startsWith("mock-token") &&
+      /^[\da-f]{8}-[\da-f-]{27}$/.test(sent.clientKey)) ||
       JSON.stringify(sent)
   );
   await dialog(page, "close").click();
@@ -551,7 +554,9 @@ async function checkout(browser: Browser) {
   log = await mockLog();
   check(
     "pay: closing Checkout releases the basket and keeps the wishes",
-    /closed before it finished/.test(await problem(page)) &&
+    /closed before we saw a payment/.test(await problem(page)) &&
+      /check your email before you pay again/.test(await problem(page)) &&
+      !/nothing (has been|was) charged/i.test(await problem(page)) &&
       log.calls.join() === "release b1mock" &&
       (await page.locator("[data-line]").count()) === 3
   );
@@ -731,16 +736,25 @@ async function checkout(browser: Browser) {
   await pay(page);
   await step(page, 100, 3);
   await dialog(page, "close").waitFor();
-  await step(page, 499_000);
+  await step(page, 479_000);
   check(
-    "timeout: not before eight minutes and the grace",
+    "timeout: the page never ends Checkout itself",
     await dialog(page, "close").isVisible()
   );
-  await step(page, 2000);
+  // Razorpay closes it at eight minutes; the page then asks pi-dash before it releases anything
+  await step(page, 1200);
   check(
-    "timeout: Checkout is closed, the basket released and the donor told",
+    "timeout: the page looks for a payment first",
+    /Checking whether a payment was made/.test(
+      await page.locator('[data-ga="busy"]').innerText()
+    ) && (await mockLog()).calls.length === 0
+  );
+  await step(page, 1600, 3);
+  check(
+    "timeout: the basket is released and the donor told, without a promise that nothing was charged",
     (await page.locator("#mock-razorpay").count()) === 0 &&
-      /ran out of time/.test(await problem(page)) &&
+      /ran out of time before we saw a payment/.test(await problem(page)) &&
+      !/nothing (has been|was) charged/i.test(await problem(page)) &&
       (await mockLog()).calls.join() === "release b1mock"
   );
   await mock("confirm/pending");
@@ -776,6 +790,199 @@ async function checkout(browser: Browser) {
     !(await mockLog()).calls.some((c) => c.startsWith("release"))
   );
   await silent.ctx.close();
+
+  // --- a UPI approval the page never heard of: the donor closes Checkout, and pi-dash already has the payment
+  const kept = (target: Page) =>
+    target.evaluate(() => sessionStorage.getItem("ga-basket"));
+  const upi = await atCheckout(browser);
+  page = upi.page;
+  await pay(page);
+  await dialog(page, "close").waitFor();
+  await mock("settle/paid");
+  await dialog(page, "close").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "closed after paying: the donor gets the ending, and nothing is released",
+    /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
+      (await mockLog()).calls.length === 0 &&
+      (await kept(page)) === null
+  );
+  await upi.ctx.close();
+
+  // --- a reload in the middle of a payment
+  const reload = await atCheckout(browser);
+  page = reload.page;
+  const asked: string[] = [];
+  page.on("dialog", (d) => {
+    asked.push(d.type());
+    void d.accept();
+  });
+  await pay(page);
+  await dialog(page, "close").waitFor();
+  check(
+    "reload: the basket's id is kept for the tab",
+    (await kept(page)) === "b1mock"
+  );
+  await mock("settle/paid");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "reload: the browser asks before leaving a payment",
+    asked.join() === "beforeunload" || asked.join()
+  );
+  check(
+    "reload: a paid basket shows its ending, and leaving released nothing",
+    /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
+      (await page.locator(".ga-envwrap").count()) === 3 &&
+      (await mockLog()).calls.length === 0 &&
+      (await kept(page)) === null
+  );
+  check(
+    "reload: no errors",
+    reload.errors.length === 0 || reload.errors.join(" | ")
+  );
+  await reload.ctx.close();
+
+  const left = await atCheckout(browser, { clock: true });
+  page = left.page;
+  page.on("dialog", (d) => void d.accept());
+  await pay(page);
+  await step(page, 100, 3);
+  await dialog(page, "close").waitFor();
+  await page.reload({ waitUntil: "networkidle" });
+  check(
+    "reload: an unpaid basket is asked about again, not released",
+    (await kept(page)) === "b1mock" &&
+      !(await visible(page, '[data-ga="ending"]')) &&
+      (await mockLog()).calls.length === 0
+  );
+  await mock("settle/expired");
+  await nextStatus(page);
+  check(
+    "reload: an expired basket is forgotten quietly",
+    (await kept(page)) === null && !(await visible(page, '[data-ga="ending"]'))
+  );
+  await left.ctx.close();
+
+  // --- a status from before the release still lists the donor's own wishes as held
+  const lag = await atCheckout(browser);
+  page = lag.page;
+  await mock("stale/1");
+  await pay(page);
+  await dialog(page, "close").click();
+  await page.waitForFunction(
+    () => !document.querySelector<HTMLElement>('[data-ga="problem"]')?.hidden
+  );
+  await page.waitForTimeout(400);
+  check(
+    "stale status: the donor's own released wishes are not reported as taken",
+    ((await page.locator("[data-line]").count()) === 3 &&
+      /closed before we saw a payment/.test(await problem(page))) ||
+      (await problem(page))
+  );
+  await mock("stale/0");
+  await lag.ctx.close();
+
+  // --- the wishlist closes while this donor is paying
+  const closing = await atCheckout(browser, { clock: true });
+  page = closing.page;
+  await pay(page);
+  await step(page, 100, 3);
+  await dialog(page, "pay").waitFor();
+  await mock("close");
+  await nextStatus(page);
+  const view = () =>
+    page.evaluate(
+      () =>
+        document.querySelector<HTMLElement>("[data-ga-view]")?.dataset.gaView
+    );
+  check("closing mid-payment: the form stays", (await view()) === "open");
+  await dialog(page, "pay").click();
+  await step(page, 100, 3);
+  await nextStatus(page);
+  check(
+    "closing mid-payment: the ending is shown and stays",
+    (await view()) === "open" &&
+      (await visible(page, '[data-ga="ending"]')) &&
+      /Thank you\. 3 wishes/.test(await ending(page))
+  );
+  await page.locator('[data-ga="again"]').click();
+  await page.waitForResponse((r) => r.url().endsWith("/status"));
+  await page.waitForTimeout(200);
+  check(
+    "closing mid-payment: the wishlist closes once the donor moves on",
+    (await view()) === "closed" && (await visible(page, "#closed"))
+  );
+  await closing.ctx.close();
+
+  // --- the answer to POST /baskets is lost: the same Basket is asked for again, not a second one
+  const dropped = await atCheckout(browser);
+  page = dropped.page;
+  await mock("baskets/dropped");
+  await pay(page);
+  await dialog(page, "pay").waitFor();
+  log = await mockLog();
+  check(
+    "lost answer: the request is repeated with the same key, and one basket is held",
+    log.requests.length === 2 &&
+      log.requests[0]!.clientKey === log.requests[1]!.clientKey &&
+      log.baskets.length === 1 &&
+      (await page.locator("#mock-razorpay").getAttribute("data-order")) ===
+        "order_mock1"
+  );
+  await dropped.ctx.close();
+
+  // --- Turnstile's script fails when the form opens: Pay loads it again instead of giving up
+  await mock("campaign/open");
+  const late = await open(browser, sites.open!, { reducedMotion: true });
+  page = late.page;
+  await page.route("**/stand-in/turnstile.js", (route) => route.abort());
+  await page.locator('[data-key="draw-main"]').click();
+  await page.locator('[data-ga="go"]').click();
+  await named(page, "donor.name").fill("Asha Rao");
+  await named(page, "donor.email").fill("asha@example.com");
+  await named(page, "donor.phone").fill("98450 12345");
+  await named(page, "noticeVersion").check();
+  await page.waitForTimeout(300);
+  await page.unroute("**/stand-in/turnstile.js");
+  await pay(page);
+  await dialog(page, "pay")
+    .waitFor({ timeout: 5000 })
+    .catch(() => undefined);
+  check(
+    "late Turnstile: Pay waits for the check and opens the payment",
+    await dialog(page, "pay").isVisible()
+  );
+  check(
+    "checkout: the privacy policy opens in a new tab, and the form is kept out of recordings",
+    (await page
+      .locator('[data-ga="form"] a[href^="/privacy/"]')
+      .getAttribute("target")) === "_blank" &&
+      (await page.locator('[data-ga="form"].ph-no-capture').count()) === 1 &&
+      !(await visible(page, '[data-ga="in-app"]'))
+  );
+  await late.ctx.close();
+
+  // --- an app's built-in browser: a note beside Pay, and Pay still works
+  const inAppCtx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0.0",
+  });
+  page = await inAppCtx.newPage();
+  await page.goto(sites.open!, { waitUntil: "networkidle" });
+  await page.locator('[data-key="draw-main"]').click();
+  await page.locator('[data-ga="go"]').click();
+  check(
+    "in-app browser: the donor is told to open the page in their browser, and Pay stays",
+    /open this page in Chrome or Safari/.test(
+      await page.locator('[data-ga="in-app"]').innerText()
+    ) && (await page.locator('[data-ga="pay"]').isEnabled())
+  );
+  await page.locator('[data-ga="in-app"]').scrollIntoViewIfNeeded();
+  await shot(page, "checkout-in-app");
+  await inAppCtx.close();
 
   // --- a phone
   const phone = await atCheckout(browser, { phone: true });
