@@ -10,6 +10,7 @@
  * While it is open and pi-dash can't be reached, the jar stays as built and picking is paused. Copy:
  * src/content/gift-a-smile.yaml.
  */
+import FilmPreload from "../../components/gift-a-smile/FilmPreload.astro";
 import GasHero from "../../components/gift-a-smile/GasHero.astro";
 import GasSections from "../../components/gift-a-smile/GasSections.astro";
 import WishJar from "../../components/gift-a-smile/WishJar.astro";
@@ -30,6 +31,7 @@ const anchors = ["#top", "#how", "#wishes", "#granted", "#together", "#closed", 
 ---
 
 <Base title={page.meta.title} description={page.meta.description} og="gift-a-smile" markdown>
+  <FilmPreload slot="head" film={page.film} />
   <Header anchors={anchors} />
   <PhoneMenu anchors={anchors} />
   <main id="main" class="ga" data-ga-view={view}>
