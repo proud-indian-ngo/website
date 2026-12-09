@@ -5,7 +5,7 @@
  */
 import { type Fundraiser, getFundraiser } from "../../lib/gift-a-smile/api";
 import type { FundraiserStrings } from "../../lib/gift-a-smile/page-state";
-import { fill, plural } from "../../lib/gift-a-smile/text";
+import { fillIn as fill, plural } from "../../lib/gift-a-smile/text";
 import { PAID, fundraiserSlug } from "./fundraiser-context";
 import { whoHtml } from "./who";
 

@@ -15,7 +15,7 @@ import { ART, note } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import {
   childLine,
-  fill,
+  fillIn as fill,
   inr,
   lowerFirst,
   plural,

@@ -116,6 +116,8 @@ https://:project.pages.dev/*
   Link: </nutrition/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 /community/
   Link: </community/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
+/gift-a-smile/
+  Link: </gift-a-smile/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 /privacy/
   Link: </privacy/index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"
 /terms/
@@ -138,6 +140,8 @@ https://:project.pages.dev/*
 /nutrition/index.md
   X-Robots-Tag: noindex
 /community/index.md
+  X-Robots-Tag: noindex
+/gift-a-smile/index.md
   X-Robots-Tag: noindex
 /privacy/index.md
   X-Robots-Tag: noindex
