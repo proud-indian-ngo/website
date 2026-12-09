@@ -369,10 +369,15 @@ function init() {
       renderBasket(built.strings);
     }).observe(next);
   const check = API
-    ? followStatus(onStatus, () => {
-        state.paused = true;
-        render();
-      })
+    ? followStatus(
+        onStatus,
+        () => {
+          state.paused = true;
+          render();
+        },
+        // a closed Campaign does not change again while the page is open: the results arrive with the next build
+        () => state.view === "closed" || state.view === "results"
+      )
     : () => undefined;
   initCheckout({
     render,
