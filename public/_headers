@@ -16,17 +16,18 @@
 
 # Gift a Smile (/gift-a-smile/ and the pages under it) takes payments, so these pages alone also allow:
 #   Cloudflare Turnstile    its script and its frame, both from challenges.cloudflare.com
-#   Razorpay Checkout       its script (checkout.razorpay.com), the frame it opens (api.razorpay.com), its requests
-#                           (api and lumberjack.razorpay.com) and the bank and wallet logos it shows
+#   Razorpay Checkout       its script (checkout.razorpay.com, and nowhere but script-src), the frame it opens
+#                           (api.razorpay.com), its requests (api.razorpay.com and its three lumberjack logging
+#                           hosts) and the bank and wallet logos it shows
 # and let Checkout use the Payment Request API and open a bank's page in a pop-up that can report back
 # (same-origin-allow-popups). Keep the rest of each header the same as the block above when either changes.
 /gift-a-smile/*
   ! Permissions-Policy
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(self "https://api.razorpay.com"), usb=(), interest-cohort=()
   ! Cross-Origin-Opener-Policy
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dash.proudindian.ngo https://*.razorpay.com; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com https://api.razorpay.com https://checkout.razorpay.com https://lumberjack.razorpay.com; frame-src https://challenges.cloudflare.com https://api.razorpay.com https://checkout.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dash.proudindian.ngo https://*.razorpay.com; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com https://lumberjack-metrics.razorpay.com; frame-src https://challenges.cloudflare.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; object-src 'none'; upgrade-insecure-requests
 
 # Fundraiser pages (one static page for every /gift-a-smile/f/<slug>/, answered by functions/gift-a-smile/f/) and the
 # organiser's page stay out of search: they are made by donors, and the organiser's link is private.

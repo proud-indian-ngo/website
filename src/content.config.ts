@@ -1118,7 +1118,8 @@ const giftASmile = defineCollection({
         "state",
         "pincode"
       ),
-      notice: text("version", "title", "text", "link", "accept"),
+      notice: text("version", "title", "text", "link", "newTab", "accept"),
+      inApp: z.string(),
       back: z.string(),
       strings: text(
         "pay",
@@ -1132,6 +1133,7 @@ const giftASmile = defineCollection({
         "checking",
         "starting",
         "confirming",
+        "looking",
         "invalid",
         "lostAll",
         "closed",
@@ -1141,6 +1143,8 @@ const giftASmile = defineCollection({
         "dismissed",
         "timedOut",
         "unconfirmed",
+        "unsettled",
+        "recovered",
         "bag",
         "thanksLine",
         "thanksReceipt",
