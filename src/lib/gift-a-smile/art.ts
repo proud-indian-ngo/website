@@ -1,0 +1,62 @@
+/**
+ * Gift a Smile's drawings, as SVG strings: the build prints them into the page and the browser script into the
+ * letters, so they live here, without dependencies. Hand-drawn in the brand's 3px ink line. Colours come from classes
+ * (gift-a-smile-page.css): .fs sky, .fm marigold, .fw white, .fp paper, .fi ink; .t is the thin line.
+ */
+const svg = (cls: string, box: string, body: string) =>
+  `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${body}</svg>`;
+const gift = (body: string) => svg("ga-art", "0 0 64 64", body);
+
+/** One drawing per kind of gift. A feed item finds its drawing by a word in its name (gift-a-smile.yaml → items);
+ *  anything unknown gets the wrapped box. */
+export const ART = {
+  badminton: gift(
+    `<ellipse class="fs" cx="24" cy="21" rx="13" ry="16" transform="rotate(-24 24 21)"/><path class="t" d="M15 12l17 19M12 22l20-2M21 8l7 27"/><path d="M31 36l12 20"/><path class="fw" d="M48 14l8 9-11 3z"/><circle class="fm" cx="45.500" cy="28" r="3.500"/>`
+  ),
+  cricket: gift(
+    `<path class="fm" d="M40 8l7 6-21 30c-3 4-10 0-8-5z"/><path d="M44 11l8-8"/><path class="t" d="M27 33l7 5"/><circle class="fw" cx="46" cy="48" r="8"/><path class="t" d="M40 44c4 2 8 6 9 11"/>`
+  ),
+  kit: gift(
+    `<path class="fm" d="M12 44L38 12l9 7-26 32-11 4z"/><path d="M34 17l9 7M12 44l9 7"/><rect class="fs" x="36" y="34" width="20" height="22" rx="3" transform="rotate(8 46 45)"/><path class="t" d="M41 41h10M41 47h10"/>`
+  ),
+  lunch: gift(
+    `<rect class="fs" x="8" y="22" width="48" height="30" rx="7"/><path d="M8 32h48"/><rect class="fw" x="27" y="28" width="10" height="8" rx="2"/><path d="M22 22c0-10 20-10 20 0"/>`
+  ),
+  football: gift(
+    `<circle class="fw" cx="32" cy="34" r="21"/><path class="fi" d="M32 24l9 7-3.500 11h-11L23 31z"/><path class="t2" d="M32 24v-11M41 31l11-4M37.500 42l7 9M26.500 42l-7 9M23 31l-11-4"/>`
+  ),
+  colours: gift(
+    `<path class="fm" d="M14 54V22l5-9 5 9v32z"/><path class="fs" d="M27 54V26l5-9 5 9v28z"/><path class="fw" d="M40 54V22l5-9 5 9v32z"/><path class="t" d="M14 44h10M27 44h10M40 44h10"/>`
+  ),
+  bag: gift(
+    `<path class="fm" d="M14 28c0-12 36-12 36 0v22c0 4-3 6-6 6H20c-3 0-6-2-6-6z"/><path d="M24 19c0-11 16-11 16 0"/><rect class="fw" x="22" y="36" width="20" height="13" rx="3"/><path d="M14 31h36"/>`
+  ),
+  bottle: gift(
+    `<path class="fs" d="M24 22h16l3 8v22c0 3-2 5-5 5H26c-3 0-5-2-5-5V30z"/><rect class="fw" x="25" y="10" width="14" height="10" rx="2"/><path class="t" d="M21 38h22"/><path d="M39 12c8-2 10 6 6 10"/>`
+  ),
+  gift: gift(
+    `<path class="fm" d="M32 20C24 8 14 14 20 20z"/><path class="fm" d="M32 20c8-12 18-6 12 0z"/><rect class="fs" x="9" y="20" width="46" height="11" rx="3"/><path class="fw" d="M13 31h38v21c0 3-2 5-5 5H18c-3 0-5-2-5-5z"/><path class="fm" d="M28 20h8v37h-8z"/>`
+  ),
+} as const;
+
+export type ArtKey = keyof typeof ART;
+
+const JAR_BODY =
+  "M72 78C44 96 32 124 32 162V326c0 28 20 44 48 44h140c28 0 48-16 48-44V162c0-38-12-66-40-84z";
+/** The wish jar. The script draws the folded notes into .ga-notes; the glass front sits over them. */
+export const JAR = svg(
+  "ga-art ga-jar",
+  "0 0 300 390",
+  `<defs><clipPath id="ga-jar-clip"><path d="${JAR_BODY}"/></clipPath></defs>
+  <path class="ga-glass" d="${JAR_BODY}"/>
+  <g class="ga-notes t" clip-path="url(#ga-jar-clip)"></g>
+  <path d="${JAR_BODY}"/>
+  <rect class="ga-glass" x="62" y="44" width="176" height="36" rx="10"/>
+  <path class="ga-shine" d="M52 176c-2 40-2 90 2 130M66 150c-3 10-5 20-6 30"/>
+  <path class="t" d="M246 190c2 30 2 70-2 104"/>
+  <g class="ga-lid"><rect class="fm" x="54" y="22" width="192" height="30" rx="9"/><path class="t" d="M70 37h160"/></g>`
+);
+
+/** One folded note, drawn around its own centre; `fill` is one of the fill classes. */
+export const note = (fill: string) =>
+  `<path class="${fill}" d="M-17 -11H9L17 -3V11H-17Z"/><path d="M9 -11V-3H17M-10 2H8"/>`;

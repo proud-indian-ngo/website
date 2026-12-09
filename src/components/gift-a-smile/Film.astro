@@ -1,0 +1,39 @@
+---
+/**
+ * The promotional film's slot (gift-a-smile.yaml → film). Until there is a film (`src` empty) it is the poster photo
+ * with a "coming" note, and nothing to press. With `src` set it is the film itself, with the same poster and the
+ * browser's own controls, so swapping it in is one line of content.
+ */
+import { getImage } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { asset } from "../../lib/images";
+import Img from "../ui/Img.astro";
+
+interface Props {
+  film: CollectionEntry<"giftASmile">["data"]["film"];
+}
+const { film } = Astro.props;
+const poster = asset(film.poster.image);
+const still = film.src ? await getImage({ src: poster, width: 1280, format: "jpg" }) : null;
+---
+
+<figure class="ga-film">
+  <div class="ga-film-frame">
+    {
+      still ? (
+        <video controls preload="none" playsinline poster={still.src} aria-label={film.play}>
+          <source src={film.src} />
+        </video>
+      ) : (
+        <Fragment>
+          <Img src={poster} alt={film.poster.alt} width={640} phone="88vw" eager />
+          <span class="ga-film-soon">{film.soon}</span>
+        </Fragment>
+      )
+    }
+  </div>
+  <figcaption>
+    <b>{film.title}</b>
+    {!still && <span>{film.note}</span>}
+  </figcaption>
+</figure>

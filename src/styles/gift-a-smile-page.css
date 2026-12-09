@@ -1,0 +1,905 @@
+/* /gift-a-smile/ only (src/pages/gift-a-smile.astro and src/components/gift-a-smile/): the campaign page, the wish
+   jar and the letters. Colours are the package's tokens; the drawings (src/lib/gift-a-smile/art.ts) take theirs from
+   the .f* classes below. Loops run only with html[data-motion=on]; the one-shots are Web Animations in
+   src/scripts/gift-a-smile/jar-motion.ts, which the script skips when motion is off. */
+@reference "./global.css";
+
+@layer components {
+  /* ---------- page frame ---------- */
+  .ga {
+    color: var(--color-ink);
+    font-family: var(--font-pi-sans);
+    overflow-x: clip;
+  }
+  /* display rules on .pi-btn and the grids would otherwise show what a view hides */
+  .ga [hidden],
+  .ga-basket[hidden] {
+    display: none;
+  }
+  .ga-band {
+    position: relative;
+    padding: 96px 56px;
+  }
+  .ga-band + .ga-band {
+    border-top: var(--line-ink);
+  }
+  .ga-sky {
+    background: var(--color-sky);
+  }
+  .ga-paper {
+    background: var(--color-paper);
+  }
+  .ga-wash {
+    background: var(--color-sky-wash);
+  }
+  .ga-wrap {
+    position: relative;
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+  .ga-narrow {
+    max-width: 760px;
+  }
+  .ga-h1,
+  .ga-h2,
+  .ga-h3,
+  .ga-handh,
+  .ga-big {
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .ga-h1 {
+    font-size: clamp(50px, 7vw, 112px);
+    line-height: 0.9;
+    letter-spacing: var(--tracking-poster);
+    margin-top: 22px;
+  }
+  .ga-h2 {
+    font-size: clamp(34px, 4.2vw, 60px);
+    line-height: 0.95;
+    letter-spacing: var(--tracking-title);
+  }
+  .ga-h3 {
+    font-size: 24px;
+    letter-spacing: var(--tracking-label);
+    margin: 36px 0 14px;
+  }
+  .ga-lede {
+    font-size: 19px;
+    line-height: var(--leading-lede);
+    max-width: 50ch;
+    margin-top: 20px;
+    text-wrap: pretty;
+  }
+  .ga-small {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+  .ga-center {
+    text-align: center;
+    margin-top: 28px;
+  }
+  .ga-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .ga-ctas:empty {
+    display: none;
+  }
+  .ga-when {
+    display: inline-block;
+    background: var(--color-marigold);
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    padding: 3px 12px;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 14px;
+    rotate: -2deg;
+  }
+  .ga-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .ga-notice {
+    border: var(--line-ink);
+    border-radius: var(--radius-14);
+    padding: 12px 16px;
+    background: var(--color-marigold);
+    font-weight: 600;
+    margin: 18px 0;
+    max-width: 70ch;
+  }
+  .ga-notice a,
+  .ga-reportlink a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .ga-reportlink {
+    margin-top: 14px;
+  }
+  .ga-script {
+    font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  }
+
+  /* ---------- drawings ---------- */
+  .ga-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ga-art .t {
+    stroke-width: 1.5;
+  }
+  .ga-art .t2 {
+    stroke-width: 2;
+  }
+  .fs {
+    fill: var(--color-sky);
+  }
+  .fm {
+    fill: var(--color-marigold);
+  }
+  .fw {
+    fill: var(--color-white);
+  }
+  .fp {
+    fill: var(--color-paper);
+  }
+  .fi {
+    fill: var(--color-ink);
+  }
+
+  /* ---------- hero ---------- */
+  .ga-hero {
+    padding-top: 150px;
+    padding-bottom: 104px;
+  }
+  .ga-herogrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+  .ga-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    padding: 4px 14px 4px 6px;
+    font-weight: 600;
+    font-size: 15px;
+    background: var(--color-white);
+  }
+  .ga-eyebrow svg {
+    width: 24px;
+  }
+  .ga-stateline {
+    margin-top: 18px;
+    font-weight: 600;
+    font-size: 17px;
+    max-width: 46ch;
+  }
+  .ga-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .ga-facts li {
+    background: var(--color-paper);
+    border: var(--line-ink);
+    border-radius: var(--radius-14);
+    padding: 8px 14px;
+    font-size: 14px;
+    box-shadow: var(--shadow-ink);
+  }
+  .ga-facts b {
+    display: block;
+    font-family: var(--font-pi-display);
+    font-size: 24px;
+    letter-spacing: var(--tracking-label);
+    line-height: 1.1;
+  }
+  .ga-herofilm {
+    position: relative;
+  }
+  .ga-herokid {
+    position: absolute;
+    left: -84px;
+    bottom: -34px;
+    width: 190px;
+    height: auto;
+    z-index: 2;
+    rotate: -4deg;
+  }
+  .ga-herosun {
+    position: absolute;
+    width: 120px;
+    right: -30px;
+    top: -70px;
+  }
+  html[data-motion="on"] .ga-herosun .rays {
+    transform-box: view-box;
+    transform-origin: 60px 60px;
+    animation: spin var(--loop-sun) linear infinite;
+  }
+
+  /* ---------- film slot ---------- */
+  .ga-film-frame {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    overflow: hidden;
+    box-shadow: 8px 8px 0 var(--color-ink);
+    background: var(--color-ink);
+    rotate: 1.5deg;
+  }
+  .ga-film-frame img,
+  .ga-film-frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ga-film-soon {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    background: var(--color-marigold);
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-ink-sm);
+  }
+  .ga-film figcaption {
+    display: flex;
+    flex-direction: column;
+    margin-top: 18px;
+    padding-left: 116px;
+    font-size: 14px;
+  }
+  .ga-film figcaption b {
+    font-size: 17px;
+  }
+
+  /* ---------- how it works ---------- */
+  .ga-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-top: 40px;
+  }
+  .ga-steps li {
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    padding: 22px;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .ga-steps li:nth-child(odd) {
+    rotate: -0.6deg;
+  }
+  .ga-steps li:nth-child(even) {
+    rotate: 0.7deg;
+  }
+  .ga-step-art {
+    display: block;
+    width: 64px;
+    height: 64px;
+  }
+  .ga-step-when {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .ga-num {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-round);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 13px;
+  }
+  .ga-steps h3 {
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.02;
+    letter-spacing: var(--tracking-label);
+    margin: 8px 0 8px;
+  }
+  .ga-steps li > p:last-child {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .ga-handover {
+    margin-top: 28px;
+    font-weight: 600;
+  }
+
+  /* ---------- the jar ---------- */
+  .ga-pack {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 44px;
+    margin-top: 30px;
+    align-items: start;
+  }
+  .ga-jarside {
+    position: sticky;
+    top: 110px;
+    text-align: center;
+  }
+  .ga-jarbtn {
+    position: relative;
+    display: block;
+    width: 270px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    transition: scale 0.25s var(--ease-spring);
+  }
+  .ga-jarbtn:disabled {
+    cursor: default;
+  }
+  .ga-jarbtn:active:enabled {
+    scale: 0.98;
+  }
+  .ga-jar .ga-glass {
+    fill: var(--color-white);
+    fill-opacity: 0.7;
+  }
+  .ga-jar .ga-shine {
+    stroke: var(--color-white);
+    stroke-width: 6;
+  }
+  .ga-lid {
+    transform-box: fill-box;
+    transform-origin: 100% 100%;
+    transition: transform 0.3s var(--ease-spring);
+  }
+  .ga-n {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ga-jarbtn:hover:enabled {
+      scale: 1.03;
+    }
+    html[data-motion="on"] .ga-jarbtn:hover:enabled .ga-lid {
+      transform: translate(8px, -14px) rotate(7deg);
+    }
+  }
+  .ga-jartag {
+    position: absolute;
+    left: 50%;
+    bottom: 44px;
+    translate: -50% 0;
+    rotate: -3deg;
+    background: var(--color-paper);
+    border: var(--line-ink);
+    border-radius: var(--radius-8);
+    padding: 6px 12px;
+    font-size: 14px;
+    box-shadow: var(--shadow-ink);
+    white-space: nowrap;
+  }
+  .ga-jartag b {
+    font-family: var(--font-pi-display);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-ticker {
+    min-height: 42px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+  }
+  .ga-draws {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 18px;
+    min-height: 52px;
+  }
+  .ga-draws span {
+    display: flex;
+    gap: 8px;
+  }
+  .ga-draws .pi-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .ga-full {
+    font-weight: 600;
+  }
+  .ga-chips {
+    justify-content: center;
+  }
+  .ga-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--color-white);
+    font-size: 13px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .ga-chip svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ga-chip[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .ga-chip[aria-pressed="true"] svg {
+    stroke: var(--color-paper);
+  }
+
+  /* ---------- the hand: what the donor is holding ---------- */
+  .ga-handh {
+    font-size: 24px;
+    letter-spacing: var(--tracking-label);
+    outline-offset: 4px;
+  }
+  .ga-slots {
+    display: flex;
+    gap: 6px;
+    margin: 10px 0 8px;
+  }
+  .ga-slots li {
+    width: 30px;
+    height: 22px;
+    border: var(--line-ink-dashed);
+    clip-path: polygon(0 0, 76% 0, 100% 30%, 100% 100%, 0 100%);
+    opacity: 0.4;
+    transition:
+      background 0.3s,
+      opacity 0.3s,
+      scale 0.3s var(--ease-spring);
+  }
+  .ga-slots li.is-mark {
+    background: var(--color-sky-tint);
+    opacity: 0.8;
+  }
+  .ga-slots li.is-on {
+    background: var(--color-marigold);
+    border-style: solid;
+    opacity: 1;
+    scale: 1.08;
+  }
+  .ga-nudge {
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .ga-read {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 22px 18px;
+    margin-top: 18px;
+    align-items: stretch;
+  }
+  .ga-letter {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 250px;
+    padding: 26px 18px 44px 32px;
+    background: var(--color-white);
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 21px,
+        var(--color-marigold) 21px 22.5px,
+        transparent 22.5px
+      ),
+      repeating-linear-gradient(
+        transparent 0 29px,
+        var(--color-sky-tint) 29px 30px
+      );
+    border: var(--line-ink);
+    box-shadow: 5px 6px 0 var(--color-ink);
+    rotate: var(--r, 0deg);
+  }
+  .ga-letter.is-new {
+    visibility: hidden;
+  }
+  .ga-letter-line {
+    font-size: 17px;
+    line-height: 30px;
+    padding-right: 44px;
+  }
+  .ga-letter-line b {
+    font-size: 20px;
+  }
+  .ga-letter-note {
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    background: var(--color-white);
+  }
+  .ga-letter-art {
+    width: 58px;
+    height: 58px;
+    align-self: flex-end;
+    margin-top: auto;
+    rotate: 6deg;
+  }
+  .ga-stamp {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    font-size: 15px;
+    background: var(--color-sky);
+    border: var(--line-ink-dashed);
+    padding: 7px 6px;
+    rotate: 5deg;
+  }
+  .ga-letter .ga-link {
+    position: absolute;
+    left: 32px;
+    bottom: 12px;
+    min-height: 24px;
+  }
+  .ga-more {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    min-height: 250px;
+    border: var(--line-ink-dashed);
+    border-radius: var(--radius-6);
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .ga-more span {
+    font-family: var(--font-pi-display);
+    font-size: 44px;
+    line-height: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ga-more:hover {
+      background: var(--color-sky-tint);
+    }
+  }
+  .ga-empty {
+    grid-column: 1 / -1;
+    border: var(--line-ink-dashed);
+    border-radius: var(--radius-22);
+    padding: 34px;
+    max-width: 46ch;
+  }
+  .ga-empty .ga-script {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .ga-next {
+    margin-top: 30px;
+    padding: 20px 22px;
+    max-width: 520px;
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    box-shadow: 6px 6px 0 var(--color-ink);
+    scroll-margin-top: 120px;
+  }
+  .ga-next .ga-small + .ga-small {
+    margin-top: 10px;
+  }
+  .ga-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 19px;
+  }
+  .ga-total b {
+    font-family: var(--font-pi-display);
+    font-size: 36px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-about {
+    margin-top: 44px;
+    font-size: 14px;
+    color: var(--color-text-muted);
+    max-width: 70ch;
+  }
+
+  /* pieces the script throws across the page: a folded note and a spark */
+  .ga-fly,
+  .ga-spark {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: var(--z-header);
+    pointer-events: none;
+  }
+  .ga-fly {
+    width: 34px;
+    height: 24px;
+    border: var(--line-ink);
+    clip-path: polygon(0 0, 76% 0, 100% 30%, 100% 100%, 0 100%);
+  }
+  .ga-fly.fp {
+    background: var(--color-paper);
+  }
+  .ga-fly.fs {
+    background: var(--color-sky);
+  }
+  .ga-fly.fm {
+    background: var(--color-marigold);
+  }
+  .ga-fly.fw {
+    background: var(--color-white);
+  }
+  .ga-spark {
+    width: 16px;
+    height: 16px;
+    background: var(--color-marigold);
+    clip-path: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+  }
+
+  /* ---------- granted wishes ---------- */
+  .ga-big {
+    font-size: clamp(26px, 3.2vw, 44px);
+    letter-spacing: var(--tracking-title);
+    line-height: 1;
+    margin-top: 26px;
+    min-height: 1em;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-bar {
+    display: block;
+    height: 14px;
+    width: min(460px, 100%);
+    margin-top: 14px;
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    background: var(--color-white);
+  }
+  .ga-bar i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--color-marigold);
+  }
+  html[data-motion="on"] .ga-bar i {
+    transition: width 0.6s var(--ease-settle);
+  }
+  .ga-granted {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 10px 28px;
+    margin-top: 30px;
+  }
+  .ga-granted li {
+    display: grid;
+    grid-template-columns: 36px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--color-ink-a35);
+    font-size: 15px;
+  }
+  .ga-granted-art {
+    width: 36px;
+    height: 36px;
+  }
+  .ga-granted-stamp {
+    border: 2px solid var(--color-sky-ink);
+    color: var(--color-sky-ink);
+    border-radius: var(--radius-6);
+    padding: 1px 8px;
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    font-size: 12px;
+    text-transform: uppercase;
+    rotate: -4deg;
+  }
+
+  /* ---------- the floating basket ---------- */
+  .ga-basket {
+    position: fixed;
+    z-index: var(--z-sticky-bar);
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 20px);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-radius: var(--radius-pill);
+    padding: 7px 7px 7px 20px;
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    box-shadow: var(--shadow-soft);
+  }
+  .ga-basket .pi-btn {
+    box-shadow: none;
+  }
+
+  /* ---------- after the wishlist, last year, give ---------- */
+  .ga-split b {
+    font-size: 34px;
+  }
+  .ga-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .ga-photos img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border: var(--line-ink);
+    border-radius: var(--radius-14);
+    background: var(--color-paper-2);
+  }
+  .ga-pols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 34px 40px;
+    margin-top: 44px;
+  }
+  .ga-pols .pi-polaroid {
+    position: relative;
+    width: 300px;
+  }
+  .ga-give {
+    text-align: center;
+  }
+  .ga-give .ga-lede {
+    margin-inline: auto;
+  }
+  .ga-give .ga-ctas {
+    justify-content: center;
+  }
+
+  /* ---------- narrower screens ---------- */
+  @media (width < --theme(--breakpoint-lap)) {
+    .ga-herogrid {
+      grid-template-columns: 1fr;
+      gap: 44px;
+    }
+    .ga-herokid {
+      display: none;
+    }
+    .ga-film figcaption {
+      padding-left: 0;
+    }
+    .ga-herosun {
+      right: 0;
+      top: -50px;
+      width: 84px;
+    }
+    .ga-steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .ga-pack {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    .ga-jarside {
+      position: static;
+    }
+  }
+  @media (width < --theme(--breakpoint-tab)) {
+    .ga-band {
+      padding: 64px 20px;
+    }
+    .ga-hero {
+      padding-top: 104px;
+      padding-bottom: 72px;
+    }
+    .ga-h1 {
+      font-size: 48px;
+    }
+    .ga-lede {
+      font-size: 17px;
+    }
+    .ga-steps {
+      grid-template-columns: 1fr;
+    }
+    .ga-jarbtn {
+      width: 210px;
+    }
+    .ga-read {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 12px;
+    }
+    .ga-letter {
+      min-height: 230px;
+      padding: 22px 10px 40px 28px;
+    }
+    .ga-letter-line {
+      font-size: 15px;
+      line-height: 26px;
+      padding-right: 0;
+      padding-top: 30px;
+    }
+    .ga-letter-line b {
+      font-size: 17px;
+    }
+    .ga-letter .ga-link {
+      left: 28px;
+    }
+    .ga-more {
+      min-height: 230px;
+    }
+    .ga-slots li {
+      width: 24px;
+      height: 18px;
+    }
+    .ga-granted {
+      grid-template-columns: 1fr;
+    }
+    .ga-pols .pi-polaroid {
+      width: 64vw;
+    }
+    .ga-basket {
+      font-size: 14px;
+      gap: 10px;
+      padding-left: 16px;
+    }
+  }
+}
