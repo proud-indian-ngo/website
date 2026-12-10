@@ -141,11 +141,131 @@ jar:
     total: Total
     remove: Remove
     paySoon: Paying for wishes opens here soon.
-    back: Back to the jar
     paused: We can’t reach the wishlist right now, so picking is paused. What you see is from our last update. This page will carry on by itself once we’re back.
     progress: "{funded} of {total} wishes granted so far."
     grantedStamp: Granted
     showMore: Show more granted wishes
+
+# The checkout: the card, the donor's details and Pay. `strings` are the lines the browser script writes.
+checkout:
+  heading: { before: Sign your, accent: card. }
+  lede: Your words go on a card with each gift. Write once for every child, or change it for any one of them.
+  card:
+    dear: Dear
+    childName: child’s name
+    from: From
+    note: We add each child’s name when we print the card, and a volunteer reads every message first. Leave it empty and the card carries our standard greeting.
+  message:
+    label: Your message
+    hint: Optional, up to 200 characters. Please leave out phone numbers, links and addresses.
+    placeholder: Happy new year! Keep playing and keep smiling.
+  sign:
+    legend: Sign the card as
+    first: My first name
+    custom: A family or team name
+    friend: A friend
+    customLabel: Name on the card
+    customPlaceholder: The Rao family
+  basket: Your wishes
+  donor:
+    legend: Your details
+    name: Name
+    email: Email
+    phone: Phone
+    phoneHint: A 10-digit Indian mobile number, used for the payment. Your confirmation comes by email.
+  receipt:
+    tick: I want an 80G receipt
+    hint: For a tax deduction. We need your PAN and address to report the donation.
+    pan: PAN
+    line1: Address
+    line2: Address line 2 (optional)
+    city: City
+    state: State
+    pincode: Pincode
+  # the wishlist privacy notice. pi-dash records that the donor accepted it and which version: change `version`
+  # whenever the text changes
+  notice:
+    version: "2026-12-11"
+    title: Wishlist privacy notice
+    text: You will get a confirmation by email, with your receipt, and one more email after handover day with photos from the day. The confirmation email has a link to opt out of that second email. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
+    link: Read the full privacy policy
+    newTab: (opens in a new tab)
+    accept: I have read this notice and agree to it.
+  # shown beside Pay inside an app's own browser (Instagram, Facebook and the like)
+  inApp: You’re in an app’s built-in browser, where the payment window sometimes won’t open. If Pay does nothing, open this page in Chrome or Safari from the app’s menu.
+  back: Back to the jar
+  strings:
+    # {n} cards, {total} a rupee amount
+    go: { one: "Sign your card · {total}", many: "Sign {n} cards · {total}" }
+    pay: Pay {total}
+    # what Razorpay Checkout shows under our name
+    description:
+      { one: "Gift a Smile: {n} wish", many: "Gift a Smile: {n} wishes" }
+    left: "{n} characters left"
+    firstName: Your first name
+    friend: A friend
+    remove: Remove
+    ownOpen: Write a different message for this child
+    ownLabel: Message for {child}
+    ownSame: Use the same message as the others
+    checking: Checking you’re not a robot…
+    starting: Holding your wishes and opening the payment…
+    confirming: Confirming your payment…
+    looking: Checking whether a payment was made…
+    errors:
+      "donor.name": Enter your name.
+      "donor.email": Enter an email address, like name@example.com.
+      "donor.phone": Enter a 10-digit Indian mobile number.
+      "receipt.pan": Enter your PAN, like ABCDE1234F.
+      "receipt.address.line1": Enter your address.
+      "receipt.address.city": Enter your city.
+      "receipt.address.state": Enter your state.
+      "receipt.address.pincode": Enter a 6-digit pincode.
+      "signOff.text": Enter the name to sign with.
+      noticeVersion: Tick the box to agree to the notice.
+    # {list} names the wishes, {total} and {amount} are rupee amounts, {id} a payment id, {email} our address
+    invalid: Some details need another look. Nothing has been charged.
+    lost:
+      {
+        one: "Someone else just took the wish for {list}. Your total is now {total}. Pay for the rest, or go back and pick another.",
+        many: "Someone else just took {n} of your wishes: {list}. Your total is now {total}. Pay for the rest, or go back and pick others.",
+      }
+    lostAll: Someone else just took every wish you were holding. Nothing has been charged. Pick again from the jar.
+    closed: The wishlist closed a moment ago, and every wish is covered. Nothing has been charged.
+    busy: Too many tries from this connection. Wait a minute, then press Pay again.
+    paymentDown: Payments aren’t working right now, and nothing has been charged. Your wishes are still in your basket. Please try again in a few minutes.
+    failed: We couldn’t start the payment, and nothing has been charged. Check your connection and press Pay again.
+    robot: We couldn’t check that you’re not a robot. Check your connection and press Pay again. If it keeps happening, reload the page.
+    # after Checkout closed and pi-dash saw no payment. Never say nothing was charged: a UPI approval can land late
+    dismissed: The payment window closed before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
+    timedOut: The payment window ran out of time before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
+    unconfirmed: Your payment went through, but this page couldn’t confirm it. Please don’t pay again. Your confirmation will come by email. If it hasn’t within an hour, write to {email} with payment ID {id}.
+    # Checkout closed, and the bank is still deciding
+    unsettled: Your bank is still confirming a payment for these wishes. Please don’t pay again. Your confirmation will come by email once it goes through; if it doesn’t, nothing is charged. Questions go to {email}.
+    # a payment this page lost sight of (a reload, a closed tab) and found again
+    recovered: Your payment from earlier went through. Your confirmation is coming by email, so please don’t pay again.
+    sealing: { one: Sealing your card…, many: Sealing your cards… }
+    sealed:
+      {
+        one: "{n} envelope in the delivery bag.",
+        many: "{n} envelopes in the delivery bag.",
+      }
+    bag: Delivery bag
+    thanks:
+      {
+        one: "Thank you. {n} wish is on the way.",
+        many: "Thank you. {n} wishes are on the way.",
+      }
+    thanksLine: Your confirmation is coming by email. After handover day we’ll email you a note and photos from the day.
+    thanksReceipt: Your 80G receipt comes with the confirmation.
+    partly:
+      {
+        one: "Someone else got to the wish for {list} a moment before your payment landed. We’ve refunded {amount}, and it reaches you in 5 to 7 working days.",
+        many: "Someone else got to {n} of your wishes a moment before your payment landed: {list}. We’ve refunded {amount}, and it reaches you in 5 to 7 working days.",
+      }
+    refunded: Someone else got to every wish in your basket a moment before your payment landed. We’ve refunded the full {amount}, and it reaches you in 5 to 7 working days. The jar still has wishes waiting.
+    paymentReceived: Payment received
+    again: Pick more wishes
 
 # Granted wishes, listed under the jar
 granted:

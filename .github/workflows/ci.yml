@@ -11,7 +11,8 @@
 #   schedule          → nightly rebuild, only while PUBLIC_EVENTS_URL is set (same as events-changed)
 # `checks` is the required status check on main. Secrets: CLOUDFLARE_API_TOKEN (account-owned, Pages Write only) and
 # CLOUDFLARE_ACCOUNT_ID. Variables: PUBLIC_EVENTS_URL (the pi-dash public events feed), PUBLIC_GIFT_A_SMILE_API (pi-dash's
-# Gift a Smile API), PUBLIC_POSTHOG_KEY (analytics).
+# Gift a Smile API), PUBLIC_TURNSTILE_SITE_KEY (the Gift a Smile checkout's Turnstile widget), PUBLIC_POSTHOG_KEY
+# (analytics).
 name: CI
 
 on:
@@ -101,6 +102,7 @@ jobs:
           PUBLIC_SITE_URL: https://proudindian.ngo
           PUBLIC_EVENTS_URL: ${{ vars.PUBLIC_EVENTS_URL }}
           PUBLIC_GIFT_A_SMILE_API: ${{ vars.PUBLIC_GIFT_A_SMILE_API }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
 
       # a pull request's preview goes up as soon as it builds; everything else deploys after the checks below.
@@ -258,6 +260,7 @@ jobs:
           PUBLIC_SITE_URL: https://proudindian.ngo
           PUBLIC_EVENTS_URL: ${{ vars.PUBLIC_EVENTS_URL }}
           PUBLIC_GIFT_A_SMILE_API: ${{ vars.PUBLIC_GIFT_A_SMILE_API }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
       - name: Playwright version
         id: playwright

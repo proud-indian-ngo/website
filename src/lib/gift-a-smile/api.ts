@@ -227,3 +227,187 @@ export const getFeed = async (timeout: number) =>
 /** GET /status: which Wishes are taken, and the counters. Read by the browser on load and every 30 seconds. */
 export const getStatus = async (timeout = 6000) =>
   shaped("/status", parseStatus((await request("/status", timeout)).body));
+
+/** What `POST /baskets` takes. PAN and address go straight to pi-dash, never through Razorpay. */
+export interface BasketRequest {
+  /** 1 to MAX_WISHES Wish ids */
+  wishes: string[];
+  donor: { name: string; email: string; phone: string };
+  /** only when the donor asked for an 80G receipt */
+  receipt: null | {
+    pan: string;
+    address: {
+      line1: string;
+      line2?: string;
+      city: string;
+      state: string;
+      pincode: string;
+    };
+  };
+  /** the donor's words for every child, or null for the standard greeting */
+  message: string | null;
+  /** a different message for single children, by Wish id */
+  messages: Record<string, string>;
+  signOff: { kind: "first_name" | "custom" | "friend"; text?: string };
+  /** set when the Wishes are funded through a Fundraiser's page */
+  fundraiser: null | { slug: string; showAs: "first_name" | "friend" };
+  /** the version of the wishlist privacy notice the donor accepted */
+  noticeVersion: string;
+  turnstileToken: string;
+  /** a UUID the page makes for each Pay press: a repeat with the same key gets the same Basket, not a second Hold */
+  clientKey: string;
+}
+
+/** A Razorpay order for a Basket whose Wishes are now held. */
+export interface Order {
+  basketId: string;
+  orderId: string;
+  /** Razorpay's public key id; it comes from here, never from the build */
+  keyId: string;
+  /** paise */
+  amount: number;
+  currency: "INR";
+  holdExpiresAt: string;
+  /** how long Razorpay Checkout may stay open */
+  checkoutTimeoutSeconds: number;
+}
+
+export type BasketAnswer =
+  | { kind: "order"; order: Order }
+  /** 409: nothing is held; these Wishes were taken a moment ago */
+  | { kind: "unavailable"; unavailable: string[] }
+  /** 403: the wishlist has closed */
+  | { kind: "closed" }
+  /** 422: what to fix, by the request's field path ("donor.email", "receipt.pan") */
+  | { kind: "invalid"; fields: Record<string, string> }
+  /** 429 */
+  | { kind: "busy" }
+  /** 503 payment_unavailable: pi-dash can't reach Razorpay, and nothing is held */
+  | { kind: "down" };
+
+/** Where a Basket stands. "open" has no payment yet, "pending" has one pi-dash is still waiting to hear about (ask
+ *  again shortly), and "expired" ran out of time unpaid. */
+export interface BasketState {
+  status:
+    | "open"
+    | "pending"
+    | "paid"
+    | "partly_refunded"
+    | "refunded"
+    | "expired";
+  funded: string[];
+  /** Wishes someone else got to first: their price is refunded */
+  refunded: string[];
+  /** an 80G receipt is on its way */
+  receipt: boolean;
+}
+
+/** What Razorpay Checkout hands its handler after a payment. */
+export interface PaymentProof {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
+function parseOrder(json: unknown): Order | null {
+  if (!obj(json)) return null;
+  const { basketId, orderId, keyId, amount, holdExpiresAt } = json;
+  if (!(str(basketId) && ID.test(basketId) && str(orderId) && str(keyId)))
+    return null;
+  if (!(count(amount) && amount > 0 && json.currency === "INR")) return null;
+  const seconds = json.checkoutTimeoutSeconds;
+  return {
+    basketId,
+    orderId,
+    keyId,
+    amount,
+    currency: "INR",
+    holdExpiresAt: str(holdExpiresAt) ? holdExpiresAt : "",
+    // Razorpay's own limits; 8 minutes when pi-dash doesn't say
+    checkoutTimeoutSeconds:
+      count(seconds) && seconds >= 60 && seconds <= 1800 ? seconds : 480,
+  };
+}
+
+/** POST /baskets: holds the Wishes and creates the Razorpay order. The refusals the page handles come back as
+ *  answers; anything else (no network, a 500, a wrong shape) throws. */
+export async function createBasket(body: BasketRequest): Promise<BasketAnswer> {
+  try {
+    const order = parseOrder(
+      (await request("/baskets", 20_000, { method: "POST", body })).body
+    );
+    return { kind: "order", order: shaped("/baskets", order) };
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error;
+    const answer = obj(error.body) ? error.body : {};
+    if (error.status === 409 && answer.error === "wishes_unavailable")
+      return { kind: "unavailable", unavailable: strings(answer.unavailable) };
+    if (error.status === 403 && answer.error === "closed")
+      return { kind: "closed" };
+    if (error.status === 422 && obj(answer.fields))
+      return {
+        kind: "invalid",
+        fields: Object.fromEntries(
+          Object.entries(answer.fields).filter(
+            (entry): entry is [string, string] => str(entry[1])
+          )
+        ),
+      };
+    if (error.status === 429) return { kind: "busy" };
+    if (error.status === 503 && answer.error === "payment_unavailable")
+      return { kind: "down" };
+    throw error;
+  }
+}
+
+const BASKET = new Set<string>([
+  "open",
+  "pending",
+  "paid",
+  "partly_refunded",
+  "refunded",
+  "expired",
+]);
+function parseBasket(json: unknown): BasketState | null {
+  if (!obj(json) || !str(json.status) || !BASKET.has(json.status)) return null;
+  return {
+    status: json.status as BasketState["status"],
+    funded: strings(json.funded),
+    refunded: strings(json.refunded),
+    receipt: json.receipt === true,
+  };
+}
+
+/** POST /baskets/:id/confirm, from Checkout's handler: pi-dash verifies the signature and says what the Basket became. */
+export const confirmBasket = async (basketId: string, proof: PaymentProof) =>
+  shaped(
+    "/baskets/confirm",
+    parseBasket(
+      (
+        await request(`/baskets/${basketId}/confirm`, 15_000, {
+          method: "POST",
+          body: proof,
+        })
+      ).body
+    )
+  );
+
+/** GET /baskets/:id: where the Basket stands, for when Checkout ended without telling the page (closed after a UPI
+ *  approval, a reload, a tab the phone put away). */
+export const getBasket = async (basketId: string) =>
+  shaped(
+    "/baskets/:id",
+    parseBasket((await request(`/baskets/${basketId}`, 8000)).body)
+  );
+
+/** POST /baskets/:id/release, when Checkout closed without a payment: pi-dash frees the Holds at once, unless
+ *  Razorpay shows a payment attempt on the order, and answers 204 either way. Best effort, and it never rejects;
+ *  the Holds lapse by themselves otherwise. */
+export async function releaseBasket(basketId: string) {
+  if (!API) return;
+  await fetch(`${API}/baskets/${basketId}/release`, {
+    method: "POST",
+    credentials: "omit",
+    signal: AbortSignal.timeout(6000),
+  }).catch(() => undefined);
+}
