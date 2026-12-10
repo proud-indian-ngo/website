@@ -178,7 +178,7 @@ checkout:
     whatsappHint: Your confirmation and the note after handover day, on this number as well as by email.
   receipt:
     tick: I want an 80G receipt
-    hint: For a tax deduction. We need your PAN and address to report the donation.
+    hint: For a tax deduction. We need your PAN and address to report the donation. Your receipt comes by email within about an hour of paying.
     pan: PAN
     line1: Address
     line2: Address line 2 (optional)
@@ -190,7 +190,7 @@ checkout:
   notice:
     version: "2026-12-12"
     title: Wishlist privacy notice
-    text: You will get a confirmation by email, with your receipt, and one more email after handover day with photos from the day. If you tick the WhatsApp box, both also come to your phone on WhatsApp; if you don’t, we never message you there. The confirmation has a link to opt out of the note after handover day, by email and WhatsApp alike. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
+    text: You will get a confirmation by email and one more email after handover day with photos from the day. If you tick the WhatsApp box, both also come to your phone on WhatsApp; if you don’t, we never message you there. The confirmation has a link to opt out of the note after handover day, by email and WhatsApp alike. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
     link: Read the full privacy policy
     newTab: (opens in a new tab)
     accept: I have read this notice and agree to it.
@@ -260,7 +260,7 @@ checkout:
         many: "Thank you. {n} wishes are on the way.",
       }
     thanksLine: Your confirmation is coming by email. After handover day we’ll email you a note and photos from the day.
-    thanksReceipt: Your 80G receipt comes with the confirmation.
+    thanksReceipt: Your 80G receipt comes in its own email within about an hour.
     partly:
       {
         one: "Someone else got to the wish for {list} a moment before your payment landed. We’ve refunded {amount}, and it reaches you in 5 to 7 working days.",
@@ -327,7 +327,7 @@ fundraiser:
       title: Start a Gift a Smile fundraiser | Proud Indian
       description: Set a goal in wishes, share one link, and grant children’s wishes together with your family, friends or team.
     heading: { before: Start a, accent: fundraiser. }
-    lede: A fundraiser is a page of your own on the wishlist. Everyone who opens it picks and pays for whole wishes, and the page counts them towards your goal. No money passes through you, and every contributor gets their own receipt.
+    lede: A fundraiser is a page of your own on the wishlist. Everyone who opens it picks and pays for whole wishes, and the page counts them towards your goal. No money passes through you, and contributors who ask for an 80G receipt get their own.
     steps:
       - Tell us who you are and what your page should say.
       - Open the link we email you. That confirms your address, and it is how you manage the page. There is no password.
@@ -431,7 +431,7 @@ lastYear:
 closed:
   heading: { before: Every wish is, accent: covered. }
   lede: The wishlist has closed. Donors granted most of the wishes and Proud Indian pays for the rest, so every child gets a gift and a card on handover day.
-  next: We’ll publish the results and photos here after the handover. If you paid for a wish, your confirmation and receipt are in your email.
+  next: We’ll publish the results and photos here after the handover. If you paid for a wish, your confirmation is in your email, and your 80G receipt too if you asked for one.
   # {dates} is "7 and 8 February 2027"
   handover: "Handover: {dates}."
 
