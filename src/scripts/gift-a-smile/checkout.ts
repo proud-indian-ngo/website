@@ -188,6 +188,9 @@ function request(token: string, clientKey: string): BasketRequest {
               : "first_name",
         }
       : null,
+    whatsappOptIn: Boolean(
+      form?.querySelector<HTMLInputElement>('[name="whatsappOptIn"]')?.checked
+    ),
     noticeVersion: co?.noticeVersion ?? "",
     turnstileToken: token,
     clientKey,

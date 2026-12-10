@@ -252,6 +252,8 @@ export interface BasketRequest {
   /** set when the Wishes are funded through a Fundraiser's page */
   fundraiser: null | { slug: string; showAs: "first_name" | "friend" };
   /** the version of the wishlist privacy notice the donor accepted */
+  /** the donor ticked "Also message me on WhatsApp": the confirmation and the note after handover go there too */
+  whatsappOptIn: boolean;
   noticeVersion: string;
   turnstileToken: string;
   /** a UUID the page makes for each Pay press: a repeat with the same key gets the same Basket, not a second Hold */
