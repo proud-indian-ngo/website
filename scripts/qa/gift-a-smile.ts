@@ -710,6 +710,7 @@ async function checkout(browser: Browser) {
   );
   for (const [switched, says] of [
     ["busy", "Too many tries"],
+    ["down", "Payments aren’t working right now"],
     ["error", "start the payment"],
   ] as const) {
     await mock(`baskets/${switched}`);
@@ -828,6 +829,20 @@ async function checkout(browser: Browser) {
       (await kept(page)) === null
   );
   await upi.ctx.close();
+
+  // --- pi-dash turns the proof down, and has the payment all the same
+  const refusedProof = await atCheckout(browser);
+  page = refusedProof.page;
+  await mock("confirm/refused");
+  await pay(page);
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "refused proof: what pi-dash holds for the basket decides",
+    /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
+      !(await mockLog()).calls.some((c) => c.startsWith("release"))
+  );
+  await refusedProof.ctx.close();
 
   // --- a reload in the middle of a payment
   const reload = await atCheckout(browser);
@@ -1371,6 +1386,27 @@ async function fundraisers(browser: Browser) {
     manage.errors.length === 0 || manage.errors.join(" | ")
   );
   await manage.ctx.close();
+
+  // --- the Fundraiser is closed somewhere else while the organiser's page is open
+  await mock("campaign/open");
+  const stale = await open(
+    browser,
+    `${base}fundraise/manage/#t=mock-token-live-0001`,
+    { reducedMotion: true }
+  );
+  await stale.page.locator('[data-fm="panel"]').waitFor();
+  await mock("end/rao-family");
+  await named(stale.page, "story").fill("One more line for our page, please.");
+  await stale.page.locator('[data-fm="save"]').click();
+  await stale.page.locator('[data-fm="panel"]').waitFor({ state: "hidden" });
+  check(
+    "manage: an edit to a page closed elsewhere shows it closed",
+    /This fundraiser is closed\./.test(
+      await stale.page.locator("main").innerText()
+    ) &&
+      (stale.errors.length === 0 || stale.errors.join(" | "))
+  );
+  await stale.ctx.close();
   for (const [hash, says] of [
     ["#t=mock-token-waiting-0001", /A coordinator is reading/],
     ["#t=not-a-real-token-000000", /This link doesn’t work/],
