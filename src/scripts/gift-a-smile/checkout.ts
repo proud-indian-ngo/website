@@ -418,6 +418,7 @@ async function pay() {
     }
   }
   if (answer.kind === "busy") return stop(s.busy);
+  if (answer.kind === "down") return stop(s.paymentDown);
   if (answer.kind === "invalid") {
     stop(s.invalid);
     showErrors(answer.fields);
@@ -464,7 +465,17 @@ async function pay() {
     const { proof } = result;
     return afterPayment(
       order,
-      () => confirmBasket(order.basketId, proof),
+      async () => {
+        try {
+          return await confirmBasket(order.basketId, proof);
+        } catch {
+          // confirm refused or didn't answer: what pi-dash holds for the Basket still decides. "open" only means it
+          // hasn't heard of this payment yet, so that is asked again, never taken as "not paid"
+          const seen = await getBasket(order.basketId);
+          if (seen.status === "open") throw new Error("not settled yet");
+          return seen;
+        }
+      },
       proof.razorpay_payment_id
     );
   }

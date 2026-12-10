@@ -1138,6 +1138,7 @@ const giftASmile = defineCollection({
         "lostAll",
         "closed",
         "busy",
+        "paymentDown",
         "failed",
         "robot",
         "dismissed",

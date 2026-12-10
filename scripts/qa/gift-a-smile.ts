@@ -690,6 +690,7 @@ async function checkout(browser: Browser) {
   );
   for (const [switched, says] of [
     ["busy", "Too many tries"],
+    ["down", "Payments aren’t working right now"],
     ["error", "start the payment"],
   ] as const) {
     await mock(`baskets/${switched}`);
@@ -808,6 +809,20 @@ async function checkout(browser: Browser) {
       (await kept(page)) === null
   );
   await upi.ctx.close();
+
+  // --- pi-dash turns the proof down, and has the payment all the same
+  const refusedProof = await atCheckout(browser);
+  page = refusedProof.page;
+  await mock("confirm/refused");
+  await pay(page);
+  await dialog(page, "pay").click();
+  await page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "refused proof: what pi-dash holds for the basket decides",
+    /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
+      !(await mockLog()).calls.some((c) => c.startsWith("release"))
+  );
+  await refusedProof.ctx.close();
 
   // --- a reload in the middle of a payment
   const reload = await atCheckout(browser);

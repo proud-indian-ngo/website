@@ -281,7 +281,9 @@ export type BasketAnswer =
   /** 422: what to fix, by the request's field path ("donor.email", "receipt.pan") */
   | { kind: "invalid"; fields: Record<string, string> }
   /** 429 */
-  | { kind: "busy" };
+  | { kind: "busy" }
+  /** 503 payment_unavailable: pi-dash can't reach Razorpay, and nothing is held */
+  | { kind: "down" };
 
 /** Where a Basket stands. "open" has no payment yet, "pending" has one pi-dash is still waiting to hear about (ask
  *  again shortly), and "expired" ran out of time unpaid. */
@@ -352,6 +354,8 @@ export async function createBasket(body: BasketRequest): Promise<BasketAnswer> {
         ),
       };
     if (error.status === 429) return { kind: "busy" };
+    if (error.status === 503 && answer.error === "payment_unavailable")
+      return { kind: "down" };
     throw error;
   }
 }
