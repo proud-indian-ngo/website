@@ -13,10 +13,11 @@
  *   curl -X POST 127.0.0.1:8789/mock/down/1            /status stops answering (0 brings it back)
  * The checkout (the page loads the stand-ins for Turnstile and Razorpay Checkout from here, /stand-in/*.js):
  *   curl -X POST 127.0.0.1:8789/mock/baskets/lost      how POST /baskets answers next: ok | lost (the first Wish is
- *                                                      taken) | lostall | closed | invalid | busy | error | dropped
+ *                                                      taken) | lostall | closed | invalid | busy | down | error | dropped
  *                                                      (the Basket is made, the answer is lost once)
  *   curl -X POST 127.0.0.1:8789/mock/confirm/partly    what a paid Basket becomes: paid | pending (twice, then paid) |
- *                                                      partly (the last Wish is refunded) | refunded | error
+ *                                                      partly (the last Wish is refunded) | refunded | error |
+ *                                                      refused (confirm answers 400, GET says paid)
  * Fundraisers (all made up): /gift-a-smile/f/rao-family/ is live, acme-team is a company's, ended is closed, waiting
  * is not approved yet (404 in public). Management links: /gift-a-smile/fundraise/manage/#t=mock-token-live-0001,
  * mock-token-waiting-0001, mock-token-ended-0001.
@@ -326,6 +327,7 @@ async function createBasket(req: Request): Promise<Response> {
     .filter((w) => w !== undefined);
   if (basketMode === "error") return json({ error: "boom" }, 500);
   if (basketMode === "busy") return json({ error: "rate_limited" }, 429);
+  if (basketMode === "down") return json({ error: "payment_unavailable" }, 503);
   if (basketMode === "closed") {
     mode = "closed";
     return json({ error: "closed" }, 403);
@@ -451,6 +453,9 @@ function basketRoute(req: Request, path: string): Promise<Response> | Response {
   log.calls.push(`${action} ${basket.id}`);
   if (action === "confirm") {
     basket.paid = true;
+    // the proof is turned down, and the payment is real all the same (pi-dash heard of it from Razorpay)
+    if (confirmMode === "refused")
+      return json({ error: "invalid_signature" }, 400);
     return basketState(basket);
   }
   // a payment on the order keeps the Holds; the answer is the same either way
@@ -496,7 +501,7 @@ async function fundraiserRoute(req: Request, path: string): Promise<Response> {
       pendingEdit: null,
       token: `mock-token-new-${String(fundraisers.length).padStart(5, "0")}`,
     });
-    return json({ status: "sent" }, 202);
+    return json({ status: "unconfirmed" }, 202);
   }
   const [, token] = /^\/fundraisers\/manage\/([^/]+)$/.exec(path) ?? [];
   if (token) {
@@ -514,6 +519,7 @@ async function fundraiserRoute(req: Request, path: string): Promise<Response> {
     log.calls.push(`manage ${mine.slug} ${JSON.stringify(change)}`);
     const refused = refuse(manageMode, "story");
     if (refused) return refused;
+    if (mine.status === "closed") return json({ error: "closed" }, 409);
     if (change.close) mine.status = "closed";
     else if (mine.status === "live")
       mine.pendingEdit = {
