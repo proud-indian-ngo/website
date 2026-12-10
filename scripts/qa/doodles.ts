@@ -12,6 +12,7 @@
  *   SITE=http://127.0.0.1:4321/ bun run qa:doodles   # or check a running server
  *   WIDTHS=1440,2560 bun run qa:doodles
  *   JOBS=1 bun run qa:doodles                         # widths checked at once (default 4)
+ *   LIMIT=600 bun run qa:doodles                      # seconds before a stalled run gives up and says where (default 240)
  *   PAGES=volunteer/ bun run qa:doodles               # pages, relative to SITE (default: the home page, the volunteer guide, /csr/, /kalakriti/ and the programme pages)
  *
  * Exits non-zero on any overlap.
@@ -56,16 +57,30 @@ interface Check {
   aligned: number;
 }
 
+/** what each unfinished step is doing, so a run that stalls can say where */
+const running = new Map<string, string>();
+const LIMIT_MS = Number(process.env.LIMIT ?? 240) * 1000;
+const watchdog = setTimeout(() => {
+  console.error(
+    `qa:doodles FAIL: not finished after ${LIMIT_MS / 1000}s. Still running: ${[...running].map(([what, step]) => `${what} (${step})`).join(", ")}`
+  );
+  process.exit(1);
+}, LIMIT_MS);
+
 async function check(
   browser: Browser,
   path: string,
   w: number
 ): Promise<Check> {
+  const at = (step: string) => running.set(`/${path} at ${w}`, step);
+  at("opening a page");
   const page = await browser.newPage({
     viewport: { width: w, height: 1000 },
     reducedMotion: "reduce",
   });
+  at("loading");
   await page.goto(new URL(path, SITE!).href, { waitUntil: "networkidle" });
+  at("walking the page");
   // walk the page so every lazy image has its size
   await page.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) {
@@ -79,6 +94,7 @@ async function check(
     await page.addStyleTag({
       content: ".mg.vol .mg-d.mg-l{left:calc(50% - 300px)!important}",
     });
+  at("measuring");
   const r = await page.evaluate(() => {
     const sy = scrollY;
     const sx = scrollX;
@@ -226,13 +242,17 @@ async function check(
           if (Math.abs(xs[i]! - xs[j]!) < 30) aligned++;
     return { n: doodles.length, obs: obs.length, out, aligned };
   });
+  at("closing the page");
   await page.close();
+  running.delete(`/${path} at ${w}`);
   return r;
 }
 
 // JOBS page widths at a time, each in its own page; the rows print in PAGES, then WIDTHS order
 const tasks = PAGES.flatMap((path) => WIDTHS.map((w) => ({ path, w })));
+running.set("the browser", "launching");
 const browser = await chromium.launch();
+running.delete("the browser");
 const results: Check[] = [];
 let next = 0;
 await Promise.all(
@@ -243,7 +263,9 @@ await Promise.all(
     }
   })
 );
+running.set("the browser", "closing");
 await browser.close();
+clearTimeout(watchdog);
 let total = 0;
 tasks.forEach(({ path, w }, i) => {
   const r = results[i];

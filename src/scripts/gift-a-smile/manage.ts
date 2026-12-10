@@ -105,6 +105,14 @@ function init() {
       render(answer.fundraiser);
       return true;
     }
+    if (answer.kind === "ended") {
+      // closed since this page was loaded: show it as pi-dash now has it, which says so and takes the form away
+      await getManaged(token).then(
+        (f) => f && render(f),
+        () => undefined
+      );
+      return false;
+    }
     if (answer.kind === "invalid") {
       problem(s.invalid);
       showErrors(form, answer.fields, s.errors);
