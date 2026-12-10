@@ -341,7 +341,7 @@ fundraiser:
     storyHint: A few lines on why you are doing this, up to 500 characters. No phone numbers or links.
     goal: Goal, in wishes
     goalHint: How many wishes you hope to grant together. It can’t be changed later, and falling short is fine.
-    privacy: We email you the link and write to you about your fundraiser by email. We use your phone number only if an email doesn’t reach you. Your page shows your title and story, not your contact details.
+    privacy: We email you the link and write to you about your fundraiser by email. Your phone number is kept with your fundraiser, so that our team can reach you about it if needed. Your page shows your title and story, not your contact details.
     privacyLink: Privacy policy
     submit: Email me my link
     soon: Fundraisers open here soon.
