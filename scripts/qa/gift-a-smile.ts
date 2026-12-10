@@ -411,6 +411,7 @@ interface MockLog {
     messages: Record<string, string>;
     signOff: { kind: string; text?: string };
     fundraiser: unknown;
+    whatsappOptIn: boolean;
     noticeVersion: string;
     turnstileToken: string;
     clientKey: string;
@@ -562,7 +563,8 @@ async function checkout(browser: Browser) {
       sent.receipt?.pan === "ABCDE1234F" &&
       sent.receipt.address.pincode === "560103" &&
       sent.fundraiser === null &&
-      /^\d{4}-\d\d-\d\d$/.test(sent.noticeVersion) &&
+      sent.whatsappOptIn === false &&
+      sent.noticeVersion === "2026-12-12" &&
       sent.turnstileToken.startsWith("mock-token") &&
       /^[\da-f]{8}-[\da-f-]{27}$/.test(sent.clientKey)) ||
       JSON.stringify(sent)
@@ -580,8 +582,21 @@ async function checkout(browser: Browser) {
       log.calls.join() === "release b1mock" &&
       (await page.locator("[data-line]").count()) === 3
   );
+  check(
+    "checkout: the WhatsApp box is there and unticked",
+    (await named(page, "whatsappOptIn").isVisible()) &&
+      !(await named(page, "whatsappOptIn").isChecked()) &&
+      /Also message me on WhatsApp/.test(
+        await page.locator('[data-ga="form"]').innerText()
+      )
+  );
+  await named(page, "whatsappOptIn").check();
   await pay(page);
   await dialog(page, "pay").waitFor();
+  check(
+    "pay: a ticked WhatsApp box goes to pi-dash as whatsappOptIn",
+    (await mockLog()).requests.at(-1)!.whatsappOptIn === true
+  );
   check(
     "pay: trying again makes a new order, never the old one",
     (await frame.getAttribute("data-order")) === "order_mock2"

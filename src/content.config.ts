@@ -1118,7 +1118,15 @@ const giftASmile = defineCollection({
         "customPlaceholder"
       ),
       basket: z.string(),
-      donor: text("legend", "name", "email", "phone", "phoneHint"),
+      donor: text(
+        "legend",
+        "name",
+        "email",
+        "phone",
+        "phoneHint",
+        "whatsapp",
+        "whatsappHint"
+      ),
       receipt: text(
         "tick",
         "hint",

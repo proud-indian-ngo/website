@@ -84,10 +84,11 @@ Razorpay handles your payment under its own [privacy policy](https://razorpay.co
 On the [Gift a Smile](/gift-a-smile/) wishlist you pay for one or more children's wishes on our own page. The form shows a short privacy notice and asks you to agree to it before you pay. It asks for:
 
 - your name, email address and phone number;
+- whether you want WhatsApp messages as well as email (the box is unticked unless you tick it);
 - your PAN and address, only if you tick the box for an 80G receipt;
 - optionally, a message for the card that goes with each gift, and the name the card is signed with: your first name, a family or team name you type, or "A friend".
 
-We write to you by email only: to confirm your gift, to send your receipt, and to tell you if a wish you paid for had already been taken and we refunded it. After handover day we send one more email with a note and photos from the day; the confirmation email has a link to opt out of it. We don't send wishlist messages on WhatsApp. Your phone number is filled in on Razorpay's payment form and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
+We write to you by email: to confirm your gift, and to tell you if a wish you paid for had already been taken and we refunded it. If you ticked the box for an 80G receipt, the receipt comes in its own email within about an hour of paying; without the tick there is no receipt. After handover day we send one more email with a note and photos from the day. If you tick "Also message me on WhatsApp", the confirmation and that note also come to your phone on WhatsApp; if you don't, we don't message you there. The confirmation has a link to opt out of the note after handover day, which stops it by email and WhatsApp alike. Your phone number is filled in on Razorpay's payment form and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
 
 The wishlist page does not show who paid for a wish. If you give through a fundraiser's page, that page lists your first name, or "A friend" if you choose, and how many wishes you paid for. It never shows an amount. The person who started the fundraiser sees the same list and nothing more: not your email, your phone or what you paid.
 
@@ -97,7 +98,7 @@ Before you pay, Cloudflare Turnstile checks that the form is being filled in by 
 
 About the children, the wishlist shows only a child's age, their neighbourhood, the gift they asked for and its price. It never shows a name, a photo or the place where we teach them, and no wish has a web address of its own. See [Children's data](#childrens-data).
 
-<!-- NOTE: confirm before the wishlist opens: how long donors' messages, fundraisers (with their organisers' contact details) and the children's wishlist records are kept in the dashboard, and add both to "How long we keep it". -->
+<!-- NOTE: confirm before the wishlist opens: how long the children's wishlist records are kept in the dashboard, and add it to "How long we keep it". -->
 
 ### If you volunteer through the dashboard
 
@@ -220,7 +221,7 @@ We share personal data only with the services that help us run Proud Indian, and
 | netcup (Germany) | Everything the dashboard stores, our photo library, and files kept on our server | Renting us the server they run on |
 | Cloudflare | Website requests and page-view analytics; requests to the dashboard; files uploaded to the dashboard (photos, bills, receipts, music) | Website hosting and protection, visit counts (Cloudflare Web Analytics), the bot check on sign-in, sign-up and the Gift a Smile wishlist (Turnstile) and file storage (Cloudflare R2) |
 | Resend (United States) | Your email address, the emails we send you, and emails you send to our proudindian.ngo addresses | Our email: sign-up, password reset, receipt and notification emails, and our connect@, hr@ and finance@ mailboxes |
-| WhatsApp (Meta) | Your phone number and the messages and polls we send | WhatsApp notifications and team groups |
+| WhatsApp (Meta) | Your phone number and the messages and polls we send | WhatsApp notifications and team groups, and Gift a Smile messages to donors who ask for them |
 | PostHog (United States) | From the dashboard, if you agree: account ID, role, page types and clicks; error reports without your account ID; from this website: the pages viewed, time on page, scrolling, clicks, load speed and browser details, without IP addresses | Fixing problems and understanding use |
 | Leegality | Trustees' names, contact details and the documents they sign | Aadhaar eSign for trust documents |
 | OpenAI (ChatGPT) or Anthropic (Claude), if you use Proud Indian in their assistant | What our tools send back to your chat: session details, the donation page link, the result of a sign-up and, if you connect your account, your session requests | Answering you in the assistant you chose. They handle it under their own policies |
@@ -252,6 +253,7 @@ We keep personal data only as long as we need it for the purpose we collected it
 - **In-app notifications.** Deleted 90 days after you archive them, or 180 days after you read them.
 - **Unfinished uploads.** Deleted after 24 hours. A file we delete leaves our backup copy within 31 days.
 - **Financial records**, including donations, PAN details, reimbursements, bills and vendor payments. Kept for 10 years after the end of the tax year they belong to, as income-tax law requires, or longer if a tax assessment is reopened. We can't delete these on request before that time is up.
+- **Gift a Smile wishlist.** Donors' messages for the cards and the contact details we don't need for a receipt, fundraiser organisers' email and phone, and the greetings companies send with the wishes they pay for are deleted 90 days after handover day. The payment and the receipt, with the details the receipt needs, are kept as financial records under the rule above.
 - **Donation files we import** (from Razorpay, banks or give.do). The rows of the file itself are cleared 180 days after import; the donation and donor records follow the financial records rule above.
 - **Kalakriti.** Children's records are kept until 31 March after the festival, then deleted, except for counts that identify nobody, and a child's first name and prize where a parent or guardian agreed. Music files are deleted 30 days after the results are final. Details of coordinators, judges, guests and drivers are kept for one year after the festival, or, for coordinators, while they register children with us.
 - **Event photos.** Photos we have published stay up until you, or a child's parent or guardian, ask us to take them down. Photos we haven't published are deleted after 3 years, or after 1 year if they show children.
