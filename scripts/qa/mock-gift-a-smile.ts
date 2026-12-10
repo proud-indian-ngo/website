@@ -315,8 +315,15 @@ async function createBasket(req: Request): Promise<Response> {
     clientKey?: string;
     donor?: { name?: string };
     fundraiser?: { slug: string; showAs: string } | null;
+    whatsappOptIn?: unknown;
   };
   log.requests.push(body);
+  // pi-dash needs the donor's answer either way, so a missing one is refused like any bad field
+  if (typeof body.whatsappOptIn !== "boolean")
+    return json(
+      { error: "invalid", fields: { whatsappOptIn: "true or false" } },
+      422
+    );
   // a repeat of a request whose answer was lost: the same Basket, not a second Hold
   const repeat = baskets.find(
     (b) => b.clientKey && b.clientKey === body.clientKey

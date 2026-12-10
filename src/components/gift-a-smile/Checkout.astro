@@ -80,6 +80,8 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
           ))
         }
       </fieldset>
+      <label class="ga-check"><input type="checkbox" name="whatsappOptIn" aria-describedby="ga-f-whatsapp-hint" /> {c.donor.whatsapp}</label>
+      <small class="ga-small" id="ga-f-whatsapp-hint">{c.donor.whatsappHint}</small>
       <label class="ga-check"><input type="checkbox" name="wants80g" aria-describedby="ga-f-80g-hint" /> {c.receipt.tick}</label>
       <small class="ga-small" id="ga-f-80g-hint">{c.receipt.hint}</small>
       <div class="ga-fields" data-ga="receipt" hidden>
