@@ -81,14 +81,15 @@ async function check(
   at("loading");
   await page.goto(new URL(path, SITE!).href, { waitUntil: "networkidle" });
   at("walking the page");
-  // walk the page so every lazy image has its size
-  await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 600) {
-      scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    scrollTo(0, 0);
-  });
+  // walk the page so every lazy image has its size. The pauses are timed here, not by the page's own timers, which
+  // Chrome may throttle in the pages that run beside this one (a run once stalled here until the job timed out), and
+  // the walk is bounded by the height the page had when it started
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < height; y += 600) {
+    await page.evaluate((to) => scrollTo(0, to), y);
+    await page.waitForTimeout(20);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(300);
   if (process.env.SABOTAGE)
     await page.addStyleTag({
