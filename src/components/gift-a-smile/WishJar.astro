@@ -19,8 +19,10 @@ interface Props {
   page: CollectionEntry<"giftASmile">["data"];
   wishes: Wish[];
   view: View;
+  /** on a Fundraiser's page: the checkout asks how the donor is shown there */
+  fundraiser?: boolean;
 }
-const { page, wishes, view } = Astro.props;
+const { page, wishes, view, fundraiser = false } = Astro.props;
 const { jar, granted } = page;
 const s = jar.strings;
 // paying needs Turnstile: without the site key the wishlist stops at the filled-in basket
@@ -92,7 +94,7 @@ const shown = view === "open";
         </div>
       </div>
     </div>
-    {turnstileKey && <Checkout page={page} />}
+    {turnstileKey && <Checkout page={page} fundraiser={fundraiser} />}
     <p class="ga-about">{jar.about}</p>
   </div>
 </section>

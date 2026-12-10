@@ -1,0 +1,92 @@
+---
+/**
+ * /gift-a-smile/fundraise/manage/#t=<token>: the organiser's page, opened from the link pi-dash emails. The token
+ * is the only key (no account, no password) and sits in the address's fragment, which browsers never send to a
+ * server or pass on as a referrer. The organiser sees the page's state, who has given (first names and wish counts,
+ * never emails, phones or amounts), can change the title and story (approved again before it shows) and can close
+ * the page early. Kept out of search.
+ */
+import Footer from "../../../../components/sections/Footer.astro";
+import Header from "../../../../components/sections/Header.astro";
+import PhoneMenu from "../../../../components/sections/PhoneMenu.astro";
+import Base from "../../../../layouts/Base.astro";
+// after Base, so global.css (and its @layer order) comes first
+import "../../../../styles/gift-a-smile-page.css";
+import { getGiftASmile, getSite } from "../../../../lib/content";
+
+const page = await getGiftASmile();
+const f = page.fundraiser;
+const m = f.manage;
+const emails = (await getSite()).contacts.emails;
+const state = {
+  strings: m.strings,
+  progress: f.strings.progress,
+  contributor: f.strings.contributor,
+  email: (emails.find((e) => e.label === "Donations") ?? emails[0]!).address,
+};
+---
+
+<Base title={m.meta.title} description={m.meta.description} noindex>
+  <Header anchors={["#top"]} />
+  <PhoneMenu anchors={["#top"]} />
+  <main id="main" class="ga">
+    <section class="ga-band ga-wash ga-hero ga-formpage" id="top" aria-labelledby="ga-fm-h">
+      <div class="ga-wrap ga-co">
+        <div>
+          <p class="ga-when">{f.eyebrow}</p>
+          <h1 id="ga-fm-h" class="ga-h2" data-fm="title" tabindex="-1">{m.heading}</h1>
+          <p class="ga-lede" data-fm="line" aria-live="polite">{m.loading}</p>
+          <noscript><p class="ga-notice">{m.strings.down}</p></noscript>
+          <div data-fm="found" hidden>
+            <p class="ga-sharelink" data-fm="share" hidden>
+              <a data-fm="link"></a>
+              <button type="button" class="pi-btn pi-btn--ghost" data-fm="copy">{m.copy}</button>
+              <span class="ga-small" data-fm="copied" role="status"></span>
+            </p>
+            <p class="ga-big" data-fm="progress"></p>
+            <span class="ga-bar" aria-hidden="true"><i data-fm="bar"></i></span>
+            <h2 class="ga-payh ga-who-h">{m.who}</h2>
+            <ul class="ga-who" data-fm="who"></ul>
+            <p class="ga-small" data-fm="nobody" hidden>{f.strings.nobody.split(".")[0]}.</p>
+          </div>
+        </div>
+        <div class="ga-pay" data-fm="panel" hidden>
+          <p class="ga-notice" data-fm="problem" role="alert" tabindex="-1" hidden></p>
+          <p class="ga-small ga-pendingedit" data-fm="pending-edit" hidden>{m.strings.pendingEdit}</p>
+          <form data-fm="form" novalidate>
+            <h2 class="ga-payh">{m.edit}</h2>
+            <div class="ga-field">
+              <label for="ga-f-title">{m.title}</label>
+              <input id="ga-f-title" name="title" maxlength="80" required aria-describedby="ga-f-title-err" />
+              <small class="ga-err" id="ga-f-title-err" hidden></small>
+            </div>
+            <div class="ga-field">
+              <label for="ga-f-story">{m.story}</label>
+              <textarea id="ga-f-story" name="story" maxlength="500" rows="6" required aria-describedby="ga-f-story-err"></textarea>
+              <small class="ga-err" id="ga-f-story-err" hidden></small>
+            </div>
+            <button type="submit" class="pi-btn pi-btn--sky pi-btn--block ga-save" data-fm="save">{m.save}</button>
+            <p class="ga-small ga-busy" data-fm="saved" role="status"></p>
+          </form>
+          <div class="ga-closebox" data-fm="closebox">
+            <button type="button" class="ga-link" data-fm="close">{m.close}</button>
+            <div data-fm="close-ask" hidden>
+              <p class="ga-small" data-fm="close-q" tabindex="-1">{m.closeAsk}</p>
+              <p class="ga-ctas">
+                <button type="button" class="pi-btn pi-btn--ink" data-fm="close-yes">{m.closeYes}</button>
+                <button type="button" class="pi-btn pi-btn--ghost" data-fm="close-no">{m.closeNo}</button>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer anchors={["#top"]} />
+</Base>
+
+<script>
+  import "../../../../scripts/gift-a-smile/manage";
+</script>
+
+<script is:inline type="application/json" id="ga-fm-state" set:html={JSON.stringify(state).replaceAll("<", "\\u003c")}></script>

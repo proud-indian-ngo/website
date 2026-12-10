@@ -160,6 +160,16 @@ In an app's built-in browser (Instagram, Facebook and the like) a note beside Pa
 
 The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice`; its `version` goes to pi-dash with the Basket, so change it whenever the text changes, and keep `src/content/privacy.md` ("Gift a Smile wishlist") in line. `public/_headers` gives `/gift-a-smile/*` its own CSP, Permissions-Policy and Cross-Origin-Opener-Policy for Turnstile and Razorpay Checkout.
 
+**Fundraisers** are shared pages on top of the wishlist: each contributor pays for whole Wishes through the same checkout, and the payment is counted to the Fundraiser. The pages show first names and Wish counts, never an amount.
+
+| Address | What it is |
+|---|---|
+| `/gift-a-smile/f/<slug>/` | A Fundraiser's page: title, story, progress as Wishes against the goal, who has given, a company's name and logo when it has one, and the wishlist beneath. Fundraisers are created after the build, so one static page (`src/pages/gift-a-smile/f/index.astro`) serves them all. `functions/gift-a-smile/f/[[path]].ts` answers every slug with it, asks pi-dash (1.5s at most, and the answer is kept in Cloudflare's cache for a minute, so a shared link asks once a minute rather than once a view) and writes the title and progress into the title and share tags, since link previews run no scripts; an unknown slug gets the page with a 404. The browser script reads the slug from the address and fetches `GET /fundraisers/:slug`. The wishlist only shows while the Fundraiser is `live`, and a Basket made there carries `fundraiser: { slug, showAs }`. `noindex`. With `astro dev`, which runs no Functions, use `/gift-a-smile/f/?s=<slug>` |
+| `/gift-a-smile/fundraise/` | Starting one: name, email, phone, title, story, goal in Wishes, a Turnstile token, `POST /fundraisers`. pi-dash emails the organiser their link. The form is only there while the wishlist is open and `PUBLIC_TURNSTILE_SITE_KEY` is set |
+| `/gift-a-smile/fundraise/manage/#t=<token>` | The organiser's page, opened from that email: state, the link to share, who has given, a form for the title and story (`PATCH`, approved again; a `409` because the page was closed elsewhere reloads it as closed), and closing the page. The token is in the fragment, so it never reaches a server log or a referrer; the page reads it once, takes it out of the address before anything else runs, keeps it in memory only (a reload needs the emailed link again) and loads no PostHog. Its headers are the site's own, without the Turnstile and Razorpay allowances. `noindex` |
+
+pi-dash must email the organiser `https://proudindian.ngo/gift-a-smile/fundraise/manage/#t=<token>` and share `https://proudindian.ngo/gift-a-smile/f/<slug>/`.
+
 **The film.** `gift-a-smile.yaml` → `film` is the promotional film's slot. With `src` empty it is the poster photo with a "coming" note; put an `.mp4` under `public/` and its path in `src`, and the slot plays it.
 
 **Testing locally.** The mock (`scripts/qa/mock-gift-a-smile.ts`) serves a made-up list of 640 Wishes and switches between every Campaign state and failure:
@@ -171,6 +181,9 @@ curl -X POST 127.0.0.1:8789/mock/campaign/closed    # none | draft | open | clos
 curl -X POST 127.0.0.1:8789/mock/fund/5             # someone else pays for five Wishes; /mock/hold/<id>, /mock/down/1
 curl -X POST 127.0.0.1:8789/mock/baskets/lost       # the next Pay: ok | lost | lostall | closed | invalid | busy | down | error | dropped
 curl -X POST 127.0.0.1:8789/mock/confirm/partly     # a paid Basket becomes: paid | pending | partly | refunded | error
+curl -X POST 127.0.0.1:8789/mock/fundraisers/busy   # POST /fundraisers: ok | closed | invalid | busy | error; /mock/manage/<same>
+# made-up Fundraisers: /gift-a-smile/f/?s=rao-family (live), acme-team (a company's), ended (closed), waiting (not approved)
+# the organiser's page: /gift-a-smile/fundraise/manage/#t=mock-token-live-0001
 curl -X POST 127.0.0.1:8789/mock/settle/paid        # the newest Basket, outside Checkout: paid | expired
 curl -X POST 127.0.0.1:8789/mock/close              # the wishlist closes; Wishes and Baskets stay
 curl -X POST 127.0.0.1:8789/mock/stale/1            # /status keeps listing released Wishes as held (0 ends it)

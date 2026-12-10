@@ -11,8 +11,11 @@ import AccentWord from "../ui/AccentWord.astro";
 
 interface Props {
   page: CollectionEntry<"giftASmile">["data"];
+  /** the wishes are paid for through a Fundraiser's page */
+  fundraiser: boolean;
 }
-const { page } = Astro.props;
+const { page, fundraiser } = Astro.props;
+const showAs = page.fundraiser.showAs;
 const c = page.checkout;
 const donor = [
   { name: "donor.name", label: c.donor.name, type: "text", autocomplete: "name" },
@@ -90,6 +93,20 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
           ))
         }
       </div>
+      {
+        fundraiser && (
+          <fieldset class="ga-field ga-sign">
+            <legend>{showAs.legend}</legend>
+            <label>
+              <input type="radio" name="fundraiser.showAs" value="first_name" checked /> {showAs.first}
+            </label>
+            <label>
+              <input type="radio" name="fundraiser.showAs" value="friend" /> {showAs.friend}
+            </label>
+            <small>{showAs.hint}</small>
+          </fieldset>
+        )
+      }
       <div class="ga-noticebox">
         <h3 class="ga-payh">{c.notice.title}</h3>
         <p class="ga-small">{c.notice.text} <a href="/privacy/#gift-a-smile-wishlist" target="_blank" rel="noopener">{c.notice.link}<span class="sr-only"> {c.notice.newTab}</span></a></p>

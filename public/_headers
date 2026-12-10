@@ -29,6 +29,23 @@
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://challenges.cloudflare.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dash.proudindian.ngo https://*.razorpay.com; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com https://api.razorpay.com https://lumberjack.razorpay.com https://lumberjack-cx.razorpay.com https://lumberjack-metrics.razorpay.com; frame-src https://challenges.cloudflare.com https://api.razorpay.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.razorpay.com; object-src 'none'; upgrade-insecure-requests
 
+# Fundraiser pages (one static page for every /gift-a-smile/f/<slug>/, answered by functions/gift-a-smile/f/) and the
+# organiser's page stay out of search: they are made by donors, and the organiser's link is private. The organiser's
+# page takes no payment and runs no Turnstile, so it goes back to the site's own Permissions-Policy, opener policy and
+# CSP: keep those three the same as the first block.
+/gift-a-smile/f/*
+  X-Robots-Tag: noindex
+/gift-a-smile/fundraise/manage/*
+  X-Robots-Tag: noindex
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  ! Cross-Origin-Opener-Policy
+  Cross-Origin-Opener-Policy: same-origin
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dash.proudindian.ngo; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+
 # The project's own pages.dev address serves the same site as proudindian.ngo: keep it out of search, so only the real
 # domain is indexed. (Branch previews already get X-Robots-Tag: noindex from Cloudflare.)
 https://:project.pages.dev/*
