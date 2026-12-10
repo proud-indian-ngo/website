@@ -172,7 +172,7 @@ checkout:
     name: Name
     email: Email
     phone: Phone
-    phoneHint: A 10-digit Indian mobile number. Your confirmation comes by email and WhatsApp.
+    phoneHint: A 10-digit Indian mobile number. Your confirmation comes by email.
   receipt:
     tick: I want an 80G receipt
     hint: For a tax deduction. We need your PAN and address to report the donation.
@@ -187,7 +187,7 @@ checkout:
   notice:
     version: "2026-12-10"
     title: Wishlist privacy notice
-    text: We use your name, email and phone to confirm your gift and send your receipt, and your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
+    text: We email you to confirm your gift and send your receipt. Your phone number goes to Razorpay with the payment, and we use it only if an email doesn’t reach you. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
     link: Read the full privacy policy
     newTab: (opens in a new tab)
     accept: I have read this notice and agree to it.
@@ -233,16 +233,17 @@ checkout:
     lostAll: Someone else just took every wish you were holding. Nothing has been charged. Pick again from the jar.
     closed: The wishlist closed a moment ago, and every wish is covered. Nothing has been charged.
     busy: Too many tries from this connection. Wait a minute, then press Pay again.
+    paymentDown: Payments aren’t working right now, and nothing has been charged. Your wishes are still in your basket. Please try again in a few minutes.
     failed: We couldn’t start the payment, and nothing has been charged. Check your connection and press Pay again.
     robot: We couldn’t check that you’re not a robot. Check your connection and press Pay again. If it keeps happening, reload the page.
     # after Checkout closed and pi-dash saw no payment. Never say nothing was charged: a UPI approval can land late
     dismissed: The payment window closed before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
     timedOut: The payment window ran out of time before we saw a payment, and the wishes are back in the jar for now. If money did leave your account, we’ll match it to your wishes or refund it, so check your email before you pay again.
-    unconfirmed: Your payment went through, but this page couldn’t confirm it. Please don’t pay again. Your confirmation will come by email and WhatsApp. If it hasn’t within an hour, write to {email} with payment ID {id}.
+    unconfirmed: Your payment went through, but this page couldn’t confirm it. Please don’t pay again. Your confirmation will come by email. If it hasn’t within an hour, write to {email} with payment ID {id}.
     # Checkout closed, and the bank is still deciding
-    unsettled: Your bank is still confirming a payment for these wishes. Please don’t pay again. Your confirmation will come by email and WhatsApp once it goes through; if it doesn’t, nothing is charged. Questions go to {email}.
+    unsettled: Your bank is still confirming a payment for these wishes. Please don’t pay again. Your confirmation will come by email once it goes through; if it doesn’t, nothing is charged. Questions go to {email}.
     # a payment this page lost sight of (a reload, a closed tab) and found again
-    recovered: Your payment from earlier went through. Your confirmation is coming by email and WhatsApp, so please don’t pay again.
+    recovered: Your payment from earlier went through. Your confirmation is coming by email, so please don’t pay again.
     sealing: { one: Sealing your card…, many: Sealing your cards… }
     sealed:
       {
@@ -255,7 +256,7 @@ checkout:
         one: "Thank you. {n} wish is on the way.",
         many: "Thank you. {n} wishes are on the way.",
       }
-    thanksLine: Your confirmation is coming by email and WhatsApp. After handover day we’ll send a note and photos from the day.
+    thanksLine: Your confirmation is coming by email. After handover day we’ll email you a note and photos from the day.
     thanksReceipt: Your 80G receipt comes with the confirmation.
     partly:
       {
