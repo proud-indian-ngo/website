@@ -281,7 +281,9 @@ export type BasketAnswer =
   /** 422: what to fix, by the request's field path ("donor.email", "receipt.pan") */
   | { kind: "invalid"; fields: Record<string, string> }
   /** 429 */
-  | { kind: "busy" };
+  | { kind: "busy" }
+  /** 503 payment_unavailable: pi-dash can't reach Razorpay, and nothing is held */
+  | { kind: "down" };
 
 /** Where a Basket stands. "open" has no payment yet, "pending" has one pi-dash is still waiting to hear about (ask
  *  again shortly), and "expired" ran out of time unpaid. */
@@ -344,6 +346,12 @@ export async function createBasket(body: BasketRequest): Promise<BasketAnswer> {
       answer.error === "wishes_unavailable"
     )
       return { kind: "unavailable", unavailable: strings(answer.unavailable) };
+    if (
+      error instanceof ApiError &&
+      error.status === 503 &&
+      answer.error === "payment_unavailable"
+    )
+      return { kind: "down" };
     return refusal(error);
   }
 }
@@ -581,6 +589,8 @@ export async function updateManaged(
   change: { title?: string; story?: string; close?: true }
 ): Promise<
   | { kind: "saved"; fundraiser: ManagedFundraiser }
+  /** 409: the Fundraiser was closed in the meantime and can't be changed */
+  | { kind: "ended" }
   | Exclude<FundraiserAnswer, { kind: "sent" }>
 > {
   try {
@@ -593,6 +603,8 @@ export async function updateManaged(
       fundraiser: shaped("/fundraisers/manage", parseManaged(body)),
     };
   } catch (error) {
+    if (error instanceof ApiError && error.status === 409)
+      return { kind: "ended" };
     return refusal(error);
   }
 }
