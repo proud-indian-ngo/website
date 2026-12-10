@@ -21,7 +21,7 @@ import { existsSync } from "node:fs";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
-import { type Browser, chromium } from "playwright";
+import { type Browser, type CDPSession, chromium } from "playwright";
 
 import { serve } from "./perf/serve.ts";
 
@@ -59,11 +59,46 @@ interface Check {
 
 /** what each unfinished step is doing, so a run that stalls can say where */
 const running = new Map<string, string>();
+/** a DevTools session per open page, to ask a stalled page what its script is doing */
+const sessions = new Map<string, CDPSession>();
 const LIMIT_MS = Number(process.env.LIMIT ?? 240) * 1000;
-const watchdog = setTimeout(() => {
+
+/** pauses the page's script and returns where it is, top frames first; a page whose script is idle says so */
+async function stack(cdp: CDPSession): Promise<string> {
+  const paused = new Promise<string>((resolve) =>
+    cdp.once("Debugger.paused", (event) =>
+      resolve(
+        event.callFrames
+          .slice(0, 8)
+          .map(
+            (f) =>
+              `    at ${f.functionName || "(anonymous)"} (${f.url.replace(/^https?:\/\/[^/]+/, "")}:${f.location.lineNumber + 1}:${(f.location.columnNumber ?? 0) + 1})`
+          )
+          .join("\n") || "    (no script frames)"
+      )
+    )
+  );
+  await cdp.send("Debugger.enable");
+  await cdp.send("Debugger.pause");
+  return Promise.race([
+    paused,
+    new Promise<string>((resolve) =>
+      setTimeout(() => resolve("    (no script running)"), 5000)
+    ),
+  ]);
+}
+
+const watchdog = setTimeout(async () => {
   console.error(
     `qa:doodles FAIL: not finished after ${LIMIT_MS / 1000}s. Still running: ${[...running].map(([what, step]) => `${what} (${step})`).join(", ")}`
   );
+  for (const [what] of running) {
+    const cdp = sessions.get(what);
+    if (cdp)
+      console.error(
+        `  ${what}, its script:\n${await stack(cdp).catch((e: Error) => `    (could not pause: ${e.message})`)}`
+      );
+  }
   process.exit(1);
 }, LIMIT_MS);
 
@@ -72,12 +107,14 @@ async function check(
   path: string,
   w: number
 ): Promise<Check> {
-  const at = (step: string) => running.set(`/${path} at ${w}`, step);
+  const name = `/${path} at ${w}`;
+  const at = (step: string) => running.set(name, step);
   at("opening a page");
   const page = await browser.newPage({
     viewport: { width: w, height: 1000 },
     reducedMotion: "reduce",
   });
+  sessions.set(name, await page.context().newCDPSession(page));
   at("loading");
   await page.goto(new URL(path, SITE!).href, { waitUntil: "networkidle" });
   at("walking the page");
@@ -245,7 +282,8 @@ async function check(
   });
   at("closing the page");
   await page.close();
-  running.delete(`/${path} at ${w}`);
+  running.delete(name);
+  sessions.delete(name);
   return r;
 }
 
