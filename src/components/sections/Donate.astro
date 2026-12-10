@@ -4,6 +4,8 @@
  * (src/scripts/donate.ts) and drops coins into the matka; the link works without JS at the default amount.
  */
 import { facts, fill, getCopy, getSite } from "../../lib/content";
+import { loadCampaign } from "../../lib/gift-a-smile/load";
+import { longDate } from "../../lib/gift-a-smile/text";
 import { asset } from "../../lib/images";
 import MarginDoodles from "../margins/MarginDoodles.astro";
 import HeartBadge from "../doodles/HeartBadge.astro";
@@ -21,6 +23,9 @@ const c = d.card;
 const preset = c.presets.find((p) => p.selected) ?? c.presets[0]!;
 const inr = (n: number) => n.toLocaleString("en-IN");
 const payUrl = `${rzp.base}?${rzp.param}=${preset.amount}`;
+// the seasonal entry: while the Gift a Smile wishlist is open (as of this build), the section points to it
+const gas = await loadCampaign();
+const wishlistOpen = gas.view === "open" && gas.campaign !== null;
 ---
 
 <div class="s-don">
@@ -47,6 +52,16 @@ const payUrl = `${rzp.base}?${rzp.param}=${preset.amount}`;
         >
           {d.lede}
         </p>
+        {
+          wishlistOpen && gas.campaign && (
+            <p class="mt-4 max-w-[40ch] font-pi-sans text-17 leading-lede font-semibold text-pretty" data-ga-season>
+              {fill(d.giftASmile.line, { date: longDate(gas.campaign.closesAt) })}{" "}
+              <a class="underline decoration-[1.5px] underline-offset-[3px]" href="/gift-a-smile/">
+                {d.giftASmile.cta} <span aria-hidden="true">→</span>
+              </a>
+            </p>
+          )
+        }
         <div class="brow mt-auto flex w-full items-end gap-[34px] pt-[34px] max-tab:contents tab:max-lap:order-2">
           <div class="bstick relative flex-none max-tab:order-2 max-tab:mx-auto max-tab:pt-10">
             <Sticker

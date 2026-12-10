@@ -1427,6 +1427,57 @@ async function fundraisers(browser: Browser) {
   }
 }
 
+// ---------- the rest of the site: links to the page, its share image and its Markdown
+async function siteLinks() {
+  const text = async (mode: string, path: string) =>
+    (await fetch(new URL(path, sites[mode]))).text();
+  if (sites.open) {
+    const home = await text("open", "/");
+    check(
+      "site: while the wishlist is open, Donate points to it with the closing date",
+      /data-ga-season[^>]*>\s*The Gift a Smile wishlist is open until 25 January 2027\.[\s\S]{0,200}href="\/gift-a-smile\/"/.test(
+        home
+      ) || "no seasonal entry"
+    );
+    const page = await text("open", "/gift-a-smile/");
+    check(
+      "site: the page has its own share image and links its Markdown",
+      page.includes(
+        'property="og:image" content="https://proudindian.ngo/og/gift-a-smile.png"'
+      ) && page.includes('type="text/markdown" href="/gift-a-smile/index.md"')
+    );
+    const md = await text("open", "/gift-a-smile/index.md");
+    const feed = (await (await fetch(`${API}/feed`)).json()) as {
+      wishes: { id: string }[];
+    };
+    check(
+      "site: the Markdown gives the state and the count, and lists no wish",
+      (md.startsWith("# Gift a Smile 2027: ") &&
+        md.includes("**Open until 25 January 2027.**") &&
+        md.includes("640 wishes this season, from ₹200 to ₹600 each.") &&
+        md.includes("/gift-a-smile/fundraise/") &&
+        !feed.wishes.some((w) => md.includes(w.id)) &&
+        !/-year-old/.test(md)) ||
+        md.slice(0, 400)
+    );
+    check(
+      "site: llms.txt and the community page link to it",
+      /\[Gift a Smile\]\(https:\/\/proudindian\.ngo\/gift-a-smile\/\): The Gift a Smile wishlist is open/.test(
+        await text("open", "/llms.txt")
+      ) && (await text("open", "/community/")).includes('href="/gift-a-smile/"')
+    );
+  }
+  for (const mode of ["draft", "missing", "closed"])
+    if (sites[mode])
+      check(
+        `site: no seasonal entry in Donate (${mode})`,
+        !(await text(mode, "/")).includes("data-ga-season") &&
+          (await text(mode, "/gift-a-smile/index.md")).startsWith(
+            "# Gift a Smile"
+          )
+      );
+}
+
 async function nopay(browser: Browser) {
   await mock("campaign/open");
   const { ctx, page, errors } = await open(browser, sites.nopay!, {
@@ -1481,6 +1532,7 @@ try {
     await fundraisers(browser);
   }
   if (sites.nopay) await nopay(browser);
+  await siteLinks();
 } finally {
   await browser.close();
   mockServer.kill();

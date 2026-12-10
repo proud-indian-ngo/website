@@ -27,6 +27,13 @@ const { what: w } = Astro.props;
           <li class="pi-card flex flex-col gap-3">
             <h3 class="font-pi-display text-30 leading-[1.02] font-extrabold tracking-heading">{c.title}</h3>
             <p class="font-pi-sans text-16 leading-body font-medium text-pretty">{c.line}</p>
+            {c.link && (
+              <p class="mt-auto font-pi-sans text-16 font-semibold">
+                <a class="underline decoration-[1.5px] underline-offset-[3px]" href={c.link.href}>
+                  {c.link.label}
+                </a>
+              </p>
+            )}
           </li>
         ))
       }

@@ -170,6 +170,8 @@ The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice
 
 pi-dash must email the organiser `https://proudindian.ngo/gift-a-smile/fundraise/manage/#t=<token>` and share `https://proudindian.ngo/gift-a-smile/f/<slug>/`.
 
+**Across the site.** The community page's Gift a Smile card and the home page's marquee link to `/gift-a-smile/`. While the wishlist is open (as of the build, which pi-dash triggers when that changes), the Donate section carries a line with the closing date and a link (`copy.yaml` → `donate.giftASmile`), and `/llms.txt` says the same. The page has its share image (`og.yaml` → `gift-a-smile`, shared with the Fundraiser pages) and its Markdown for agents (`src/pages/gift-a-smile/index.md.ts`): the state, the number of wishes and their price range, how it works and the links. It never lists the wishes; no tool lists them or starts a payment either. The assistants' own tools (the "about" answer and the donation link in ChatGPT and Claude) are served by pi-dash, not by this repo.
+
 **The film.** `gift-a-smile.yaml` → `film` is the promotional film's slot. With `src` empty it is the poster photo with a "coming" note; put an `.mp4` under `public/` and its path in `src`, and the slot plays it.
 
 **Testing locally.** The mock (`scripts/qa/mock-gift-a-smile.ts`) serves a made-up list of 640 Wishes and switches between every Campaign state and failure:

@@ -58,6 +58,7 @@ for (const path of [
   "/education/",
   "/nutrition/",
   "/community/",
+  "/gift-a-smile/",
   "/privacy/",
   "/terms/",
   "/assistants/",

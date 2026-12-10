@@ -24,7 +24,7 @@ const { campaign, wishes, view } = await loadCampaign();
 const anchors = ["#top", "#wishes", "#granted", "#closed", "#results", "#last-year"];
 ---
 
-<Base title={page.fundraiser.meta.title} description={page.fundraiser.meta.description} noindex>
+<Base title={page.fundraiser.meta.title} description={page.fundraiser.meta.description} og="gift-a-smile" noindex>
   <meta slot="head" name="ga-api" content={API ?? ""} />
   <Header anchors={anchors} />
   <PhoneMenu anchors={anchors} />
