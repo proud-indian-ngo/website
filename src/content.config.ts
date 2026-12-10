@@ -972,6 +972,167 @@ const programmePages = defineCollection({
   }),
 });
 
+/** /gift-a-smile/: the campaign page and its wishlist (gift-a-smile.yaml). The Campaign and the Wishes come from
+ *  pi-dash (src/lib/gift-a-smile/); `jar.strings` goes to the browser script as it is. */
+const text = <K extends string>(...keys: K[]) =>
+  z.object(
+    Object.fromEntries(keys.map((k) => [k, z.string()])) as Record<
+      K,
+      z.ZodString
+    >
+  );
+const forms = z.object({ one: z.string(), many: z.string() });
+const plurals = <K extends string>(...keys: K[]) =>
+  z.object(
+    Object.fromEntries(keys.map((k) => [k, forms])) as Record<K, typeof forms>
+  );
+const fact = z.object({ number: z.string(), label: z.string() });
+const giftArt = z.enum([
+  "badminton",
+  "cricket",
+  "kit",
+  "lunch",
+  "football",
+  "colours",
+  "bag",
+  "bottle",
+  "gift",
+]);
+const giftASmile = defineCollection({
+  loader: single("gift-a-smile"),
+  schema: z.object({
+    meta: z.object({ title: z.string(), description: z.string() }),
+    hero: z.object({
+      eyebrow: z.string(),
+      heading,
+      lede: z.string(),
+      kid: pic,
+      facts: z.object({
+        wishes: fact,
+        price: fact,
+        lastYear: fact,
+        places: fact,
+      }),
+      state: text("opens", "soon", "open", "closed", "results"),
+      cta: text("open", "closed", "results"),
+    }),
+    film: z.object({
+      title: z.string(),
+      soon: z.string(),
+      note: z.string(),
+      play: z.string(),
+      /** empty until there is a film: an .mp4 under public/ or an https address */
+      src: z.string(),
+      poster: pic,
+    }),
+    steps: z.object({
+      label: z.string(),
+      heading,
+      items: z
+        .array(
+          z.object({
+            when: z.string(),
+            title: z.string(),
+            line: z.string(),
+            art: giftArt,
+          })
+        )
+        .min(3),
+    }),
+    jar: z.object({
+      label: z.string(),
+      heading,
+      lede: z.string(),
+      about: z.string(),
+      noscript: z.string(),
+      price: z.string(),
+      donate: z.string(),
+      strings: text(
+        "jarLabel",
+        "emptyJar",
+        "drawOne",
+        "drawN",
+        "drawAll",
+        "full",
+        "filterAny",
+        "filterLabel",
+        "noneOfKind",
+        "handEmpty",
+        "emptyTitle",
+        "emptyLine",
+        "nudge0",
+        "nudgeFull",
+        "wishesFor",
+        "wishedFor",
+        "putBack",
+        "putBackLabel",
+        "oneMore",
+        "putBackDone",
+        "granted",
+        "basketGo",
+        "total",
+        "remove",
+        "paySoon",
+        "back",
+        "paused",
+        "progress",
+        "grantedStamp",
+        "showMore"
+      ).extend(
+        plurals(
+          "inside",
+          "drawFirst",
+          "drawMore",
+          "hand",
+          "nudgeToThree",
+          "nudgeToFive",
+          "nudgeToTen",
+          "drew",
+          "lost",
+          "basket",
+          "summaryTitle"
+        ).shape
+      ),
+    }),
+    granted: z.object({ heading, lede: z.string(), empty: z.string() }),
+    lastYear: z.object({
+      label: z.string(),
+      heading,
+      lede: z.string(),
+      report: z.string(),
+      photos: z.array(photo).min(2),
+    }),
+    closed: z.object({
+      heading,
+      lede: z.string(),
+      next: z.string(),
+      handover: z.string(),
+    }),
+    results: z.object({
+      heading,
+      lede: z.string(),
+      byDonors: z.string(),
+      byFundraisers: z.string(),
+      byCompanies: z.string(),
+      covered: z.string(),
+      neighbourhoods: z.string(),
+      photos: z.string(),
+    }),
+    give: text("heading", "line", "donate"),
+    items: z.object({
+      fallback: z.string(),
+      rules: z.array(
+        z.object({
+          /** a lower-case word in the feed's item name */
+          match: z.string().regex(/^[a-z ]+$/),
+          art: giftArt,
+          note: z.string(),
+        })
+      ),
+    }),
+  }),
+});
+
 export const collections = {
   site,
   programmes,
@@ -986,5 +1147,6 @@ export const collections = {
   csr,
   kalakritiPage,
   programmePages,
+  giftASmile,
   og,
 };

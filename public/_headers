@@ -2,7 +2,8 @@
 # Every response: security headers, and HTML revalidates on each visit so content edits show up immediately.
 # The CSP allows Cloudflare Web Analytics (enabled for proudindian.ngo in the Cloudflare dashboard): its beacon script
 # loads from static.cloudflareinsights.com and reports to cloudflareinsights.com. PostHog (src/scripts/analytics.ts) is
-# bundled with the site and only sends to us.i.posthog.com.
+# bundled with the site and only sends to us.i.posthog.com. dash.proudindian.ngo is pi-dash: the events feed and the Gift
+# a Smile API in connect-src, and the handover photos of Gift a Smile's results in img-src.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -10,7 +11,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dash.proudindian.ngo; font-src 'self'; connect-src 'self' https://dash.proudindian.ngo https://cloudflareinsights.com https://us.i.posthog.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   Cache-Control: public, max-age=0, must-revalidate
 
 # The project's own pages.dev address serves the same site as proudindian.ngo: keep it out of search, so only the real

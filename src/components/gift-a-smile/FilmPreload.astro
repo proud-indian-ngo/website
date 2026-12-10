@@ -1,0 +1,48 @@
+---
+/**
+ * Preload the film slot's poster (Film.astro), the largest thing in the first screen of /gift-a-smile/ on a phone, so
+ * the browser fetches it before it has read down to the <picture>. Each link has a media query, so only the one that
+ * will be shown is fetched, and the srcset is built exactly as Img builds it (AVIF, 1x/1.5x/2x; phones sized for a
+ * 430px screen), so the preload is the request the <picture> then reuses. With a film in the slot there is no
+ * <picture>, and nothing is preloaded.
+ */
+import { PHONE_MAX } from "@proudindian/design/tokens";
+import { getImage } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { asset } from "../../lib/images";
+
+interface Props {
+  film: CollectionEntry<"giftASmile">["data"]["film"];
+}
+const { film } = Astro.props;
+const poster = asset(film.poster.image);
+/** as Film.astro asks Img for it: 640px wide, 88vw on phones */
+const WIDE = 640;
+const PHONE = "88vw";
+const set = async (width: number) => {
+  const widths = [...new Set([1, 1.5, 2].map((k) => Math.min(Math.round(width * k), poster.width)))].toSorted(
+    (a, b) => a - b
+  );
+  return (await getImage({ src: poster, widths, format: "avif" })).srcSet.attribute;
+};
+const links = film.src
+  ? []
+  : [
+      { srcset: await set((88 * 430) / 100), sizes: PHONE, media: `(max-width: ${PHONE_MAX}px)` },
+      { srcset: await set(WIDE), sizes: `${WIDE}px`, media: `(min-width: ${PHONE_MAX + 1}px)` },
+    ];
+---
+
+{
+  links.map((l) => (
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset={l.srcset}
+      imagesizes={l.sizes}
+      media={l.media}
+      fetchpriority="high"
+    />
+  ))
+}

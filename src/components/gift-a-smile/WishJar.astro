@@ -1,0 +1,92 @@
+---
+/**
+ * The wishlist: the jar of folded notes, the hand that holds what a donor has pulled out, and the granted wishes
+ * beneath. Self-contained, so it can sit under any introduction (the campaign page today, a Fundraiser's page, a scroll
+ * story later): it carries its own data (the Wishes from the build, as JSON) and its script
+ * (src/scripts/gift-a-smile/wishlist.ts) fills everything marked data-ga. Without JavaScript it shows the note and the
+ * donation link; picking needs the script.
+ */
+import type { CollectionEntry } from "astro:content";
+import type { Wish } from "../../lib/gift-a-smile/api";
+import { JAR } from "../../lib/gift-a-smile/art";
+import type { View } from "../../lib/gift-a-smile/load";
+import { type WishlistState, pack } from "../../lib/gift-a-smile/page-state";
+import AccentWord from "../ui/AccentWord.astro";
+
+interface Props {
+  page: CollectionEntry<"giftASmile">["data"];
+  wishes: Wish[];
+  view: View;
+}
+const { page, wishes, view } = Astro.props;
+const { jar, granted } = page;
+const s = jar.strings;
+const state: WishlistState = { view, ...pack(wishes, page.items.rules, page.items.fallback), strings: s };
+const shown = view === "open";
+---
+
+<section class="ga-band ga-wash ga-jarband" id="wishes" aria-labelledby="ga-jar-h" data-when="open" hidden={!shown}>
+  <div class="ga-wrap">
+    <p class="ga-when">{jar.label}</p>
+    <h2 id="ga-jar-h" class="ga-h2">
+      {jar.heading.before}{" "}<AccentWord class="relative inline-block">{jar.heading.accent}</AccentWord>
+    </h2>
+    <p class="ga-lede">{jar.lede}</p>
+    <noscript><p class="ga-notice">{jar.noscript} <a href="/#donate">{jar.donate}</a></p></noscript>
+    <p class="ga-notice" data-ga="paused" role="status" hidden>
+      {s.paused} <a href="/#donate">{jar.donate}</a>
+    </p>
+    <div class="ga-pack" data-ga="pack">
+      <div class="ga-jarside">
+        <button type="button" class="ga-jarbtn" data-ga="jar" data-draw="1" data-key="jar" aria-label={s.jarLabel} disabled>
+          <Fragment set:html={JAR} />
+          <span class="ga-jartag" data-ga="tag" hidden><b data-ga="count"></b> <span data-ga="count-label"></span></span>
+        </button>
+        <p class="ga-ticker" data-ga="ticker" aria-live="polite"></p>
+        <div class="ga-draws" data-ga="draws"></div>
+        <ul class="pi-chips ga-chips" data-ga="chips" aria-label={s.filterLabel}></ul>
+      </div>
+      <div class="ga-hand">
+        <div class="ga-handhead">
+          <h3 class="ga-handh" data-ga="hand-h" tabindex="-1">{s.handEmpty}</h3>
+          <ol class="ga-slots" data-ga="slots" aria-hidden="true"></ol>
+          <p class="ga-nudge" data-ga="nudge">{s.nudge0}</p>
+        </div>
+        <p class="sr-only" data-ga="say" role="status"></p>
+        <p class="ga-notice" data-ga="notice" role="alert" hidden></p>
+        <ul class="ga-read" data-ga="read"></ul>
+        <div class="ga-next" id="ga-next" data-ga="next" hidden>
+          <p class="ga-total"><span>{s.total}</span> <b data-ga="total"></b></p>
+          <p class="ga-small">{jar.price}</p>
+          <p class="ga-small" data-ga="pay"><b>{s.paySoon}</b></p>
+        </div>
+      </div>
+    </div>
+    <p class="ga-about">{jar.about}</p>
+  </div>
+</section>
+
+<section class="ga-band ga-paper" id="granted" aria-labelledby="ga-granted-h" data-when="open" hidden={!shown}>
+  <div class="ga-wrap">
+    <h2 id="ga-granted-h" class="ga-h2">
+      {granted.heading.before}{" "}<AccentWord class="relative inline-block">{granted.heading.accent}</AccentWord>
+    </h2>
+    <p class="ga-big" data-ga="progress" aria-live="polite"></p>
+    <span class="ga-bar" aria-hidden="true"><i data-ga="bar"></i></span>
+    <p class="ga-lede">{granted.lede}</p>
+    <p class="ga-small" data-ga="granted-empty" hidden>{granted.empty}</p>
+    <ul class="ga-granted" data-ga="granted"></ul>
+    <p class="ga-center"><button type="button" class="pi-btn pi-btn--ghost" data-ga="more" data-key="more" hidden>{s.showMore}</button></p>
+  </div>
+</section>
+
+<div class="ga-basket" data-ga="basket" hidden>
+  <p data-ga="basket-line"></p>
+  <a class="pi-btn pi-btn--sky" href="#ga-next" data-ga="basket-go">{s.basketGo}</a>
+</div>
+
+<script>
+  import "../../scripts/gift-a-smile/wishlist";
+</script>
+
+<script is:inline type="application/json" id="ga-state" set:html={JSON.stringify(state).replaceAll("<", "\\u003c")}></script>

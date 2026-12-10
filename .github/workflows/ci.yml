@@ -6,9 +6,12 @@
 #   docs-only change  → (Markdown outside src/) no browser checks or Lighthouse; see .github/docs-only.sh
 #   events-changed    → rebuild with fresh sessions (pi-dash sends this repository_dispatch when the feed changes); the
 #                       code is main's, already checked, so lint, types and fallow are skipped
+#   gift-a-smile-changed → the same rebuild, sent when the Gift a Smile feed changes (a Campaign opens or closes, a
+#                       Wish is added or corrected)
 #   schedule          → nightly rebuild, only while PUBLIC_EVENTS_URL is set (same as events-changed)
 # `checks` is the required status check on main. Secrets: CLOUDFLARE_API_TOKEN (account-owned, Pages Write only) and
-# CLOUDFLARE_ACCOUNT_ID. Variables: PUBLIC_EVENTS_URL (the pi-dash public events feed), PUBLIC_POSTHOG_KEY (analytics).
+# CLOUDFLARE_ACCOUNT_ID. Variables: PUBLIC_EVENTS_URL (the pi-dash public events feed), PUBLIC_GIFT_A_SMILE_API (pi-dash's
+# Gift a Smile API), PUBLIC_POSTHOG_KEY (analytics).
 name: CI
 
 on:
@@ -17,7 +20,7 @@ on:
   pull_request:
   workflow_dispatch:
   repository_dispatch:
-    types: [events-changed]
+    types: [events-changed, gift-a-smile-changed]
   schedule:
     - cron: "30 0 * * *" # 06:00 IST
 
@@ -97,6 +100,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: https://proudindian.ngo
           PUBLIC_EVENTS_URL: ${{ vars.PUBLIC_EVENTS_URL }}
+          PUBLIC_GIFT_A_SMILE_API: ${{ vars.PUBLIC_GIFT_A_SMILE_API }}
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
 
       # a pull request's preview goes up as soon as it builds; everything else deploys after the checks below.
@@ -170,6 +174,12 @@ jobs:
       - name: Margin doodles
         if: steps.changes.outputs.docs != 'true'
         run: bun run qa:doodles
+      # /gift-a-smile/ in every state, against the mock API: it builds the site once per state, so it leaves dist/ alone
+      - name: Gift a Smile
+        if: steps.changes.outputs.docs != 'true' && env.CODE_CHECKS == 'true'
+        run: bun run qa:gift-a-smile
+        env:
+          MODES: open,draft,missing,handed_over
       # the Pages Function that serves Markdown to agents, through `wrangler pages dev` (Node)
       - name: Markdown for agents
         if: steps.changes.outputs.docs != 'true'
@@ -247,6 +257,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: https://proudindian.ngo
           PUBLIC_EVENTS_URL: ${{ vars.PUBLIC_EVENTS_URL }}
+          PUBLIC_GIFT_A_SMILE_API: ${{ vars.PUBLIC_GIFT_A_SMILE_API }}
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
       - name: Playwright version
         id: playwright
