@@ -172,7 +172,7 @@ checkout:
     name: Name
     email: Email
     phone: Phone
-    phoneHint: A 10-digit Indian mobile number. Your confirmation comes by email.
+    phoneHint: A 10-digit Indian mobile number, used for the payment. Your confirmation comes by email.
   receipt:
     tick: I want an 80G receipt
     hint: For a tax deduction. We need your PAN and address to report the donation.
@@ -185,9 +185,9 @@ checkout:
   # the wishlist privacy notice. pi-dash records that the donor accepted it and which version: change `version`
   # whenever the text changes
   notice:
-    version: "2026-12-10"
+    version: "2026-12-11"
     title: Wishlist privacy notice
-    text: We email you to confirm your gift and send your receipt. Your phone number goes to Razorpay with the payment, and we use it only if an email doesn’t reach you. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
+    text: You will get a confirmation by email, with your receipt, and one more email after handover day with photos from the day. The confirmation email has a link to opt out of that second email. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
     link: Read the full privacy policy
     newTab: (opens in a new tab)
     accept: I have read this notice and agree to it.
