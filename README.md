@@ -217,7 +217,7 @@ Every run installs with the frozen lockfile. Production deploys only once every 
 - Secret `CLOUDFLARE_API_TOKEN`: an account-owned API token in the Proud Indian account ("GitHub Actions: proud-indian-ngo/website (Pages deploy)"), with Pages Write only. Replace it there if it leaks.
 - Secret `CLOUDFLARE_ACCOUNT_ID`: the Proud Indian account ID.
 - Variable `PUBLIC_EVENTS_URL`: the pi-dash events feed, `https://dash.proudindian.ngo/api/public/events?city=BLR` (see [Events](#events-volunteer-section)). The build in CI reads it; Cloudflare Pages doesn't build, so it isn't set there.
-- Variable `PUBLIC_TURNSTILE_SITE_KEY`: the Turnstile widget's site key for the Gift a Smile checkout (create the widget for `proudindian.ngo` in the Cloudflare dashboard; pi-dash gets its secret key). Leave it unset until pi-dash takes Baskets.
+- Variable `PUBLIC_TURNSTILE_SITE_KEY`: the site key of pi-dash's own Turnstile widget ("proudindian.ngo +2" in the Proud Indian account), because pi-dash verifies the checkout's token with that widget's secret key. Its hostnames include `proudindian.ngo`; preview deployments on `pages.dev` are not listed, so Pay fails the bot check there. Leave it unset until pi-dash takes Baskets.
 - Variable `PUBLIC_GIFT_A_SMILE_API`: pi-dash's Gift a Smile API, `https://dash.proudindian.ngo/api/gift-a-smile` (see [Gift a Smile](#gift-a-smile)). Leave it unset until pi-dash serves it.
 - Variable `PUBLIC_POSTHOG_KEY`: the website's PostHog project API key (see [Analytics](#analytics)).
 
