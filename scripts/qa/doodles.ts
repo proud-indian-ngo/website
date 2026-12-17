@@ -170,6 +170,9 @@ async function check(
     reducedMotion: "reduce",
   });
   sessions.set(name, await page.context().newCDPSession(page));
+  // with sound off: the walk's first scroll otherwise makes the page's AudioContext, and on a Linux runner with no
+  // sound card that sometimes left the page's main thread waiting on Chrome's audio service until the job timed out
+  await page.addInitScript(() => localStorage.setItem("pi-sound-off", "1"));
   at("loading");
   await page.goto(new URL(path, SITE!).href, { waitUntil: "networkidle" });
   at("walking the page");
