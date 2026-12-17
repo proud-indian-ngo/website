@@ -13,6 +13,7 @@
  *   WIDTHS=1440,2560 bun run qa:doodles
  *   JOBS=1 bun run qa:doodles                         # widths checked at once (default 4)
  *   LIMIT=600 bun run qa:doodles                      # seconds before a stalled run gives up and says where (default 240)
+ *   STEP=120 bun run qa:doodles                       # seconds one page may spend on one step before the same (default 60)
  *   PAGES=volunteer/ bun run qa:doodles               # pages, relative to SITE (default: the home page, the volunteer guide, /csr/, /kalakriti/ and the programme pages)
  *
  * Exits non-zero on any overlap.
