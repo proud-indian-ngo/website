@@ -10,7 +10,7 @@ summary: what personal data we collect from visitors, donors, volunteers, people
 draft: false
 draftNote: This policy is a draft and may change.
 # change this whenever the policy changes (see "Changes to this policy")
-effectiveDate: "3 December 2026"
+effectiveDate: "18 December 2026"
 lede: >-
   This policy explains what personal data Proud Indian collects, why we collect it, who we share it with, how long we
   keep it and what you can ask us to do with it. It covers this website, our volunteer dashboard at
