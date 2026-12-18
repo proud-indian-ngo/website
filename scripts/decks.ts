@@ -447,7 +447,7 @@ async function csrDeck(): Promise<Deck> {
         </div>
       </div>
       <div style="width:330px;flex:none;position:relative">
-        ${await pol("photos/strip-gift-a-smile.jpg", "Gift a Smile 2026", "left:6px;top:20px;width:310px;transform:rotate(-2deg)")}
+        ${await pol("photos/strip-gift-a-smile.jpg", "Gift a Smile 2025", "left:6px;top:20px;width:310px;transform:rotate(-2deg)")}
       </div>
     </div>
   </section>`;
