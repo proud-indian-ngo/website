@@ -443,7 +443,7 @@ closed:
   lede: The wishlist has closed. Donors granted most of the wishes and Proud Indian pays for the rest, so every child gets a gift and a card on handover day.
   next: We’ll publish the results and photos here after the handover. If you paid for a wish, your confirmation is in your email, and your 80G receipt too if you asked for one.
   # {dates} is "7 and 8 February 2027"
-  handover: "Handover: {dates}."
+  handover: "Gifts are handed over in {months}, on a different day at each centre."
 
 # After handover. The numbers and photos come from the feed
 results:
