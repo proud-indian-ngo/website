@@ -481,6 +481,11 @@ items:
   fallback: Bought, wrapped and handed over by our volunteers.
   rules:
     - {
+        match: remote,
+        art: gift,
+        note: "A car to race around the room, with its own remote.",
+      }
+    - {
         match: badminton,
         art: badminton,
         note: "Two rackets and a shuttle, for a game with a friend.",
@@ -491,32 +496,48 @@ items:
         note: "A bat for the lane, the ground and every match in between.",
       }
     - {
-        match: kit,
-        art: kit,
-        note: "Notebooks, pencils and a geometry box for the school year.",
+        match: watch,
+        art: gift,
+        note: "A wristwatch to wear to school every day.",
       }
     - {
-        match: lunch,
-        art: lunch,
-        note: "A lunch box that closes properly, for school days.",
+        match: art kit,
+        art: kit,
+        note: "Colours, pencils and a sketch book or colouring book.",
+      }
+    - {
+        match: school bag,
+        art: bag,
+        note: "A sturdy bag for books, tiffin and everything else.",
       }
     - {
         match: football,
         art: football,
         note: "A ball to share with the whole street.",
       }
+    - { match: plush, art: gift, note: "A soft toy to hug at bedtime." }
     - {
-        match: colour,
-        art: colours,
-        note: "Colours for drawing at home and in art class.",
-      }
-    - {
-        match: bag,
+        match: sling bag,
         art: bag,
-        note: "A sturdy bag for books, tiffin and everything else.",
+        note: "A small bag to carry the little things everywhere.",
       }
     - {
-        match: bottle,
-        art: bottle,
-        note: "A bottle to carry to school and to play.",
+        match: sunglasses,
+        art: gift,
+        note: "A cap and a pair of sunglasses for sunny days.",
+      }
+    - {
+        match: chess,
+        art: gift,
+        note: "A chess and Ludo board for games with family and friends.",
+      }
+    - {
+        match: wallet,
+        art: gift,
+        note: "A wallet for pocket money and the bus pass.",
+      }
+    - {
+        match: crossword,
+        art: gift,
+        note: "A word game to play with family and friends.",
       }
