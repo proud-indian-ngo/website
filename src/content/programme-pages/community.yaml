@@ -60,7 +60,7 @@ numbers:
   years:
     - year: 2025-26
       stats:
-        - { number: "851", label: children at Gift a Smile 2026 }
+        - { number: "851", label: children at Gift a Smile 2025 }
         - { number: "6", label: places where we handed out the gifts }
         - { number: "53", label: volunteering days with 11 companies }
       note: Most of the company volunteering days were in Mumbai, run by our chapter there.
