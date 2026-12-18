@@ -22,6 +22,7 @@ import {
   withArticle,
 } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
+import { onPress, play } from "../sound";
 import {
   cardReady,
   initCheckout,
@@ -321,6 +322,7 @@ function pull(count: number) {
       });
   };
   if (!on()) {
+    play("unfold", 0.2);
     render();
     return reveal();
   }
@@ -335,6 +337,7 @@ function pull(count: number) {
       if (!now) return;
       now.classList.remove("is-new");
       unfold(now);
+      play("unfold");
     };
     if (card) flyNote(jar, card, i).then(land, land);
     else land();
@@ -377,6 +380,15 @@ function onStatus(status: Status) {
 function init() {
   const built = page;
   if (!built || !slot("jar")) return;
+  // the jar shakes as a wish is drawn (each letter unfolds as it lands, in pull), a wish put back folds, a filter notches
+  onPress(document.documentElement, (t) => {
+    const el = t.closest<HTMLButtonElement>(
+      "[data-draw],[data-back],[data-item]"
+    );
+    if (!el || el.disabled || state.paused) return null;
+    if (el.dataset.draw) return "shake";
+    return el.dataset.back ? "fold" : "notch";
+  });
   document.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-draw],[data-back],[data-item],[data-ga='more']"
