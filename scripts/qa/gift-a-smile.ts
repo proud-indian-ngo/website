@@ -1138,9 +1138,7 @@ async function checkout(browser: Browser) {
       return sheet.scrollWidth <= sheet.clientWidth;
     })
   );
-  await phone.page.locator('[data-ga="checkout"]').screenshot({
-    path: join(OUT, "shots", "checkout-phone.png"),
-  });
+  await shot(phone.page, "checkout-phone");
   await pay(phone.page);
   await dialog(phone.page, "pay").waitFor();
   check(
