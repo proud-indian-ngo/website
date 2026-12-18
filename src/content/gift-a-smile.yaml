@@ -56,7 +56,7 @@ steps:
       art: kit
       photo:
         image: photos/gas-step-ask.jpg
-        alt: A volunteer listens as a girl says what she would like
+        alt: A volunteer writes down the gift a girl asks for, with sample gifts on the table
     - when: Your part
       title: You pick wishes from the jar.
       line: One person grants a whole wish. Its price covers the gift, the wrapping and the trip.
