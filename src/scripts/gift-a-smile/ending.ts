@@ -8,6 +8,7 @@ import { ART, BAG, ENVELOPE } from "../../lib/gift-a-smile/art";
 import type { CheckoutStrings } from "../../lib/gift-a-smile/page-state";
 import { childLine, plural } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
+import { play } from "../sound";
 import type { JarWish } from "./store";
 
 export interface Outcome {
@@ -55,6 +56,7 @@ export function showEnding(
     el.querySelector('[data-ga="thanks"]')!.classList.add("is-in");
   };
   if (!on()) {
+    if (n) play("settle");
     return finish();
   }
   wraps.forEach((wrap, i) => {
@@ -70,7 +72,10 @@ export function showEnding(
         ],
         { duration: 520, delay: at, fill: "forwards", easing: "ease-in" }
       );
-    setTimeout(() => wrap.classList.add("is-shut"), at + 520);
+    setTimeout(() => {
+      wrap.classList.add("is-shut");
+      play("fold");
+    }, at + 520);
     // and the sealed envelope drops into the bag
     setTimeout(() => {
       const a = wrap.getBoundingClientRect();
@@ -92,6 +97,7 @@ export function showEnding(
       );
       const landed = () => {
         count.textContent = String(i + 1);
+        play("settle");
         bag.animate(
           [
             { transform: "scale(1)" },

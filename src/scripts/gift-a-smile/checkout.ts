@@ -26,6 +26,7 @@ import {
   lowerFirst,
   plural,
 } from "../../lib/gift-a-smile/text";
+import { onPress } from "../sound";
 import { showEnding } from "./ending";
 import {
   EMAIL,
@@ -647,6 +648,18 @@ export function initCheckout(lent: Host) {
     if (wish) own.set(wish, target.value);
     else if (target.name) setError(target.name, "");
     renderCard();
+  });
+  // on to the card and back, a wish's own message switched on and off, a wish taken out of the basket
+  onPress(document.documentElement, (t) => {
+    const el = t.closest<HTMLButtonElement>(
+      "[data-ga='go'],[data-ga='back'],[data-ga='again'],[data-own],[data-remove]"
+    );
+    if (!el || el.disabled || busy) return null;
+    const { ga, own: ownId } = el.dataset;
+    if (ga === "go") return "advance";
+    if (ga) return "retreat";
+    if (ownId) return own.has(ownId) ? "unclasp" : "clasp";
+    return "fold";
   });
   document.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(

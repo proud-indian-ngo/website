@@ -180,22 +180,23 @@ export function tearing() {
 
 /**
  * sound a control as the press goes down with a mouse or pen, so it lands with the click rather than the release; a
- * tap (which might turn into a scroll) and the keyboard sound on the click. `pick` returns null to stay quiet.
+ * tap (which might turn into a scroll) and the keyboard sound on the click. `pick` gets the pressed element (so one
+ * listener can sound controls that are drawn later, like the wishlist's) and returns null to stay quiet.
  */
-export function onPress(el: Element, pick: () => Sound | null) {
+export function onPress(el: Element, pick: (target: Element) => Sound | null) {
   let down = false;
-  const sound = () => {
-    const s = pick();
+  const sound = (e: Event) => {
+    const s = pick(e.target as Element);
     if (s) play(s);
   };
   el.addEventListener("pointerdown", (e) => {
     const p = e as PointerEvent;
     down = p.pointerType !== "touch" && p.button === 0;
-    if (down) sound();
+    if (down) sound(e);
   });
   el.addEventListener("click", (e) => {
     // detail is 0 for a click from the keyboard
-    if (!down || !(e as MouseEvent).detail) sound();
+    if (!down || !(e as MouseEvent).detail) sound(e);
     down = false;
   });
 }
@@ -211,6 +212,9 @@ export function initSound() {
     for (const t of ["pointerdown", "keydown"])
       addEventListener(t, wake, { capture: true, once: true, passive: true });
   }
+  // controls that name their press sound in the markup (the home page's wish jar)
+  for (const el of $$<HTMLElement>("[data-press-sound]"))
+    onPress(el, () => el.dataset.pressSound as Sound);
   const buttons = $$<HTMLButtonElement>("[data-sound]");
   const status = document.getElementById("snd-s");
   const set = () => {
