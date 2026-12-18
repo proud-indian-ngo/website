@@ -1007,6 +1007,14 @@ const giftArt = z.enum([
   "colours",
   "bag",
   "bottle",
+  "car",
+  "watch",
+  "plush",
+  "sling",
+  "shades",
+  "games",
+  "wallet",
+  "crossword",
   "gift",
 ]);
 const giftASmile = defineCollection({
