@@ -8,7 +8,7 @@ import type { ArtKey } from "./art";
 export const inr = (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`;
 
 /** "{n} wishes" with n = 3 → "3 wishes" */
-export const fill = (
+export const fillIn = (
   template: string,
   values: Record<string, string | number>
 ) =>
@@ -25,7 +25,7 @@ export const plural = (
   n: number,
   forms: Plural,
   values: Record<string, string | number> = {}
-) => fill(n === 1 ? forms.one : forms.many, { n, ...values });
+) => fillIn(n === 1 ? forms.one : forms.many, { n, ...values });
 
 /** "Badminton set" → "badminton set", for the middle of a sentence */
 export const lowerFirst = (text: string) =>

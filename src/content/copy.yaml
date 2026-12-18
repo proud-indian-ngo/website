@@ -68,7 +68,7 @@ marquee:
     - { label: Art & craft, href: /education/ }
     - { label: Shared meals, href: /nutrition/ }
     - { label: Kalakriti, href: "#kalakriti" }
-    - { label: Gift a Smile, href: /community/ }
+    - { label: Gift a Smile, href: /gift-a-smile/ }
     - { label: Kit drives, href: /community/ }
     - { label: Outings, href: /community/ }
     - { label: Volunteering days, href: /csr/ }
@@ -130,6 +130,10 @@ donate:
   eyebrow: Donate
   heading: { before: Fund a, accent: weekend. }
   lede: Your gift buys class materials and art supplies, food for our drives and festival lunches, and Gift a Smile gifts and outings. It also helps put on Kalakriti each year.
+  # the seasonal entry: only shown while the Gift a Smile wishlist is open. {date} is its closing date
+  giftASmile:
+    line: The Gift a Smile wishlist is open until {date}.
+    cta: Grant a child’s wish
   kid:
     image: cutouts/Kalakriti3_IMG_4417.png
     label: A boy painting his clay pot at Kalakriti 3.0

@@ -15,6 +15,7 @@ import {
   getKalakritiPage,
   getPartners,
   getDocs,
+  getGiftASmile,
   annualReport,
   getProgrammePage,
   getProgrammes,
@@ -28,6 +29,8 @@ import {
 import type { PublicEvent } from "./events/contract";
 import { dateLabel, neighbourhood, timeRange } from "./events/format";
 import { loadEvents } from "./events/load";
+import { loadCampaign } from "./gift-a-smile/load";
+import { inr, longDate } from "./gift-a-smile/text";
 import { guideValues, markdown } from "./inline";
 
 type Site = Awaited<ReturnType<typeof getSite>>;
@@ -110,6 +113,7 @@ export async function siteMarkdown(origin: URL | undefined) {
       getDocs(),
     ]);
   const guide = await getVolunteerPage();
+  const gas = await loadCampaign();
   const values = guideValues(site);
   const abs = (path: string) => new URL(path, origin ?? site.url).href;
   const r = site.registrations;
@@ -155,6 +159,13 @@ export async function siteMarkdown(origin: URL | undefined) {
     "",
     copy.donate.lede,
     "",
+    ...(gas.view === "open" && gas.campaign
+      ? [
+          `- [Gift a Smile](${abs("/gift-a-smile/")}): ${fill(copy.donate.giftASmile.line, { date: longDate(gas.campaign.closesAt) })} Pick one or more children's wishes and pay for them on the page.`,
+        ]
+      : [
+          `- [Gift a Smile](${abs("/gift-a-smile/")}): the yearly gift drive and, while it is open, its wishlist.`,
+        ]),
     `- [Donate via Razorpay](${site.links.razorpay.base}): one-time gifts from ₹${site.links.razorpay.min}. Donations are tax-exempt under section ${r.taxExemption}; add your PAN for the receipt.`,
     `- ${site.stats.programmesPercent}% of funds go to programmes.`,
     "",
@@ -559,7 +570,10 @@ export async function programmeMarkdown(
     "",
     what.lede,
     "",
-    ...what.cards.map((c) => `- **${c.title}.** ${c.line}`),
+    ...what.cards.map(
+      (c) =>
+        `- **${c.title}.** ${c.line}${c.link ? ` [${c.link.label}](${abs(c.link.href)}).` : ""}`
+    ),
     "",
     "## Upcoming sessions",
     "",
@@ -591,6 +605,100 @@ export async function programmeMarkdown(
     `- [Volunteer guide](${abs("/volunteer/")}): every programme, where we meet, the safeguarding rules, internships and the FAQ.`,
     `- [Proud Indian](${abs("/")}): the programmes, Kalakriti, donations and reports.`,
     `- Questions: ${values.hr}, or call or WhatsApp ${site.contacts.phone.display}.`,
+    "",
+  ].join("\n");
+}
+
+/** Gift a Smile (/gift-a-smile/): the drive, the state of this season's wishlist, and how to take part. It gives the
+ *  number of wishes and their price range, never a list of them: wishes are picked on the page. */
+export async function giftASmileMarkdown(origin: URL | undefined) {
+  const [site, page, reports, { campaign, wishes, view }] = await Promise.all([
+    getSite(),
+    getGiftASmile(),
+    getReports(),
+    loadCampaign(),
+  ]);
+  const abs = (path: string) => new URL(path, origin ?? site.url).href;
+  const url = abs("/gift-a-smile/");
+  const heading = (h: { before: string; accent: string }) =>
+    `${h.before} ${h.accent}`;
+  const state = page.hero.state;
+  const line = !campaign
+    ? state.soon
+    : view === "open"
+      ? fill(state.open, { date: longDate(campaign.closesAt) })
+      : view === "before"
+        ? fill(state.opens, { date: longDate(campaign.opensAt) })
+        : view === "closed"
+          ? state.closed
+          : state.results;
+  const prices = wishes.map((w) => w.price);
+  const results = campaign?.results;
+  const r = page.results;
+  const report = reports.find((d) => d.id === "gift-a-smile-2026");
+  const invite = page.fundraiser.invite;
+
+  return [
+    `# ${campaign?.title ?? "Gift a Smile"}: ${heading(page.hero.heading)}`,
+    "",
+    `> ${page.meta.description}`,
+    "",
+    page.hero.lede,
+    "",
+    `**${line}**`,
+    "",
+    ...(view === "open" && wishes.length
+      ? [
+          `- ${wishes.length.toLocaleString("en-IN")} wishes this season, from ${inr(Math.min(...prices))} to ${inr(Math.max(...prices))} each. ${page.jar.price}`,
+          `- [Pick wishes on the wishlist](${url}#wishes): up to ten in one payment, paid on the page through Razorpay, with an 80G receipt if you want one. One person grants a whole wish.`,
+          `- ${page.jar.about}`,
+          "",
+        ]
+      : []),
+    `## ${page.steps.label}`,
+    "",
+    ...page.steps.items.map((s, i) => `${i + 1}. **${s.title}** ${s.line}`),
+    "",
+    ...(view === "open"
+      ? [
+          `## ${heading(invite.heading)}`,
+          "",
+          invite.lede,
+          "",
+          `- [${invite.cta}](${abs("/gift-a-smile/fundraise/")})`,
+          "",
+        ]
+      : []),
+    ...(view === "closed"
+      ? [`## ${heading(page.closed.heading)}`, "", page.closed.lede, ""]
+      : []),
+    ...(results
+      ? [
+          `## ${fill(heading(r.heading), { granted: results.granted.toLocaleString("en-IN") })}`,
+          "",
+          r.lede,
+          "",
+          `- ${results.byDonors} ${r.byDonors}`,
+          `- ${results.byFundraisers} ${r.byFundraisers}`,
+          `- ${results.byCompanies} ${r.byCompanies}`,
+          `- ${results.covered} ${r.covered}`,
+          ...(results.neighbourhoods.length
+            ? [`- ${r.neighbourhoods}: ${results.neighbourhoods.join("; ")}`]
+            : []),
+          "",
+        ]
+      : []),
+    `## ${page.lastYear.label}: ${heading(page.lastYear.heading)}`,
+    "",
+    page.lastYear.lede,
+    "",
+    ...(report ? [`- [${page.lastYear.report}](${abs(report.url)})`, ""] : []),
+    `## ${page.give.heading}`,
+    "",
+    page.give.line,
+    "",
+    `- [${page.give.donate}](${abs("/#donate")})`,
+    `- [Proud Indian](${abs("/")}): the programmes, volunteering, Kalakriti and reports.`,
     "",
   ].join("\n");
 }

@@ -44,6 +44,7 @@ what:
   cards:
     - title: Gift a Smile
       line: "It begins with a question: volunteers sit down with the children and ask what they’d like. In December and January we hand the gifts over. In 2026 that was badminton sets, cricket bats, school kits and lunch boxes."
+      link: { label: Gift a Smile and its wishlist, href: /gift-a-smile/ }
     - title: Kit drives
       line: School kits of bags, books and stationery before the school year, and ration kits for families any time.
     - title: Outings
