@@ -1806,6 +1806,10 @@
     margin-top: 10px;
   }
   @media (width < --theme(--breakpoint-tab)) {
+    /* the hero's button to the jar opens the sheet here instead of scrolling down */
+    a[href="#wishes"] .ga-down {
+      display: none;
+    }
     .ga-launch {
       display: grid;
       justify-items: center;

@@ -364,6 +364,10 @@ async function quiet(browser: Browser) {
   await mock("campaign/open");
   // reduced motion: the letters are simply there, nothing flies
   const calm = await open(browser, sites.open!, { reducedMotion: true });
+  check(
+    "wide screen: the hero's button points down to the jar",
+    await visible(calm.page, 'a[href="#wishes"] .ga-down')
+  );
   await calm.page.locator('[data-key="draw-main"]').click();
   check(
     "reduced motion: letters appear at once, and nothing flies",
@@ -382,6 +386,10 @@ async function quiet(browser: Browser) {
     );
   const sheetTitle = () =>
     phone.page.locator('[data-ga="sheet-title"]').innerText();
+  check(
+    "phone: the hero's button opens the sheet, so it has no down arrow",
+    !(await visible(phone.page, 'a[href="#wishes"] .ga-down'))
+  );
   check(
     "phone: the jar waits behind its launcher",
     (await visible(phone.page, '[data-ga="launch-go"]')) &&
@@ -1373,6 +1381,10 @@ async function fundraisers(browser: Browser) {
     await phone.page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth
     )
+  );
+  check(
+    "fundraiser on a phone: the hero's button has no down arrow",
+    !(await visible(phone.page, 'a[href="#wishes"] .ga-down'))
   );
   await shot(phone.page, "fundraiser-phone");
   await phone.ctx.close();
