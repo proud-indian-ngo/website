@@ -1478,6 +1478,22 @@ async function siteLinks() {
         home
       ) || "no seasonal entry"
     );
+    const missing = [
+      !home.includes('id="gift-a-smile"') && "band",
+      !/class="gtag[^"]*"[^>]*href="\/gift-a-smile\/"|href="\/gift-a-smile\/"[^>]*class="gtag/.test(
+        home
+      ) && "hero tag",
+      !/<a href="\/gift-a-smile\/" class="gas /.test(home) && "nav link",
+    ].filter(Boolean);
+    check(
+      "site: while the wishlist is open, home has the jar band, the hero tag and the nav link",
+      missing.length === 0 || `missing: ${missing.join(", ")}`
+    );
+    const own = await text("open", "/gift-a-smile/");
+    check(
+      "site: the page itself has no nav link to itself",
+      !/<a href="\/gift-a-smile\/" class="gas /.test(own)
+    );
     const page = await text("open", "/gift-a-smile/");
     check(
       "site: the page has its own share image and links its Markdown",
@@ -1509,8 +1525,10 @@ async function siteLinks() {
   for (const mode of ["draft", "missing", "closed"])
     if (sites[mode])
       check(
-        `site: no seasonal entry in Donate (${mode})`,
-        !(await text(mode, "/")).includes("data-ga-season") &&
+        `site: no seasonal entry in Donate, no jar band, hero tag or nav link (${mode})`,
+        !/data-ga-season|id="gift-a-smile"|class="gtag|class="gas /.test(
+          await text(mode, "/")
+        ) &&
           (await text(mode, "/gift-a-smile/index.md")).startsWith(
             "# Gift a Smile"
           )

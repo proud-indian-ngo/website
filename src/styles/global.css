@@ -53,6 +53,7 @@
 @import "./sections/sticky-donate-bar.css" layer(components);
 @import "./sections/programmes.css" layer(components);
 @import "./sections/kalakriti.css" layer(components);
+@import "./sections/gift-a-smile-band.css" layer(components);
 @import "./sections/volunteer.css" layer(components);
 @import "./sections/donate.css" layer(components);
 @import "./sections/transparency.css" layer(components);

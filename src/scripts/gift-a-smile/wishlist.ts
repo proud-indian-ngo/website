@@ -11,7 +11,7 @@ import {
   MAX_WISHES,
   type Status,
 } from "../../lib/gift-a-smile/api";
-import { ART, BLANK_NOTES, note } from "../../lib/gift-a-smile/art";
+import { ART, BLANK_NOTES, jarNotes } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import {
   childLine,
@@ -90,19 +90,8 @@ const list = (items: string[]) =>
 
 function renderJar(s: NonNullable<typeof page>["strings"], free: number) {
   const notes = slot("jar")?.querySelector(".ga-notes");
-  // one note for every nine Wishes: enough to see the jar empty over the weeks, few enough to draw
-  const n = Math.ceil(free / 9);
-  if (notes && notes.childElementCount !== n) {
-    const fills = ["fp", "fs", "fm", "fw", "fp"];
-    let out = "";
-    for (let i = 0; i < n; i++) {
-      const row = Math.floor(i / 8);
-      const x = 54 + ((i % 8) * 27 + ((i * 37) % 13)) + (row % 2) * 10;
-      const y = 352 - row * 21 - ((i * 53) % 9);
-      out += `<g transform="translate(${x} ${y}) rotate(${((i * 47) % 70) - 35})"><g class="ga-n">${note(fills[i % fills.length]!)}</g></g>`;
-    }
-    notes.innerHTML = out;
-  }
+  if (notes && notes.childElementCount !== Math.ceil(free / 9))
+    notes.innerHTML = jarNotes(free);
   show("tag", state.known);
   const count = slot("count");
   if (count && count.textContent !== String(free)) {

@@ -3,6 +3,7 @@ import MarginSprite from "../components/margins/MarginSprite.astro";
 import Closing from "../components/sections/Closing.astro";
 import Donate from "../components/sections/Donate.astro";
 import Footer from "../components/sections/Footer.astro";
+import GiftASmileBand from "../components/sections/GiftASmileBand.astro";
 import Header from "../components/sections/Header.astro";
 import Hero from "../components/sections/Hero.astro";
 import HeroPreload from "../components/sections/HeroPreload.astro";
@@ -59,6 +60,7 @@ const structured = homeStructuredData(
     <div class="s-prog">
       <ProgrammeBand band={band("b3")} />
     </div>
+    <GiftASmileBand />
     <Volunteer events={events} guide="/volunteer/" />
     <Donate />
     <Reports>

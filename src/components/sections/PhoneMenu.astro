@@ -2,6 +2,7 @@
 /** Phone and tablet poster menu: full-screen cyan dialog opened from the header burger. */
 import { getCopy, getSite } from "../../lib/content";
 import { type Anchors, linkTo, newTab, newTabLabel } from "../../lib/links";
+import { loadCampaign } from "../../lib/gift-a-smile/load";
 import { asset } from "../../lib/images";
 import { socialIcons } from "../../lib/social";
 import Lockup from "../brand/Lockup.astro";
@@ -18,6 +19,8 @@ interface Props {
 }
 const { anchors, links = m.links } = Astro.props;
 const to = (href: string) => linkTo(href, anchors);
+// the seasonal link: while the Gift a Smile wishlist is open (as of this build), on every page but its own
+const giftOpen = (await loadCampaign()).view === "open" && !Astro.url.pathname.startsWith("/gift-a-smile");
 const r = site.registrations;
 const social = m.social.map((p) => {
   const s = site.social.find((x) => x.network === p.network);
@@ -42,6 +45,23 @@ const pill = "rounded-pill border-line border-ink bg-paper px-[11px] py-[5px]";
     data-menu-close
   >{m.close} <span aria-hidden="true">✕</span></button>
   <nav class="mlinks relative z-2 flex flex-col" aria-label={m.label}>
+    {
+      giftOpen && (
+        <a
+          class="big flex items-center justify-between border-b-line border-ink py-2.5 font-pi-display text-46 leading-title font-extrabold tracking-title max-tab:text-40"
+          href="/gift-a-smile/"
+          data-menu-link
+        >
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {m.giftASmile.label}
+            <span class="rounded-pill border-line border-ink bg-marigold px-2.5 py-1 font-pi-sans text-13 leading-none font-semibold tracking-normal">
+              {m.giftASmile.badge}
+            </span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </a>
+      )
+    }
     {
       links.map((l) => (
         <a

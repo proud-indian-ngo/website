@@ -246,6 +246,10 @@ ${ON} .s-hero .seal {
   animation: ld-seal 520ms linear 760ms backwards;
   will-change: translate, scale, rotate, opacity;
 }
+${ON} .s-hero .gtag {
+  animation: ld-seal 520ms linear 1000ms backwards;
+  will-change: translate, scale, rotate, opacity;
+}
 `;
 
 if (process.argv.includes("--check")) {

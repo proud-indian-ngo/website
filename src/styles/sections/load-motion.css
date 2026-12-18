@@ -488,3 +488,7 @@ html.js[data-motion="on"]:not(.ld-done) .s-hero .seal {
   animation: ld-seal 520ms linear 760ms backwards;
   will-change: translate, scale, rotate, opacity;
 }
+html.js[data-motion="on"]:not(.ld-done) .s-hero .gtag {
+  animation: ld-seal 520ms linear 1000ms backwards;
+  will-change: translate, scale, rotate, opacity;
+}

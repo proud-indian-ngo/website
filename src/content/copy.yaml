@@ -22,6 +22,8 @@ nav:
   join: Become an Optimist
   donate: Donate
   openMenu: Open menu
+  # the seasonal link: only shown while the Gift a Smile wishlist is open, and not on /gift-a-smile/ itself
+  giftASmile: Gift a Smile
 
 menu:
   label: Menu
@@ -41,6 +43,8 @@ menu:
     - { network: linkedin, label: LinkedIn }
     - { network: youtube, label: YouTube }
   kid: cutouts/GiftASmile2026_DSC_000106.png
+  # the seasonal link at the top: only shown while the Gift a Smile wishlist is open
+  giftASmile: { label: Gift a Smile, badge: Open now }
 
 programmeIndexLabel: Programmes
 
@@ -59,6 +63,10 @@ hero:
       image: cutouts/Kalakriti3_DSC01748.png
       label: A boy giving a thumbs up at Kalakriti 3.0
       crop: 821/960
+  # the tag beside the girl: only shown while the Gift a Smile wishlist is open. {date} is its closing date
+  giftASmile:
+    line: Gift a Smile, until {date}
+    cta: Grant a wish like hers
 
 marquee:
   label: Our programmes
@@ -125,6 +133,19 @@ volunteer:
     heading: Pick a weekend.
     line: Every session goes up on the dashboard first, with the date, the place and a sign-up button.
     register: See this week’s sessions
+
+# the Gift a Smile band before Volunteer: only shown while the wishlist is open. {count}, {min}, {max} and {date} come
+# from the wishlist
+giftASmile:
+  eyebrow: Gift a Smile · open now
+  heading: { before: Grant a child’s, accent: wish. }
+  lede: We asked every child we teach what they would love. Pick one or more of their wishes, write them a card, and our volunteers hand over the gift.
+  facts:
+    - "{count} wishes this year"
+    - "₹{min} to ₹{max} a wish"
+    - Open until {date}
+  cta: Pick wishes from the jar
+  jarLabel: Open the wish jar
 
 donate:
   eyebrow: Donate
