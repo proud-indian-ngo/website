@@ -12,6 +12,8 @@ import type { JarWish } from "./store";
 
 export interface Outcome {
   funded: JarWish[];
+  /** the heading when nothing went in the bag; "Payment received" when not given */
+  heading?: string;
   /** said above everything else: a partial refund, a full refund, or a payment this page couldn't confirm */
   note: string;
   receipt: boolean;
@@ -22,12 +24,12 @@ export function showEnding(
   s: CheckoutStrings,
   outcome: Outcome
 ) {
-  const { funded, note, receipt } = outcome;
+  const { funded, heading, note, receipt } = outcome;
   const n = funded.length;
   const again = `<p class="ga-ctas"><button type="button" class="pi-btn pi-btn--ghost" data-ga="again" data-key="again">${esc(s.again)}</button></p>`;
   const noteHtml = note ? `<p class="ga-notice">${esc(note)}</p>` : "";
   if (!n) {
-    el.innerHTML = `<h2 class="ga-h2">${esc(s.paymentReceived)}</h2>${noteHtml}${again}`;
+    el.innerHTML = `<h2 class="ga-h2">${esc(heading ?? s.paymentReceived)}</h2>${noteHtml}${again}`;
     return;
   }
   el.innerHTML = `${noteHtml}<h2 class="ga-h2" data-ga="ending-h">${esc(plural(n, s.sealing))}</h2>
