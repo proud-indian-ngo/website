@@ -1535,15 +1535,15 @@
   .ga-grantedbag b:empty {
     display: none;
   }
-  .ga-spark {
+  .ga-star {
     position: absolute;
     width: 30px;
     height: 30px;
   }
-  .ga-spark1 .pi-ln {
+  .ga-star1 .pi-ln {
     fill: var(--color-marigold);
   }
-  .ga-spark2 .pi-ln {
+  .ga-star2 .pi-ln {
     fill: var(--color-white);
   }
   .ga-hands .pi-ln {
@@ -1557,11 +1557,11 @@
       drop-shadow(0 -4px 0 var(--color-paper))
       drop-shadow(0 4px 0 var(--color-paper));
   }
-  .ga-grantedbag .ga-spark1 {
+  .ga-grantedbag .ga-star1 {
     left: -18px;
     top: 26px;
   }
-  .ga-grantedbag .ga-spark2 {
+  .ga-grantedbag .ga-star2 {
     right: -14px;
     top: 84px;
     width: 22px;
@@ -1616,11 +1616,11 @@
     height: 92px;
     rotate: -8deg;
   }
-  .ga-givehearts .ga-spark1 {
+  .ga-givehearts .ga-star1 {
     left: 0;
     top: 0;
   }
-  .ga-givehearts .ga-spark2 {
+  .ga-givehearts .ga-star2 {
     right: 0;
     bottom: 0;
     width: 24px;
@@ -1727,10 +1727,10 @@
   html[data-motion="on"] .ga-heart {
     animation: ga-bob var(--loop-bob) ease-in-out infinite;
   }
-  html[data-motion="on"] .ga-spark {
+  html[data-motion="on"] .ga-star {
     animation: ga-twinkle var(--loop-twinkle) ease-in-out infinite;
   }
-  html[data-motion="on"] .ga-spark2 {
+  html[data-motion="on"] .ga-star2 {
     animation-delay: -3s;
   }
 
