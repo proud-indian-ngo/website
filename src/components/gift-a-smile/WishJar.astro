@@ -138,7 +138,10 @@ const shown = view === "open";
       </div>
     </div>
     <ul class="ga-granted" data-ga="granted"></ul>
-    <p class="ga-center"><button type="button" class="pi-btn pi-btn--ghost" data-ga="more" data-key="more" hidden>{s.showMore}</button></p>
+    <p class="ga-center ga-moreless">
+      <button type="button" class="pi-btn pi-btn--ghost" data-ga="more" data-key="more" hidden>{s.showMore}</button>
+      <button type="button" class="pi-btn pi-btn--ghost" data-ga="less" data-key="less" hidden>{s.showLess}</button>
+    </p>
   </div>
 </section>
 

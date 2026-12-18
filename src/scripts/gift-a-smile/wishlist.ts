@@ -252,6 +252,7 @@ function renderGranted(s: NonNullable<typeof page>["strings"]) {
   );
   show("granted-empty", state.known && granted.length === 0);
   show("more", granted.length > grantedShown);
+  show("less", grantedShown > GRANTED_PAGE && granted.length > GRANTED_PAGE);
 }
 
 function renderBasket(s: NonNullable<typeof page>["strings"]) {
@@ -391,7 +392,7 @@ function init() {
   });
   document.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
-      "[data-draw],[data-back],[data-item],[data-ga='more']"
+      "[data-draw],[data-back],[data-item],[data-ga='more'],[data-ga='less']"
     );
     if (!target) return;
     const { draw: count, back, item } = target.dataset;
@@ -406,7 +407,16 @@ function init() {
       if (letter && jar) noteReturns(letter, jar);
       return;
     } else if (item) state.filter = built.items[Number(item)] ?? null;
-    else grantedShown += GRANTED_PAGE * 2;
+    else if (target.dataset.ga === "less") {
+      // back to the first page: bring the list's top back into view, and the focus to "Show more"
+      grantedShown = GRANTED_PAGE;
+      render();
+      const list = slot("granted");
+      if (list && list.getBoundingClientRect().top < 0)
+        list.scrollIntoView({ block: "start" });
+      slot("more")?.focus({ preventScroll: true });
+      return;
+    } else grantedShown += GRANTED_PAGE * 2;
     render();
   });
   const next = slot("next");
