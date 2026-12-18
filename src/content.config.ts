@@ -1097,7 +1097,14 @@ const giftASmile = defineCollection({
         "paused",
         "progress",
         "grantedStamp",
-        "showMore"
+        "showMore",
+        "launch",
+        "sheetPick",
+        "sheetCard",
+        "sheetDetails",
+        "sheetDone",
+        "sheetBack",
+        "sheetClose"
       ).extend(
         plurals(
           "inside",
@@ -1150,6 +1157,7 @@ const giftASmile = defineCollection({
       notice: text("version", "title", "text", "link", "newTab", "accept"),
       inApp: z.string(),
       back: z.string(),
+      next: z.string(),
       strings: text(
         "pay",
         "left",

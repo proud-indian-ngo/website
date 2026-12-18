@@ -1454,19 +1454,39 @@
     .ga-lede {
       font-size: 17px;
     }
+    /* the four steps in a row that swipes sideways, so the jar is a screen below the hero */
     .ga-steps {
-      grid-template-columns: 1fr;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      gap: 14px;
+      margin-inline: -20px;
+      padding: 6px 20px 14px;
+    }
+    .ga-steps li {
+      flex: 0 0 78%;
+      scroll-snap-align: center;
+      rotate: none;
+      box-shadow: 4px 4px 0 var(--color-ink);
+    }
+    .ga-steps li:nth-child(odd),
+    .ga-steps li:nth-child(even) {
+      rotate: none;
+    }
+    .ga-step-photo {
+      aspect-ratio: 16 / 9;
     }
     .ga-jarbtn {
-      width: 210px;
+      width: 150px;
     }
     .ga-read {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px 12px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
     }
     .ga-letter {
-      min-height: 230px;
-      padding: 22px 10px 40px 28px;
+      min-height: 170px;
+      padding: 22px 14px 40px 28px;
     }
     .ga-letter-line {
       font-size: 15px;
@@ -1481,7 +1501,7 @@
       left: 28px;
     }
     .ga-more {
-      min-height: 230px;
+      min-height: 110px;
     }
     .ga-slots li {
       width: 24px;
@@ -1757,6 +1777,181 @@
     }
     .ga-blanks {
       max-width: 220px;
+    }
+  }
+
+  /* ---------- phones: the jar as a full-screen sheet (src/scripts/gift-a-smile/sheet.ts) ---------- */
+  /* On wider screens the sheet is an open, non-modal dialog that is simply part of the page. */
+  .ga-sheet {
+    position: static;
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    overflow: visible;
+  }
+  .ga-sheet:not([open]),
+  .ga-sheet-top,
+  .ga-launch,
+  .ga-cardnext {
+    display: none;
+  }
+  .ga-paybar .ga-small {
+    margin-top: 10px;
+  }
+  @media (width < --theme(--breakpoint-tab)) {
+    .ga-launch {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      margin-top: 22px;
+      text-align: center;
+    }
+    .ga-launch-art {
+      width: 170px;
+    }
+    .ga-launch-count {
+      font-weight: 600;
+    }
+    /* the page's open dialog is for wider screens: on a phone the sheet shows only as a modal */
+    .ga-sheet:not(:modal) {
+      display: none;
+    }
+    .ga-sheet:modal {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      background: var(--color-sky-wash);
+      padding: 0 16px calc(130px + env(safe-area-inset-bottom));
+      scroll-padding: 70px 0 140px;
+    }
+    /* while Razorpay Checkout is open over it, out of the top layer */
+    .ga-sheet.is-under:not(:modal) {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-sticky-bar);
+      overflow-y: auto;
+      background: var(--color-sky-wash);
+      padding: 0 16px;
+    }
+    .ga-sheet::backdrop {
+      background: var(--color-ink);
+    }
+    .ga-sheet-top {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      margin: 0 -16px 14px;
+      padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+      background: var(--color-sky-wash);
+      border-bottom: var(--line-ink);
+    }
+    .ga-sheet-title {
+      font-weight: 700;
+      font-size: 17px;
+      text-align: center;
+      outline: none;
+    }
+    .ga-sheet-btn {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .ga-sheet-btn[data-off] {
+      visibility: hidden;
+    }
+    .ga-sheet-btn svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* in the sheet: the chips in one row that scrolls sideways */
+    /* minmax(0, 1fr): the chips' one long row must not widen the column */
+    .ga-sheet .ga-pack {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 0;
+      gap: 22px;
+    }
+    .ga-sheet .ga-chips {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 14px -16px 0;
+      padding: 4px 16px 8px;
+    }
+    .ga-sheet .ga-chips li {
+      flex: none;
+    }
+    /* each step's action stays at the bottom of the screen */
+    .ga-sheet :is(.ga-next, .ga-cardnext, .ga-paybar) {
+      position: fixed;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-width: none;
+      margin: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--color-white);
+      border: 0;
+      border-top: var(--line-ink);
+      border-radius: 0;
+      box-shadow: none;
+      rotate: none;
+    }
+    .ga-sheet .ga-cardnext {
+      display: block;
+    }
+    /* the button names the total */
+    .ga-sheet :is(.ga-next, .ga-paybar) .ga-total,
+    .ga-sheet .ga-next > .ga-small {
+      display: none;
+    }
+    .ga-sheet .ga-next .ga-ctas {
+      margin: 0;
+    }
+    .ga-sheet .ga-next .pi-btn {
+      width: 100%;
+    }
+    /* the title bar names the step and goes back: the checkout's own heading and back link would repeat it */
+    .ga-sheet .ga-checkout > .ga-h2,
+    .ga-sheet [data-ga="back"] {
+      display: none;
+    }
+    /* the card and the wishes are one step, the donor's details the next */
+    .ga-sheet[data-part="card"] .ga-pay > :not(.ga-part-card) {
+      display: none;
+    }
+    .ga-sheet[data-part="details"]
+      :is(.ga-co-card, .ga-part-card, .ga-checkout > .ga-lede) {
+      display: none;
+    }
+    .ga-sheet .ga-co {
+      margin-top: 18px;
+    }
+    .ga-sheet .ga-cardprev {
+      min-height: 0;
     }
   }
 }

@@ -8,7 +8,7 @@
  */
 import type { CollectionEntry } from "astro:content";
 import type { Wish } from "../../lib/gift-a-smile/api";
-import { BAG, JAR } from "../../lib/gift-a-smile/art";
+import { BAG, BLANK_NOTES, JAR } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import { type WishlistState, pack } from "../../lib/gift-a-smile/page-state";
 import { getSite } from "../../lib/content";
@@ -56,6 +56,23 @@ const shown = view === "open";
       <p class="ga-lede">{jar.lede}</p>
     </div>
     <noscript><p class="ga-notice">{jar.noscript} <a href="/#donate">{jar.donate}</a></p></noscript>
+    {/* phones: the jar opens as a full-screen sheet from here (src/scripts/gift-a-smile/sheet.ts) */}
+    <div class="ga-launch" data-ga="launch">
+      <span class="ga-launch-art" aria-hidden="true"><Fragment set:html={BLANK_NOTES} /></span>
+      <p class="ga-launch-count" data-ga="launch-count"></p>
+      <button type="button" class="pi-btn pi-btn--sky pi-btn--lg" data-ga="launch-go" data-key="launch-go">{s.launch}</button>
+    </div>
+    {/* open (non-modal) on wider screens, where it is part of the page; a modal sheet on phones */}
+    <dialog class="ga-sheet" data-ga="sheet" aria-labelledby="ga-sheet-title" open>
+    <div class="ga-sheet-top">
+      <button type="button" class="ga-sheet-btn" data-ga="sheet-back" data-key="sheet-back" aria-label={s.sheetBack}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <p class="ga-sheet-title" id="ga-sheet-title" data-ga="sheet-title" tabindex="-1">{s.sheetPick}</p>
+      <button type="button" class="ga-sheet-btn" data-ga="sheet-close" data-key="sheet-close" aria-label={s.sheetClose}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
     <p class="ga-notice" data-ga="paused" role="status" hidden>
       {s.paused} <a href="/#donate">{jar.donate}</a>
     </p>
@@ -96,6 +113,7 @@ const shown = view === "open";
       </div>
     </div>
     {turnstileKey && <Checkout page={page} fundraiser={fundraiser} />}
+    </dialog>
     <p class="ga-about">{jar.about}</p>
   </div>
 </section>

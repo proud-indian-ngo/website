@@ -372,8 +372,29 @@ async function quiet(browser: Browser) {
   );
   await calm.ctx.close();
 
-  // a phone: nothing wider than the screen, and the basket bar leads to the total
+  // a phone: the jar opens as a full-screen sheet, nothing is wider than the screen, Back steps back, and the
+  // basket bar opens the sheet again
   const phone = await open(browser, sites.open!, { phone: true });
+  const sheetIsOpen = () =>
+    phone.page.evaluate(
+      () =>
+        document.querySelector("dialog.ga-sheet")?.matches(":modal") ?? false
+    );
+  const sheetTitle = () =>
+    phone.page.locator('[data-ga="sheet-title"]').innerText();
+  check(
+    "phone: the jar waits behind its launcher",
+    (await visible(phone.page, '[data-ga="launch-go"]')) &&
+      !(await sheetIsOpen()) &&
+      /^\d+ wishes inside$/.test(
+        await phone.page.locator('[data-ga="launch-count"]').innerText()
+      )
+  );
+  await phone.page.locator('[data-ga="launch-go"]').click();
+  check(
+    "phone: the launcher opens the jar as a sheet",
+    (await sheetIsOpen()) && (await sheetTitle()) === "Pick wishes"
+  );
   await phone.page.locator('[data-key="draw-main"]').click();
   await phone.page.waitForTimeout(2600);
   check(
@@ -382,18 +403,63 @@ async function quiet(browser: Browser) {
       (await phone.page.locator(".ga-fly").count()) === 0
   );
   check(
+    "phone: nothing in the sheet is wider than the screen",
+    await phone.page.evaluate(() => {
+      const sheet = document.querySelector("dialog.ga-sheet")!;
+      return sheet.scrollWidth <= sheet.clientWidth;
+    })
+  );
+  await shot(phone.page, "open-phone-sheet");
+  await phone.page.locator('[data-ga="go"]').click();
+  check(
+    "phone: the card is a step of its own",
+    (await sheetTitle()) === "Your card" &&
+      (await visible(phone.page, '[data-ga="to-details"]')) &&
+      !(await visible(phone.page, '[name="donor.name"]'))
+  );
+  await phone.page.locator('[data-ga="to-details"]').click();
+  check(
+    "phone: the details are the next step, with Pay at the bottom",
+    (await sheetTitle()) === "Your details" &&
+      (await visible(phone.page, '[name="donor.name"]')) &&
+      (await visible(phone.page, '[data-ga="pay"]')) &&
+      !(await visible(phone.page, '[name="message"]'))
+  );
+  await phone.page.goBack();
+  await phone.page.waitForTimeout(200);
+  const backToCard = (await sheetTitle()) === "Your card";
+  await phone.page.goBack();
+  await phone.page.waitForTimeout(200);
+  check(
+    "phone: Back steps back through the sheet, and the wishes stay",
+    backToCard &&
+      (await sheetTitle()) === "Pick wishes" &&
+      (await sheetIsOpen()) &&
+      (await phone.page.locator(".ga-letter").count()) === 3
+  );
+  await phone.page.locator('[data-ga="sheet-close"]').click();
+  await phone.page.waitForTimeout(200);
+  check(
+    "phone: closing the sheet keeps the wishes, and the basket bar shows",
+    !(await sheetIsOpen()) &&
+      (await visible(phone.page, '[data-ga="basket"]')) &&
+      (await phone.page.evaluate(
+        () => (history.state as { depth?: number } | null)?.depth ?? 0
+      )) === 0
+  );
+  check(
     "phone: no sideways scroll",
     await phone.page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth
     )
   );
-  await phone.page.evaluate(() => scrollTo(0, 0));
-  await phone.page.waitForTimeout(200);
-  check(
-    "phone: the basket bar shows",
-    await visible(phone.page, '[data-ga="basket"]')
-  );
   await shot(phone.page, "open-phone");
+  await phone.page.locator('[data-ga="basket-go"]').click();
+  check(
+    "phone: the basket bar opens the sheet again",
+    (await sheetIsOpen()) &&
+      (await phone.page.locator(".ga-letter").count()) === 3
+  );
   check(
     "phone: no errors",
     phone.errors.length === 0 || phone.errors.join(" | ")
@@ -440,8 +506,11 @@ async function atCheckout(
     ...options,
   });
   const { page } = opened;
+  // a phone opens the jar as a sheet, and its checkout has the card first, then the details
+  if (options.phone) await page.locator('[data-ga="launch-go"]').click();
   await page.locator('[data-key="draw-main"]').click();
   await page.locator('[data-ga="go"]').click();
+  if (options.phone) await page.locator('[data-ga="to-details"]').click();
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("098450 12345");
@@ -1046,8 +1115,10 @@ async function checkout(browser: Browser) {
   });
   page = await inAppCtx.newPage();
   await page.goto(sites.open!, { waitUntil: "networkidle" });
+  await page.locator('[data-ga="launch-go"]').click();
   await page.locator('[data-key="draw-main"]').click();
   await page.locator('[data-ga="go"]').click();
+  await page.locator('[data-ga="to-details"]').click();
   check(
     "in-app browser: the donor is told to open the page in their browser, and Pay stays",
     /open this page in Chrome or Safari/.test(
@@ -1061,17 +1132,37 @@ async function checkout(browser: Browser) {
   // --- a phone
   const phone = await atCheckout(browser, { phone: true });
   check(
-    "checkout on a phone: no sideways scroll",
-    await phone.page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth
-    )
+    "checkout on a phone: nothing is wider than the screen",
+    await phone.page.evaluate(() => {
+      const sheet = document.querySelector("dialog.ga-sheet")!;
+      return sheet.scrollWidth <= sheet.clientWidth;
+    })
   );
   await phone.page.locator('[data-ga="checkout"]').screenshot({
     path: join(OUT, "shots", "checkout-phone.png"),
   });
   await pay(phone.page);
+  await dialog(phone.page, "pay").waitFor();
+  check(
+    "checkout on a phone: Razorpay Checkout shows over the sheet",
+    await dialog(phone.page, "pay").evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      return button.contains(
+        document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      );
+    })
+  );
   await dialog(phone.page, "pay").click();
   await phone.page.locator('[data-ga="thanks"].is-in').waitFor();
+  check(
+    "checkout on a phone: the ending is in the sheet",
+    (await phone.page.locator('[data-ga="sheet-title"]').innerText()) ===
+      "Thank you" &&
+      (await phone.page.evaluate(
+        () =>
+          document.querySelector("dialog.ga-sheet")?.matches(":modal") ?? false
+      ))
+  );
   await shot(phone.page, "ending-phone");
   await phone.ctx.close();
 }
