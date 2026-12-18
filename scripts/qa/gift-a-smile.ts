@@ -203,6 +203,26 @@ async function wishlist(browser: Browser) {
     "open: granted wishes are listed under the jar",
     (await page.locator('[data-ga="granted"] li').count()) === 12
   );
+  const grantedLi = page.locator('[data-ga="granted"] li');
+  const less = page.locator('[data-ga="less"]');
+  check("open: no Show fewer on the first page", await less.isHidden());
+  await page.locator('[data-ga="more"]').click();
+  check(
+    "open: Show more adds two pages of granted wishes",
+    (await grantedLi.count()) === Math.min(36, live.counts.funded)
+  );
+  await less.click();
+  check(
+    "open: Show fewer collapses the granted wishes to one page",
+    (await grantedLi.count()) === 12 && (await less.isHidden())
+  );
+  check(
+    "open: after Show fewer, the focus is on Show more",
+    await page.evaluate(
+      () =>
+        (document.activeElement as HTMLElement | null)?.dataset.ga === "more"
+    )
+  );
 
   // pick a handful with the keyboard: focus stays on the button
   const main = page.locator('[data-key="draw-main"]');

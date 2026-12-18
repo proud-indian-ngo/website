@@ -157,6 +157,7 @@ jar:
     progress: "{funded} of {total} wishes granted so far."
     grantedStamp: Granted
     showMore: Show more granted wishes
+    showLess: Show fewer
     # phones: the jar opens as a full-screen sheet, with a title for each step and a back and a close button
     launch: Reach into the jar
     sheetPick: Pick wishes

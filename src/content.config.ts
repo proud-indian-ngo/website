@@ -1113,6 +1113,7 @@ const giftASmile = defineCollection({
         "progress",
         "grantedStamp",
         "showMore",
+        "showLess",
         "launch",
         "sheetPick",
         "sheetCard",
