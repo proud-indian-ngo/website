@@ -8,6 +8,7 @@
  * goes back past all of them. While a payment is being started or paid, Back stays where it is. Razorpay Checkout
  * draws under the top layer, so the sheet leaves it while Checkout is open.
  */
+import { onPress } from "../sound";
 import { state } from "./store";
 
 type Part = "card" | "details";
@@ -183,6 +184,20 @@ export function underlay(paying: boolean) {
 export function initSheet(lent: SheetHost) {
   if (!sheet) return;
   host = lent;
+  // as the phone menu sounds: the sheet pops open and flicks shut; its steps advance and go back
+  onPress(document.documentElement, (t) => {
+    const el = t.closest<HTMLElement>(
+      "[data-ga='launch-go'],[data-ga='basket-go'],a[href='#wishes'],[data-ga='sheet-close'],[data-ga='sheet-back'],[data-ga='to-details']"
+    );
+    if (!el || host?.busy()) return null;
+    const ga = el.dataset.ga;
+    if (ga === "sheet-close") return "flick";
+    if (ga === "sheet-back") return "retreat";
+    if (ga === "to-details") return host?.cardReady() ? "advance" : null;
+    return PHONE.matches && state.view === "open" && !modal()
+      ? "popover"
+      : null;
+  });
   document.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-ga='launch-go'],[data-ga='basket-go'],a[href='#wishes'],[data-ga='sheet-close'],[data-ga='sheet-back'],[data-ga='to-details']"
