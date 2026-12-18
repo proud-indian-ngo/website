@@ -7,12 +7,14 @@
  * PostHog's web-vitals extension, bundled here rather than fetched from its CDN; the observers are buffered, so the
  * late load still reports the page's first paints. No remote config, flags or extra scripts load, so the CSP only
  * needs PostHog's ingestion host in connect-src.
+ * The organiser's page of a Gift a Smile Fundraiser is left out altogether: its address carries the organiser's key.
  */
 const KEY = import.meta.env.PUBLIC_POSTHOG_KEY?.trim();
 const HOST = "proudindian.ngo";
 
 export function initAnalytics() {
   if (!KEY || location.hostname !== HOST) return;
+  if (location.pathname.startsWith("/gift-a-smile/fundraise/manage")) return;
   const run = () =>
     Promise.all([
       import("posthog-js"),

@@ -338,28 +338,23 @@ export async function createBasket(body: BasketRequest): Promise<BasketAnswer> {
     );
     return { kind: "order", order: shaped("/baskets", order) };
   } catch (error) {
-    if (!(error instanceof ApiError)) throw error;
-    const answer = obj(error.body) ? error.body : {};
-    if (error.status === 409 && answer.error === "wishes_unavailable")
+    const answer =
+      error instanceof ApiError && obj(error.body) ? error.body : {};
+    if (
+      error instanceof ApiError &&
+      error.status === 409 &&
+      answer.error === "wishes_unavailable"
+    )
       return { kind: "unavailable", unavailable: strings(answer.unavailable) };
-    if (error.status === 403 && answer.error === "closed")
-      return { kind: "closed" };
-    if (error.status === 422 && obj(answer.fields))
-      return {
-        kind: "invalid",
-        fields: Object.fromEntries(
-          Object.entries(answer.fields).filter(
-            (entry): entry is [string, string] => str(entry[1])
-          )
-        ),
-      };
-    if (error.status === 429) return { kind: "busy" };
-    if (error.status === 503 && answer.error === "payment_unavailable")
+    if (
+      error instanceof ApiError &&
+      error.status === 503 &&
+      answer.error === "payment_unavailable"
+    )
       return { kind: "down" };
-    throw error;
+    return refusal(error);
   }
 }
-
 const BASKET = new Set<string>([
   "open",
   "pending",
@@ -410,4 +405,206 @@ export async function releaseBasket(basketId: string) {
     credentials: "omit",
     signal: AbortSignal.timeout(6000),
   }).catch(() => undefined);
+}
+
+// ---------- Fundraisers: shared pages that count the Wishes funded through them. They hold no money, reserve no
+// Wishes, and never show an amount.
+
+/** What a Fundraiser's page shows. Names are first names, or "A friend". */
+export interface Contributor {
+  name: string;
+  wishes: number;
+}
+export interface Fundraiser {
+  slug: string;
+  title: string;
+  story: string;
+  /** in Wishes */
+  goal: number;
+  /** Wishes funded through this Fundraiser */
+  funded: number;
+  status: "live" | "closed";
+  /** a company's Fundraiser carries its name and logo */
+  company: null | { name: string; logoUrl: string | null };
+  contributors: Contributor[];
+}
+/** What the organiser sees through their emailed link. Never emails, phones or amounts. */
+export interface ManagedFundraiser extends Omit<
+  Fundraiser,
+  "status" | "company"
+> {
+  /** unconfirmed: the email link hasn't been opened; pending: a coordinator hasn't approved it yet */
+  status: "unconfirmed" | "pending" | "live" | "closed";
+  /** a change to the title or story that a coordinator hasn't approved yet */
+  pendingEdit: null | { title: string; story: string };
+}
+export interface FundraiserRequest {
+  name: string;
+  email: string;
+  phone: string;
+  title: string;
+  story: string;
+  /** in Wishes */
+  goal: number;
+  turnstileToken: string;
+}
+
+/** slugs and management tokens go into URLs */
+export const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const TOKEN = /^[\w-]{16,200}$/;
+
+function parseFundraiser<S extends string>(
+  json: unknown,
+  statuses: readonly S[]
+) {
+  if (!obj(json)) return null;
+  const { slug, title, story, goal, funded, status } = json;
+  if (!(str(slug) && SLUG.test(slug) && str(title) && str(story))) return null;
+  if (!(count(goal) && goal > 0 && count(funded))) return null;
+  if (!(str(status) && statuses.includes(status as S))) return null;
+  const contributors = (
+    Array.isArray(json.contributors) ? json.contributors : []
+  ).flatMap((c): Contributor[] =>
+    obj(c) && str(c.name) && count(c.wishes) && c.wishes > 0
+      ? [{ name: c.name, wishes: c.wishes }]
+      : []
+  );
+  return {
+    slug,
+    title,
+    story,
+    goal,
+    funded,
+    status: status as S,
+    contributors,
+  };
+}
+
+/** GET /fundraisers/:slug. null when pi-dash doesn't know the slug (or hasn't approved the Fundraiser yet). */
+export async function getFundraiser(slug: string): Promise<Fundraiser | null> {
+  if (!SLUG.test(slug)) return null;
+  let body: unknown;
+  try {
+    ({ body } = await request(`/fundraisers/${slug}`, 8000));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+  const base = shaped(
+    "/fundraisers",
+    parseFundraiser(body, ["live", "closed"] as const)
+  );
+  const company = obj(body) && obj(body.company) ? body.company : null;
+  return {
+    ...base,
+    company:
+      company && str(company.name)
+        ? {
+            name: company.name,
+            // only an https address may become an <img>
+            logoUrl:
+              str(company.logoUrl) && company.logoUrl.startsWith("https://")
+                ? company.logoUrl
+                : null,
+          }
+        : null,
+  };
+}
+
+export type FundraiserAnswer =
+  /** 202: pi-dash has emailed the organiser their link */
+  | { kind: "sent" }
+  | { kind: "closed" }
+  | { kind: "invalid"; fields: Record<string, string> }
+  | { kind: "busy" };
+
+/** the refusals a form shows its visitor; anything else is thrown again */
+function refusal(
+  error: unknown
+):
+  | { kind: "closed" }
+  | { kind: "invalid"; fields: Record<string, string> }
+  | { kind: "busy" } {
+  if (!(error instanceof ApiError)) throw error;
+  const answer = obj(error.body) ? error.body : {};
+  if (error.status === 403 && answer.error === "closed")
+    return { kind: "closed" };
+  if (error.status === 422 && obj(answer.fields))
+    return {
+      kind: "invalid",
+      fields: Object.fromEntries(
+        Object.entries(answer.fields).filter(
+          (entry): entry is [string, string] => str(entry[1])
+        )
+      ),
+    };
+  if (error.status === 429) return { kind: "busy" };
+  throw error;
+}
+
+/** POST /fundraisers: creates an unconfirmed Fundraiser; pi-dash emails the organiser the link that confirms and
+ *  manages it. */
+export async function createFundraiser(
+  body: FundraiserRequest
+): Promise<FundraiserAnswer> {
+  try {
+    await request("/fundraisers", 20_000, { method: "POST", body });
+    return { kind: "sent" };
+  } catch (error) {
+    return refusal(error);
+  }
+}
+
+const MANAGED = ["unconfirmed", "pending", "live", "closed"] as const;
+function parseManaged(json: unknown): ManagedFundraiser | null {
+  const base = parseFundraiser(json, MANAGED);
+  if (!base || !obj(json)) return null;
+  const edit = json.pendingEdit;
+  return {
+    ...base,
+    pendingEdit:
+      obj(edit) && str(edit.title) && str(edit.story)
+        ? { title: edit.title, story: edit.story }
+        : null,
+  };
+}
+
+/** GET /fundraisers/manage/:token, the organiser's emailed link. null when the token is unknown. */
+export async function getManaged(
+  token: string
+): Promise<ManagedFundraiser | null> {
+  if (!TOKEN.test(token)) return null;
+  try {
+    const { body } = await request(`/fundraisers/manage/${token}`, 8000);
+    return shaped("/fundraisers/manage", parseManaged(body));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** PATCH /fundraisers/manage/:token: a new title or story (approved again before it shows), or closing the page. */
+export async function updateManaged(
+  token: string,
+  change: { title?: string; story?: string; close?: true }
+): Promise<
+  | { kind: "saved"; fundraiser: ManagedFundraiser }
+  /** 409: the Fundraiser was closed in the meantime and can't be changed */
+  | { kind: "ended" }
+  | Exclude<FundraiserAnswer, { kind: "sent" }>
+> {
+  try {
+    const { body } = await request(`/fundraisers/manage/${token}`, 15_000, {
+      method: "PATCH",
+      body: change,
+    });
+    return {
+      kind: "saved",
+      fundraiser: shaped("/fundraisers/manage", parseManaged(body)),
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409)
+      return { kind: "ended" };
+    return refusal(error);
+  }
 }
