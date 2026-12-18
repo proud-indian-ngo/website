@@ -1947,6 +1947,19 @@
       :is(.ga-co-card, .ga-part-card, .ga-checkout > .ga-lede) {
       display: none;
     }
+    /* the sheet's title already says "Your details"; the legend stays for screen readers */
+    .ga-sheet .ga-fields > legend {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .ga-sheet .ga-fields,
+    .ga-sheet .ga-fields > legend + .ga-field {
+      margin-top: 0;
+    }
     .ga-sheet .ga-co {
       margin-top: 18px;
     }
