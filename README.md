@@ -59,6 +59,7 @@ Copy `.env.example` to `.env` for local overrides.
 | Variable | Default | Purpose |
 |---|---|---|
 | `PUBLIC_EVENTS_URL` | unset | The pi-dash public events API. When unset, the poster points to the dashboard and no sessions are shown (see [Events](#events-volunteer-section)). |
+| `PUBLIC_TURNSTILE_SITE_KEY` | unset | Cloudflare Turnstile's site key for the Gift a Smile checkout (public; its secret key is pi-dash's). When unset, the wishlist stops at the basket and says paying opens soon. |
 | `PUBLIC_GIFT_A_SMILE_API` | unset | pi-dash's Gift a Smile API, up to and including its prefix (`https://dash.proudindian.ngo/api/gift-a-smile`). When unset, `/gift-a-smile/` is the "before opening" story without a date (see [Gift a Smile](#gift-a-smile)). |
 | `PUBLIC_POSTHOG_KEY` | unset | PostHog project API key for product analytics (see [Analytics](#analytics)). When unset, or on any host but `proudindian.ngo`, nothing is sent. |
 | `PUBLIC_SITE_URL` | `https://proudindian.ngo` | Canonical origin for canonical links, Open Graph and the sitemap |
@@ -146,6 +147,19 @@ The page always answers 200 and always offers the general donation link.
 
 **The wishlist** is `src/components/gift-a-smile/WishJar.astro`, which carries its own data and script, so it can sit under another introduction later (a Fundraiser's page, a scroll story). Picking reserves nothing: a Hold starts only at Pay. The notes in the jar are written from a template per kind of gift (`gift-a-smile.yaml` → `items`: a word in the item's name picks its drawing and its line) and describe the gift; they never speak as the child. A new kind of gift works without a change (the wrapped box and the fallback line) and can be given its own rule and drawing (`src/lib/gift-a-smile/art.ts`) later. All motion is decoration over a finished page and is skipped with Pause motion or reduced motion.
 
+**The checkout** (`Checkout.astro`, `src/scripts/gift-a-smile/checkout.ts`, `pay.ts`, `ending.ts`) is the same section's second step, and is only built when `PUBLIC_TURNSTILE_SITE_KEY` is set. The form's fields are named by their path in the request (`donor.email`, `receipt.pan`), so a 422 from pi-dash marks the field it names.
+
+1. Pay validates the form, waits for the Turnstile widget if its script was slow, takes a token and sends `POST /baskets` with a `clientKey` (a UUID made for that press). pi-dash holds the Wishes and answers with a Razorpay order (`orderId`, `keyId`, `amount` in paise, `checkoutTimeoutSeconds`). The Razorpay key id only ever comes from this answer. If no usable answer comes, the page sends the request once more with the same key, and pi-dash returns the same Basket instead of holding again.
+2. Razorpay Standard Checkout opens once for that order, with the timeout pi-dash gave (8 minutes). The page sets no timer of its own. Checkout closing is not proof that nothing was paid (a donor can approve in a UPI app and close it), so the page first asks `GET /baskets/:id` three times over a few seconds. `paid`, `partly_refunded`, `refunded` or `pending` takes the path in step 3. Otherwise it sends `POST /baskets/:id/release` (pi-dash keeps the Holds if Razorpay shows a payment attempt) and tells the donor that no payment was seen and that money that did leave will be matched or refunded. It never says nothing was charged. Pay then starts a new Basket and a new order; Checkout is never opened again for an order.
+3. After a payment the page sends `POST /baskets/:id/confirm` with Razorpay's payment id, order id and signature (or reads `GET /baskets/:id` when Checkout never reported the payment), and asks again while the answer is `pending`. `paid` shows the ending (each card sealed in an envelope and dropped in the delivery bag); `partly_refunded` shows it for the funded Wishes and says which were refunded and how much; `refunded` says the full amount is on its way back. If no answer comes, the page says so and asks the donor not to pay again.
+4. Refusals: `409 wishes_unavailable` names the lost Wishes and shows the new total (or sends the donor back to the jar when none are left), `403 closed` switches to the closed view, `429`, `503 payment_unavailable` and a request that failed before any order existed say nothing was charged. A confirm that is refused or doesn't answer falls back to `GET /baskets/:id`, where `open` means "not heard yet" and is asked again.
+5. Leaving mid-payment releases nothing, and the browser asks before a reload or Back. The Basket's id (nothing else) is kept in `sessionStorage` (`ga-basket`); on load and with every status the page asks `GET /baskets/:id`: a paid Basket shows its ending, an expired one is forgotten, an open or pending one is asked about again.
+6. A status that says the wishlist closed does not switch the view while a payment is running or the ending is showing. Wishes of a Basket the page just released are not believed to be held by someone else for 30 seconds, since `/status` can be a few seconds old.
+
+In an app's built-in browser (Instagram, Facebook and the like) a note beside Pay asks the donor to open the page in their own browser; Pay is not blocked.
+
+The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice`; its `version` goes to pi-dash with the Basket, so change it whenever the text changes, and keep `src/content/privacy.md` ("Gift a Smile wishlist") in line. `public/_headers` gives `/gift-a-smile/*` its own CSP, Permissions-Policy and Cross-Origin-Opener-Policy for Turnstile and Razorpay Checkout.
+
 **The film.** `gift-a-smile.yaml` → `film` is the promotional film's slot. With `src` empty it is the poster photo with a "coming" note; put an `.mp4` under `public/` and its path in `src`, and the slot plays it.
 
 **Testing locally.** The mock (`scripts/qa/mock-gift-a-smile.ts`) serves a made-up list of 640 Wishes and switches between every Campaign state and failure:
@@ -155,6 +169,11 @@ bun run qa:gift-a-smile:mock &                                             # htt
 PUBLIC_GIFT_A_SMILE_API=http://127.0.0.1:8789/api/gift-a-smile bun run dev
 curl -X POST 127.0.0.1:8789/mock/campaign/closed    # none | draft | open | closed | handed_over | error | missing | bad | slow
 curl -X POST 127.0.0.1:8789/mock/fund/5             # someone else pays for five Wishes; /mock/hold/<id>, /mock/down/1
+curl -X POST 127.0.0.1:8789/mock/baskets/lost       # the next Pay: ok | lost | lostall | closed | invalid | busy | down | error | dropped
+curl -X POST 127.0.0.1:8789/mock/confirm/partly     # a paid Basket becomes: paid | pending | partly | refunded | error
+curl -X POST 127.0.0.1:8789/mock/settle/paid        # the newest Basket, outside Checkout: paid | expired
+curl -X POST 127.0.0.1:8789/mock/close              # the wishlist closes; Wishes and Baskets stay
+curl -X POST 127.0.0.1:8789/mock/stale/1            # /status keeps listing released Wishes as held (0 ends it)
 bun run qa:gift-a-smile                             # builds once per state and checks them all (MODES=open,draft picks; KEEP=1 reuses the builds)
 ```
 
@@ -183,6 +202,7 @@ Every run installs with the frozen lockfile. Production deploys only once every 
 - Secret `CLOUDFLARE_API_TOKEN`: an account-owned API token in the Proud Indian account ("GitHub Actions: proud-indian-ngo/website (Pages deploy)"), with Pages Write only. Replace it there if it leaks.
 - Secret `CLOUDFLARE_ACCOUNT_ID`: the Proud Indian account ID.
 - Variable `PUBLIC_EVENTS_URL`: the pi-dash events feed, `https://dash.proudindian.ngo/api/public/events?city=BLR` (see [Events](#events-volunteer-section)). The build in CI reads it; Cloudflare Pages doesn't build, so it isn't set there.
+- Variable `PUBLIC_TURNSTILE_SITE_KEY`: the Turnstile widget's site key for the Gift a Smile checkout (create the widget for `proudindian.ngo` in the Cloudflare dashboard; pi-dash gets its secret key). Leave it unset until pi-dash takes Baskets.
 - Variable `PUBLIC_GIFT_A_SMILE_API`: pi-dash's Gift a Smile API, `https://dash.proudindian.ngo/api/gift-a-smile` (see [Gift a Smile](#gift-a-smile)). Leave it unset until pi-dash serves it.
 - Variable `PUBLIC_POSTHOG_KEY`: the website's PostHog project API key (see [Analytics](#analytics)).
 

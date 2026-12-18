@@ -22,6 +22,12 @@ import {
   withArticle,
 } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
+import {
+  initCheckout,
+  recoverBasket,
+  renderCheckout,
+  reportLost,
+} from "./checkout";
 import { bump, flyNote, noteLeaves, popJar, unfold } from "./jar-motion";
 import { followStatus } from "./live";
 import {
@@ -237,7 +243,10 @@ function renderGranted(s: NonNullable<typeof page>["strings"]) {
 
 function renderBasket(s: NonNullable<typeof page>["strings"]) {
   const n = state.picked.length;
-  show("basket", n > 0 && state.view === "open" && !nextInView);
+  show(
+    "basket",
+    n > 0 && state.view === "open" && state.step === "browse" && !nextInView
+  );
   const line = plural(n, s.basket, { total: inr(total()) });
   if (slot("basket-line")?.textContent !== line) {
     text("basket-line", line);
@@ -263,6 +272,7 @@ function render() {
   renderHand(s);
   renderGranted(s);
   renderBasket(s);
+  renderCheckout();
   show("paused", state.paused);
   text("ticker", ticker);
   // a control that was re-drawn keeps the focus; one that is gone (a letter put back) hands it to the hand's heading
@@ -323,9 +333,13 @@ function onStatus(status: Status) {
   const { granted, lost } = apply(status);
   counts = status.counts;
   const view = viewFor(status.status);
-  if (view !== state.view) setView(view);
+  // a wishlist that closes while this donor is paying, or reading their ending, closes for them afterwards
+  const settling = view === "closed" && (state.locked || state.step === "done");
+  if (view !== state.view && !settling) setView(view);
   if (lost.length)
     notice = plural(lost.length, s.lost, { list: list(lost.map(forChild)) });
+  if (state.step === "checkout") reportLost(lost);
+  void recoverBasket();
   const first = granted[0];
   if (first) {
     ticker = fill(s.granted, {
@@ -362,17 +376,27 @@ function init() {
       nextInView = Boolean(entry?.isIntersecting);
       renderBasket(built.strings);
     }).observe(next);
-  render();
-  if (!API) return;
-  followStatus(
-    onStatus,
-    () => {
-      state.paused = true;
-      render();
+  const check = API
+    ? followStatus(
+        onStatus,
+        () => {
+          state.paused = true;
+          render();
+        },
+        // a closed Campaign does not change again while the page is open: the results arrive with the next build
+        () => state.view === "closed" || state.view === "results"
+      )
+    : () => undefined;
+  initCheckout({
+    render,
+    recheck: () => void check(),
+    setView,
+    notify: (message) => {
+      notice = message;
     },
-    // a closed Campaign does not change again while the page is open: the results arrive with the next build
-    () => state.view === "closed" || state.view === "results"
-  );
+    describe: (lost) => list(lost.map(forChild)),
+  });
+  render();
 }
 
 init();

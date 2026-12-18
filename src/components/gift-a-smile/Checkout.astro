@@ -1,0 +1,110 @@
+---
+/**
+ * The wishlist's checkout (inside WishJar.astro): the card and its message, how it is signed, the wishes being paid
+ * for, the donor's details, the 80G tick that reveals PAN and address, the wishlist privacy notice, and Pay. The
+ * fields are named by their path in the request to pi-dash ("donor.email", "receipt.pan"), so its 422 answer points
+ * straight at them. The script (src/scripts/gift-a-smile/checkout.ts) fills the [data-ga] slots, validates, and runs
+ * the payment; the ending (envelopes and the delivery bag) is drawn into the last section.
+ */
+import type { CollectionEntry } from "astro:content";
+import AccentWord from "../ui/AccentWord.astro";
+
+interface Props {
+  page: CollectionEntry<"giftASmile">["data"];
+}
+const { page } = Astro.props;
+const c = page.checkout;
+const donor = [
+  { name: "donor.name", label: c.donor.name, type: "text", autocomplete: "name" },
+  { name: "donor.email", label: c.donor.email, type: "email", autocomplete: "email" },
+  { name: "donor.phone", label: c.donor.phone, type: "tel", autocomplete: "tel-national", hint: c.donor.phoneHint },
+] as const;
+const receipt = [
+  { name: "receipt.pan", label: c.receipt.pan, autocomplete: "off", maxlength: 10 },
+  { name: "receipt.address.line1", label: c.receipt.line1, autocomplete: "address-line1" },
+  { name: "receipt.address.line2", label: c.receipt.line2, autocomplete: "address-line2", optional: true },
+  { name: "receipt.address.city", label: c.receipt.city, autocomplete: "address-level2" },
+  { name: "receipt.address.state", label: c.receipt.state, autocomplete: "address-level1" },
+  { name: "receipt.address.pincode", label: c.receipt.pincode, autocomplete: "postal-code", inputmode: "numeric", maxlength: 6 },
+] as const;
+const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
+---
+
+<div class="ga-checkout" id="ga-checkout" data-ga="checkout" hidden>
+  <h2 class="ga-h2" data-ga="checkout-h" tabindex="-1">
+    {c.heading.before}{" "}<AccentWord class="relative inline-block">{c.heading.accent}</AccentWord>
+  </h2>
+  <p class="ga-lede">{c.lede}</p>
+  <p class="ga-notice" data-ga="problem" role="alert" tabindex="-1" hidden></p>
+  <form class="ga-co ph-no-capture" data-ga="form" novalidate>
+    <div class="ga-co-card">
+      <div class="ga-cardprev" aria-hidden="true">
+        <p class="ga-script">{c.card.dear} <i>{c.card.childName}</i>,</p>
+        <p class="ga-script ga-msg" data-ga="card-msg">{c.message.placeholder}</p>
+        <p class="ga-script ga-from">{c.card.from} <span data-ga="card-from"></span></p>
+      </div>
+      <p class="ga-small ga-cardnote">{c.card.note}</p>
+      <div class="ga-field">
+        <label for="ga-f-message">{c.message.label}</label>
+        <textarea id="ga-f-message" name="message" maxlength="200" rows="3" placeholder={c.message.placeholder} aria-describedby="ga-f-message-hint"></textarea>
+        <small id="ga-f-message-hint">{c.message.hint} <span data-ga="left"></span></small>
+      </div>
+      <fieldset class="ga-field ga-sign">
+        <legend>{c.sign.legend}</legend>
+        <label><input type="radio" name="signOff.kind" value="first_name" checked /> {c.sign.first}</label>
+        <label><input type="radio" name="signOff.kind" value="custom" /> {c.sign.custom}</label>
+        <label><input type="radio" name="signOff.kind" value="friend" /> {c.sign.friend}</label>
+        <div class="ga-field" data-ga="sign-text" hidden>
+          <label for={id("signOff.text")}>{c.sign.customLabel}</label>
+          <input id={id("signOff.text")} name="signOff.text" maxlength="40" placeholder={c.sign.customPlaceholder} aria-describedby={`${id("signOff.text")}-err`} />
+          <small class="ga-err" id={`${id("signOff.text")}-err`} hidden></small>
+        </div>
+      </fieldset>
+    </div>
+    <div class="ga-pay">
+      <h3 class="ga-payh">{c.basket}</h3>
+      <ul class="ga-lines" data-ga="lines"></ul>
+      <fieldset class="ga-fields">
+        <legend class="ga-payh">{c.donor.legend}</legend>
+        {
+          donor.map((f) => (
+            <div class="ga-field">
+              <label for={id(f.name)}>{f.label}</label>
+              <input id={id(f.name)} name={f.name} type={f.type} autocomplete={f.autocomplete} required aria-describedby={`${id(f.name)}-err${"hint" in f ? ` ${id(f.name)}-hint` : ""}`} />
+              {"hint" in f && <small id={`${id(f.name)}-hint`}>{f.hint}</small>}
+              <small class="ga-err" id={`${id(f.name)}-err`} hidden />
+            </div>
+          ))
+        }
+      </fieldset>
+      <label class="ga-check"><input type="checkbox" name="wants80g" aria-describedby="ga-f-80g-hint" /> {c.receipt.tick}</label>
+      <small class="ga-small" id="ga-f-80g-hint">{c.receipt.hint}</small>
+      <div class="ga-fields" data-ga="receipt" hidden>
+        {
+          receipt.map((f) => (
+            <div class="ga-field">
+              <label for={id(f.name)}>{f.label}</label>
+              <input id={id(f.name)} name={f.name} autocomplete={f.autocomplete} maxlength={"maxlength" in f ? f.maxlength : 120} inputmode={"inputmode" in f ? f.inputmode : undefined} aria-describedby={`${id(f.name)}-err`} />
+              <small class="ga-err" id={`${id(f.name)}-err`} hidden />
+            </div>
+          ))
+        }
+      </div>
+      <div class="ga-noticebox">
+        <h3 class="ga-payh">{c.notice.title}</h3>
+        <p class="ga-small">{c.notice.text} <a href="/privacy/#gift-a-smile-wishlist" target="_blank" rel="noopener">{c.notice.link}<span class="sr-only"> {c.notice.newTab}</span></a></p>
+        <label class="ga-check"><input type="checkbox" name="noticeVersion" value={c.notice.version} required aria-describedby="ga-f-noticeVersion-err" /> {c.notice.accept}</label>
+        <small class="ga-err" id="ga-f-noticeVersion-err" hidden></small>
+      </div>
+      <div class="ga-turnstile" data-ga="turnstile"></div>
+      <p class="ga-total"><span>{page.jar.strings.total}</span> <b data-ga="co-total"></b></p>
+      <button type="submit" class="pi-btn pi-btn--donate pi-btn--lg pi-btn--block" data-ga="pay" data-key="pay"></button>
+      <p class="ga-small ga-busy" data-ga="busy" role="status"></p>
+      <p class="ga-small" data-ga="in-app" hidden>{c.inApp}</p>
+      <p class="ga-small">{page.jar.price}</p>
+      <p><button type="button" class="ga-link" data-ga="back" data-key="back">{c.back}</button></p>
+    </div>
+  </form>
+</div>
+
+<div class="ga-ending" data-ga="ending" tabindex="-1" hidden></div>

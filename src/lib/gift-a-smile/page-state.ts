@@ -10,7 +10,9 @@ import type { ArtKey } from "./art";
 import type { View } from "./load";
 import { type ItemRule, ruleFor } from "./text";
 
-export type Strings = CollectionEntry<"giftASmile">["data"]["jar"]["strings"];
+type Copy = CollectionEntry<"giftASmile">["data"];
+export type Strings = Copy["jar"]["strings"];
+export type CheckoutStrings = Copy["checkout"]["strings"];
 
 /** One kind of gift at one price. */
 export interface Item {
@@ -27,6 +29,16 @@ export interface WishlistState {
   /** [id, age, index into places, index into items] */
   wishes: [string, number, number, number][];
   strings: Strings;
+  /** absent when paying is not set up (no Turnstile key): the wishlist then stops at the filled-in basket */
+  checkout?: {
+    strings: CheckoutStrings;
+    turnstileKey: string;
+    noticeVersion: string;
+    /** what the card preview shows, dimmed, until the donor writes something */
+    sample: string;
+    /** where a donor writes when a payment can't be confirmed */
+    email: string;
+  };
 }
 
 /** Items and places in the order the feed first mentions them. */
