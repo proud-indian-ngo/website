@@ -72,7 +72,7 @@ const facts = [
         {
           ctas.map((c) => (
             <Button href={c.href} size="lg" data-when={c.when} hidden={c.when !== view}>
-              {c.label} <span aria-hidden="true">↓</span>
+              {c.label} <span class="ga-down" aria-hidden="true">↓</span>
             </Button>
           ))
         }

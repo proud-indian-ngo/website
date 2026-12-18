@@ -42,6 +42,7 @@ import {
   resetTurnstile,
   turnstileToken,
 } from "./pay";
+import { revealFields, underlay } from "./sheet";
 import {
   type JarWish,
   page,
@@ -73,8 +74,11 @@ const field = (name: string) => fieldOf(form, name);
 const value = (name: string) => valueOf(form, name);
 const setError = (name: string, message: string) =>
   setErrorOf(form, name, message);
-const showErrors = (fields: Record<string, string>) =>
-  showErrorsOf(form, fields, co?.strings.errors ?? {});
+const showErrors = (fields: Record<string, string>) => {
+  // on a phone the field may be on the other step of the checkout
+  revealFields(Object.keys(fields));
+  return showErrorsOf(form, fields, co?.strings.errors ?? {});
+};
 
 let host: Host | undefined;
 /** a payment is being started, paid or confirmed */
@@ -111,6 +115,16 @@ const signKind = () =>
     ?.value ?? "first_name") as BasketRequest["signOff"]["kind"];
 const wants80g = () =>
   Boolean(form?.querySelector<HTMLInputElement>('[name="wants80g"]')?.checked);
+
+/** a payment is being started, paid or confirmed */
+export const isBusy = () => busy || paying;
+
+/** Phones, before the details step: the card's own fields are right, or they are marked. */
+export function cardReady() {
+  setError("signOff.text", "");
+  const bad = invalidFields().filter((name) => name.startsWith("signOff"));
+  return !showErrors(Object.fromEntries(bad.map((name) => [name, ""])));
+}
 
 /** the request's fields that are wrong, in the order they appear on the page */
 function invalidFields(): string[] {
@@ -448,6 +462,8 @@ async function pay() {
   if (order.amount !== total() * 100) return letGo(order, s.failed);
   const opened = Date.now();
   let result: Awaited<ReturnType<typeof payOrder>>;
+  // Checkout draws under the phone's sheet: the sheet steps aside while it is open
+  underlay(true);
   try {
     result = await payOrder(
       order,
@@ -456,6 +472,8 @@ async function pay() {
     );
   } catch {
     return letGo(order, s.failed);
+  } finally {
+    underlay(false);
   }
   if (result.kind === "paid") {
     const { proof } = result;

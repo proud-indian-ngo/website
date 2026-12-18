@@ -23,7 +23,9 @@ import {
 } from "../../lib/gift-a-smile/text";
 import { on } from "../dom";
 import {
+  cardReady,
   initCheckout,
+  isBusy,
   recoverBasket,
   renderCheckout,
   reportLost,
@@ -37,6 +39,7 @@ import {
   unfold,
 } from "./jar-motion";
 import { followStatus } from "./live";
+import { initSheet, renderSheet } from "./sheet";
 import {
   type JarWish,
   apply,
@@ -99,6 +102,10 @@ function renderJar(s: NonNullable<typeof page>["strings"], free: number) {
     count.textContent = String(free);
   }
   text("count-label", free === 1 ? s.inside.one : s.inside.many);
+  text(
+    "launch-count",
+    state.known ? `${free} ${free === 1 ? s.inside.one : s.inside.many}` : ""
+  );
 }
 
 function renderDraws(s: NonNullable<typeof page>["strings"]) {
@@ -278,6 +285,7 @@ function render() {
   renderGranted(s);
   renderBasket(s);
   renderCheckout();
+  renderSheet();
   show("paused", state.paused);
   text("ticker", ticker);
   // a control that was re-drawn keeps the focus; one that is gone (a letter put back) hands it to the hand's heading
@@ -304,7 +312,18 @@ function pull(count: number) {
     "say",
     plural(drawn.length, s.drew, { list: list(drawn.map(forChild)) })
   );
-  if (!on()) return render();
+  // on a phone the hand is below the jar: bring the new letters into view
+  const reveal = () => {
+    if (innerWidth < 900)
+      slot("read")?.scrollIntoView({
+        behavior: on() ? "smooth" : "auto",
+        block: "nearest",
+      });
+  };
+  if (!on()) {
+    render();
+    return reveal();
+  }
   for (const w of drawn) flying.add(w.id);
   popJar(jar, drawn.length);
   render();
@@ -320,9 +339,7 @@ function pull(count: number) {
     if (card) flyNote(jar, card, i).then(land, land);
     else land();
   });
-  // on a phone the hand is below the jar: bring the new letters into view
-  if (innerWidth < 900)
-    slot("read")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  reveal();
 }
 
 const viewFor = (status: CampaignStatus): View => {
@@ -405,6 +422,13 @@ function init() {
       notice = message;
     },
     describe: (lost) => list(lost.map(forChild)),
+  });
+  initSheet({
+    render,
+    recheck: () => void check(),
+    busy: isBusy,
+    cardReady,
+    strings: built.strings,
   });
   render();
 }

@@ -65,8 +65,12 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
       </fieldset>
     </div>
     <div class="ga-pay">
-      <h3 class="ga-payh">{c.basket}</h3>
-      <ul class="ga-lines" data-ga="lines"></ul>
+      {/* on phones the card and the wishes are one step (ga-part-card), the donor's details the next */}
+      <h3 class="ga-payh ga-part-card">{c.basket}</h3>
+      <ul class="ga-lines ga-part-card" data-ga="lines"></ul>
+      <div class="ga-cardnext ga-part-card">
+        <button type="button" class="pi-btn pi-btn--sky pi-btn--lg pi-btn--block" data-ga="to-details" data-key="to-details">{c.next}</button>
+      </div>
       <fieldset class="ga-fields">
         <legend class="ga-payh">{c.donor.legend}</legend>
         {
@@ -116,9 +120,11 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
         <small class="ga-err" id="ga-f-noticeVersion-err" hidden></small>
       </div>
       <div class="ga-turnstile" data-ga="turnstile"></div>
-      <p class="ga-total"><span>{page.jar.strings.total}</span> <b data-ga="co-total"></b></p>
-      <button type="submit" class="pi-btn pi-btn--donate pi-btn--lg pi-btn--block" data-ga="pay" data-key="pay"></button>
-      <p class="ga-small ga-busy" data-ga="busy" role="status"></p>
+      <div class="ga-paybar">
+        <p class="ga-total"><span>{page.jar.strings.total}</span> <b data-ga="co-total"></b></p>
+        <button type="submit" class="pi-btn pi-btn--donate pi-btn--lg pi-btn--block" data-ga="pay" data-key="pay"></button>
+        <p class="ga-small ga-busy" data-ga="busy" role="status"></p>
+      </div>
       <p class="ga-small" data-ga="in-app" hidden>{c.inApp}</p>
       <p class="ga-small">{page.jar.price}</p>
       <p><button type="button" class="ga-link" data-ga="back" data-key="back">{c.back}</button></p>

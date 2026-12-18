@@ -157,6 +157,14 @@ jar:
     progress: "{funded} of {total} wishes granted so far."
     grantedStamp: Granted
     showMore: Show more granted wishes
+    # phones: the jar opens as a full-screen sheet, with a title for each step and a back and a close button
+    launch: Reach into the jar
+    sheetPick: Pick wishes
+    sheetCard: Your card
+    sheetDetails: Your details
+    sheetDone: Thank you
+    sheetBack: Back
+    sheetClose: Close the jar
 
 # The checkout: the card, the donor's details and Pay. `strings` are the lines the browser script writes.
 checkout:
@@ -209,6 +217,8 @@ checkout:
   # shown beside Pay inside an app's own browser (Instagram, Facebook and the like)
   inApp: You’re in an app’s built-in browser, where the payment window sometimes won’t open. If Pay does nothing, open this page in Chrome or Safari from the app’s menu.
   back: Back to the jar
+  # phones: the card and the donor's details are two steps
+  next: "Next: your details"
   strings:
     # {n} cards, {total} a rupee amount
     go: { one: "Sign your card · {total}", many: "Sign {n} cards · {total}" }
