@@ -24,6 +24,12 @@ export async function getCsrPage() {
   if (!entry) throw missing("csr");
   return entry.data;
 }
+/** /gift-a-smile/, the campaign page and its wishlist (src/content/gift-a-smile.yaml) */
+export async function getGiftASmile() {
+  const entry = await getEntry("giftASmile", "gift-a-smile");
+  if (!entry) throw missing("gift-a-smile");
+  return entry.data;
+}
 /** The share card for a page (src/content/og.yaml), or undefined for the default brand card. */
 export async function getShareCard(page: string) {
   const entry = await getEntry("og", "og");

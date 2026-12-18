@@ -1,0 +1,45 @@
+---
+/**
+ * /gift-a-smile/: the Gift a Smile campaign and its wishlist, at the same address every year. The Campaign and the
+ * Wishes come from pi-dash's feed when the site is built (src/lib/gift-a-smile/load.ts); the browser then follows the
+ * status endpoint. The page has four views, and always answers 200 with the general donation link:
+ *   before   the story, last year's photos and the opening date (no feed, no Campaign or a draft: no date)
+ *   open     the wish jar, with granted wishes beneath
+ *   closed   "every wish is covered", wishlist hidden
+ *   results  after handover: wishes granted and who paid for them, neighbourhoods, photos
+ * While it is open and pi-dash can't be reached, the jar stays as built and picking is paused. Copy:
+ * src/content/gift-a-smile.yaml.
+ */
+import FilmPreload from "../components/gift-a-smile/FilmPreload.astro";
+import GasHero from "../components/gift-a-smile/GasHero.astro";
+import GasSections from "../components/gift-a-smile/GasSections.astro";
+import WishJar from "../components/gift-a-smile/WishJar.astro";
+import Footer from "../components/sections/Footer.astro";
+import Header from "../components/sections/Header.astro";
+import PhoneMenu from "../components/sections/PhoneMenu.astro";
+import Base from "../layouts/Base.astro";
+// after Base, so global.css (and its @layer order) comes first
+import "../styles/gift-a-smile-page.css";
+import { getGiftASmile, getReports } from "../lib/content";
+import { loadCampaign } from "../lib/gift-a-smile/load";
+
+const page = await getGiftASmile();
+const { campaign, wishes, view } = await loadCampaign();
+const report = (await getReports()).find((r) => r.id === "gift-a-smile-2026")?.url;
+/** the sections on this page: header, menu and footer links to anything else go to the home page */
+const anchors = ["#top", "#how", "#wishes", "#granted", "#closed", "#results", "#last-year"];
+---
+
+<Base title={page.meta.title} description={page.meta.description}>
+  <FilmPreload slot="head" film={page.film} />
+  <Header anchors={anchors} />
+  <PhoneMenu anchors={anchors} />
+  <main id="main" class="ga" data-ga-view={view}>
+    <GasHero page={page} campaign={campaign} wishes={wishes} view={view} />
+    <GasSections page={page} campaign={campaign} view={view} section="steps" />
+    {wishes.length > 0 && <WishJar page={page} wishes={wishes} view={view} />}
+    <GasSections page={page} campaign={campaign} view={view} section="after" />
+    <GasSections page={page} campaign={campaign} view={view} report={report} section="lastYear" />
+  </main>
+  <Footer anchors={anchors} />
+</Base>
