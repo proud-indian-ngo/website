@@ -226,14 +226,18 @@
   .ga-herofilm {
     position: relative;
   }
+  /* the child stands on the band's floor, at the film's lower left corner; the band clips the cut-out's crop */
+  .ga-hero {
+    overflow: clip;
+  }
   .ga-herokid {
     position: absolute;
-    left: -84px;
-    bottom: -34px;
+    left: calc(50% - 32px);
+    bottom: -14px;
     width: 190px;
     height: auto;
     z-index: 2;
-    rotate: -4deg;
+    rotate: -3deg;
   }
   .ga-herosun {
     position: absolute;
@@ -281,7 +285,7 @@
     display: flex;
     flex-direction: column;
     margin-top: 18px;
-    padding-left: 116px;
+    padding-left: 150px;
     font-size: 14px;
   }
   .ga-film figcaption b {
@@ -609,10 +613,28 @@
   }
   .ga-empty {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(160px, 260px);
+    gap: 24px;
+    align-items: center;
+    min-height: 300px;
     border: var(--line-ink-dashed);
     border-radius: var(--radius-22);
     padding: 34px;
-    max-width: 46ch;
+  }
+  .ga-empty > div {
+    max-width: 40ch;
+  }
+  .ga-blanks {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ga-blanks .ga-trail {
+    stroke-dasharray: 3 9;
+  }
+  .ga-blanks .ga-blank path {
+    vector-effect: non-scaling-stroke;
   }
   .ga-empty .ga-script {
     font-size: 44px;
@@ -1457,6 +1479,251 @@
       font-size: 14px;
       gap: 10px;
       padding-left: 16px;
+    }
+  }
+
+  /* ---------- drawings beside the plainer sections ---------- */
+  .ga-grantedtop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 56px;
+    align-items: center;
+  }
+  .ga-grantedbag {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: 220px;
+    margin-right: 40px;
+  }
+  .ga-grantedbag .ga-bagart {
+    width: 220px;
+    height: auto;
+  }
+  .ga-grantedbag b {
+    position: absolute;
+    top: 48%;
+    min-width: 2ch;
+    text-align: center;
+    font-family: var(--font-pi-display);
+    font-size: 40px;
+    line-height: 1;
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-pill);
+    padding: 4px 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ga-grantedbag b:empty {
+    display: none;
+  }
+  .ga-spark {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+  }
+  .ga-spark1 .pi-ln {
+    fill: var(--color-marigold);
+  }
+  .ga-spark2 .pi-ln {
+    fill: var(--color-white);
+  }
+  .ga-hands .pi-ln {
+    fill: var(--color-sky);
+  }
+  /* on the sky band the pot and the heart get the thank-you page's paper outline, so they don't melt into it */
+  .ga-matka,
+  .ga-givehearts {
+    filter: drop-shadow(4px 0 0 var(--color-paper))
+      drop-shadow(-4px 0 0 var(--color-paper))
+      drop-shadow(0 -4px 0 var(--color-paper))
+      drop-shadow(0 4px 0 var(--color-paper));
+  }
+  .ga-grantedbag .ga-spark1 {
+    left: -18px;
+    top: 26px;
+  }
+  .ga-grantedbag .ga-spark2 {
+    right: -14px;
+    top: 84px;
+    width: 22px;
+    height: 22px;
+  }
+  .ga-side {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .ga-side-l {
+    left: calc(50% - 410px - var(--side));
+  }
+  .ga-side-r {
+    left: calc(50% + 410px);
+  }
+  .ga-hands {
+    --side: 140px;
+    width: 140px;
+    height: auto;
+  }
+  .ga-plane {
+    --side: 220px;
+    width: 220px;
+    height: auto;
+  }
+  .ga-plane .ft-ln,
+  .ga-matka .ink {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ga-matka {
+    --side: 190px;
+    width: 190px;
+    height: auto;
+  }
+  .ga-givehearts {
+    --side: 150px;
+    width: 150px;
+    height: 130px;
+  }
+  .ga-heart {
+    position: absolute;
+    left: 30px;
+    top: 20px;
+    width: 92px;
+    height: 92px;
+    rotate: -8deg;
+  }
+  .ga-givehearts .ga-spark1 {
+    left: 0;
+    top: 0;
+  }
+  .ga-givehearts .ga-spark2 {
+    right: 0;
+    bottom: 0;
+    width: 24px;
+    height: 24px;
+  }
+  .ga-sway .pi-polaroid {
+    transform-origin: 50% 0;
+  }
+
+  /* the loops, only while motion is on: the blank notes and the bag bob, the hands wave, the plane's trail runs,
+     the sparkles twinkle and last year's photos sway from their tape */
+  @keyframes ga-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0);
+    }
+    50% {
+      transform: translateY(-5px) rotate(-2deg);
+    }
+  }
+  @keyframes ga-wave {
+    from {
+      transform: rotate(-4deg);
+    }
+    to {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes ga-trail {
+    to {
+      stroke-dashoffset: -48;
+    }
+  }
+  @keyframes ga-twinkle {
+    0%,
+    70%,
+    100% {
+      scale: 1;
+      opacity: 1;
+    }
+    85% {
+      scale: 0.6;
+      opacity: 0.5;
+    }
+  }
+  @keyframes ga-sway {
+    from {
+      transform: rotate(-1.4deg);
+    }
+    to {
+      transform: rotate(1.4deg);
+    }
+  }
+  html[data-motion="on"] .ga-blank {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ga-bob 3.6s ease-in-out infinite;
+  }
+  html[data-motion="on"] .ga-blank:nth-of-type(2) {
+    animation-delay: -1.2s;
+  }
+  html[data-motion="on"] .ga-blank:nth-of-type(3) {
+    animation-delay: -2.4s;
+  }
+  html[data-motion="on"] .ga-blanks .ga-trail,
+  html[data-motion="on"] .ga-plane .ft-ln:first-child {
+    animation: ga-trail 1.6s linear infinite;
+  }
+  html[data-motion="on"] .ga-grantedbag .ga-bagart,
+  html[data-motion="on"] .ga-matka {
+    transform-origin: 50% 100%;
+    animation: ga-bob var(--loop-bob) ease-in-out infinite;
+  }
+  html[data-motion="on"] .ga-hands {
+    transform-origin: 50% 100%;
+    animation: ga-wave var(--loop-sway) ease-in-out infinite alternate;
+  }
+  html[data-motion="on"] .ga-plane {
+    animation: ga-bob 4.2s ease-in-out infinite;
+  }
+  html[data-motion="on"] .ga-heart {
+    animation: ga-bob var(--loop-bob) ease-in-out infinite;
+  }
+  html[data-motion="on"] .ga-spark {
+    animation: ga-twinkle var(--loop-twinkle) ease-in-out infinite;
+  }
+  html[data-motion="on"] .ga-spark2 {
+    animation-delay: -3s;
+  }
+  html[data-motion="on"] .ga-sway .pi-polaroid {
+    animation: ga-sway var(--loop-sway) ease-in-out infinite alternate;
+  }
+  html[data-motion="on"] .ga-sway:nth-child(2) .pi-polaroid {
+    animation-duration: 3.9s;
+    animation-delay: -1.3s;
+  }
+  html[data-motion="on"] .ga-sway:nth-child(3) .pi-polaroid {
+    animation-duration: 3.1s;
+    animation-delay: -2.2s;
+  }
+
+  @media (max-width: 1199px) {
+    .ga-side {
+      display: none;
+    }
+  }
+  @media (max-width: 899px) {
+    .ga-grantedtop {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    .ga-grantedbag {
+      justify-self: center;
+      margin-right: 0;
+    }
+    .ga-empty {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+    .ga-blanks {
+      max-width: 220px;
     }
   }
 }

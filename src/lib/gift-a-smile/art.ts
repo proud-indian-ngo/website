@@ -61,6 +61,16 @@ export const JAR = svg(
 export const note = (fill: string) =>
   `<path class="${fill}" d="M-17 -11H9L17 -3V11H-17Z"/><path d="M9 -11V-3H17M-10 2H8"/>`;
 
+/** The empty hand: three blank notes fanned out where the drawn ones will land, and a dashed trail from the jar. */
+export const BLANK_NOTES = svg(
+  "ga-art ga-blanks",
+  "0 0 260 190",
+  `<path class="t ga-trail" d="M4 150C40 176 84 168 96 132"/>
+  <g class="ga-blank"><g transform="translate(150 118) rotate(-12) scale(2.6)">${note("fw")}</g></g>
+  <g class="ga-blank"><g transform="translate(196 70) rotate(9) scale(2.3)">${note("fs")}</g></g>
+  <g class="ga-blank"><g transform="translate(110 54) rotate(-4) scale(2)">${note("fm")}</g></g>`
+);
+
 /** An envelope, drawn with its flap open (.ga-flap-open) and shut (.ga-flap-shut); CSS shows one of them. */
 export const ENVELOPE = svg(
   "ga-art ga-env",

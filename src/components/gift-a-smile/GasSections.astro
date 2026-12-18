@@ -11,6 +11,11 @@ import type { View } from "../../lib/gift-a-smile/load";
 import { fillIn as fill } from "../../lib/gift-a-smile/text";
 import { asset } from "../../lib/images";
 import { newTab } from "../../lib/links";
+import ClosingPlane from "../doodles/ClosingPlane.astro";
+import HandsUp from "../doodles/HandsUp.astro";
+import HeartBadge from "../doodles/HeartBadge.astro";
+import Matka from "../doodles/Matka.astro";
+import Sparkle from "../doodles/Sparkle.astro";
 import AccentWord from "../ui/AccentWord.astro";
 import Button from "../ui/Button.astro";
 import NewTab from "../ui/NewTab.astro";
@@ -84,6 +89,8 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
 {
   section === "invite" && (
     <section class="ga-band ga-wash ga-invite" id="together" aria-labelledby="ga-invite-h" data-when="open" hidden={view !== "open"}>
+      <HandsUp class="ga-side ga-side-l ga-hands" aria-hidden="true" />
+      <ClosingPlane class="ga-side ga-side-r ga-plane" aria-hidden="true" />
       <div class="ga-wrap ga-narrow">
         <h2 id="ga-invite-h" class="ga-h2">
           {invite.heading.before} <AccentWord class="relative inline-block">{invite.heading.accent}</AccentWord>
@@ -177,7 +184,7 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
           )}
           <ul class="ga-pols">
             {lastYear.photos.map((p, i) => (
-              <li style={`rotate:${rotate[i % rotate.length]}`}>
+              <li style={`rotate:${rotate[i % rotate.length]}`} class="ga-sway">
                 <Polaroid src={asset(p.image)} alt={p.alt} width={300} phone="64vw" caption={p.caption} variant="tape" />
               </li>
             ))}
@@ -185,6 +192,12 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
         </div>
       </section>
       <section class="ga-band ga-sky ga-give" aria-labelledby="ga-give-h">
+        <div class="ga-side ga-side-l ga-givehearts" aria-hidden="true">
+          <HeartBadge class="ga-heart" />
+          <Sparkle class="ga-spark ga-spark1" />
+          <Sparkle class="ga-spark ga-spark2" />
+        </div>
+        <Matka class="ga-side ga-side-r ga-matka" aria-hidden="true" />
         <div class="ga-wrap ga-narrow">
           <h2 id="ga-give-h" class="ga-h2">{give.heading}</h2>
           <p class="ga-lede">{give.line}</p>

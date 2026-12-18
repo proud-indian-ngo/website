@@ -11,7 +11,7 @@ import {
   MAX_WISHES,
   type Status,
 } from "../../lib/gift-a-smile/api";
-import { ART, note } from "../../lib/gift-a-smile/art";
+import { ART, BLANK_NOTES, note } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import {
   childLine,
@@ -202,7 +202,7 @@ function renderHand(s: NonNullable<typeof page>["strings"]) {
           (can
             ? `<li class="ga-more-li"><button type="button" class="ga-more" data-draw="1" data-key="one-more"><span aria-hidden="true">+</span>${esc(s.oneMore)}</button></li>`
             : "")
-      : `<li class="ga-empty"><p class="ga-script">${esc(s.emptyTitle)}</p><p>${esc(s.emptyLine)}</p></li>`
+      : `<li class="ga-empty"><div><p class="ga-script">${esc(s.emptyTitle)}</p><p>${esc(s.emptyLine)}</p></div>${BLANK_NOTES}</li>`
   );
   show("next", n > 0);
   text("total", inr(total()));
@@ -223,6 +223,15 @@ function renderGranted(s: NonNullable<typeof page>["strings"]) {
         })
       : ""
   );
+  const bagCount = slot("granted-n");
+  if (
+    bagCount &&
+    state.known &&
+    bagCount.textContent !== String(counts.funded)
+  ) {
+    if (bagCount.textContent) bump(bagCount);
+    bagCount.textContent = String(counts.funded);
+  }
   const bar = slot("bar");
   if (bar)
     bar.style.width = `${counts.total ? (counts.funded / counts.total) * 100 : 0}%`;
