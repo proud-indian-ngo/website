@@ -155,6 +155,54 @@ export function unfold(card: HTMLElement) {
   );
 }
 
+/** A wish put back: its letter folds into a note at `from` (where the letter was) and flies back into the jar's mouth,
+ *  and the jar gives a small shake as it lands. */
+export function noteReturns(from: DOMRect, jar: HTMLElement) {
+  if (!on()) return;
+  const to = jar.getBoundingClientRect();
+  const x0 = from.left + from.width / 2 - 17;
+  const y0 = from.top + from.height / 2 - 12;
+  const x1 = to.left + to.width / 2 - 17;
+  const y1 = to.top + 30;
+  const top = Math.min(y0, y1) - 120;
+  piece(
+    "ga-fly fw",
+    [
+      {
+        transform: `translate(${x0}px,${y0}px) rotate(0) scale(2.6)`,
+        opacity: 1,
+      },
+      {
+        transform: `translate(${(x0 + x1) / 2}px,${top}px) rotate(-160deg) scale(1.4)`,
+        opacity: 1,
+        offset: 0.55,
+      },
+      {
+        transform: `translate(${x1}px,${y1 - 10}px) rotate(-330deg) scale(.9)`,
+        opacity: 1,
+        offset: 0.85,
+      },
+      {
+        transform: `translate(${x1}px,${y1 + 60}px) rotate(-350deg) scale(.6)`,
+        opacity: 0,
+      },
+    ],
+    { duration: 780, easing: "cubic-bezier(.45,0,.25,1)" }
+  ).finished.then(
+    () =>
+      jar.animate(
+        [
+          { rotate: "0deg" },
+          { rotate: "-3deg" },
+          { rotate: "2deg" },
+          { rotate: "0deg" },
+        ],
+        { duration: 320, easing: "ease-out" }
+      ),
+    () => undefined
+  );
+}
+
 /** Someone else granted a wish: one note leaves the jar. */
 export function noteLeaves(jar: HTMLElement) {
   if (!on()) return;

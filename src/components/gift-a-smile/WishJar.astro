@@ -8,10 +8,11 @@
  */
 import type { CollectionEntry } from "astro:content";
 import type { Wish } from "../../lib/gift-a-smile/api";
-import { JAR } from "../../lib/gift-a-smile/art";
+import { BAG, JAR } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import { type WishlistState, pack } from "../../lib/gift-a-smile/page-state";
 import { getSite } from "../../lib/content";
+import Sparkle from "../doodles/Sparkle.astro";
 import AccentWord from "../ui/AccentWord.astro";
 import Checkout from "./Checkout.astro";
 
@@ -101,13 +102,23 @@ const shown = view === "open";
 
 <section class="ga-band ga-paper" id="granted" aria-labelledby="ga-granted-h" data-when="open" hidden={!shown}>
   <div class="ga-wrap">
-    <h2 id="ga-granted-h" class="ga-h2">
-      {granted.heading.before}{" "}<AccentWord class="relative inline-block">{granted.heading.accent}</AccentWord>
-    </h2>
-    <p class="ga-big" data-ga="progress" aria-live="polite"></p>
-    <span class="ga-bar" aria-hidden="true"><i data-ga="bar"></i></span>
-    <p class="ga-lede">{granted.lede}</p>
-    <p class="ga-small" data-ga="granted-empty" hidden>{granted.empty}</p>
+    <div class="ga-grantedtop">
+      <div>
+        <h2 id="ga-granted-h" class="ga-h2">
+          {granted.heading.before}{" "}<AccentWord class="relative inline-block">{granted.heading.accent}</AccentWord>
+        </h2>
+        <p class="ga-big" data-ga="progress" aria-live="polite"></p>
+        <span class="ga-bar" aria-hidden="true"><i data-ga="bar"></i></span>
+        <p class="ga-lede">{granted.lede}</p>
+        <p class="ga-small" data-ga="granted-empty" hidden>{granted.empty}</p>
+      </div>
+      <div class="ga-grantedbag" aria-hidden="true">
+        <Fragment set:html={BAG} />
+        <b data-ga="granted-n"></b>
+        <Sparkle class="ga-star ga-star1" />
+        <Sparkle class="ga-star ga-star2" />
+      </div>
+    </div>
     <ul class="ga-granted" data-ga="granted"></ul>
     <p class="ga-center"><button type="button" class="pi-btn pi-btn--ghost" data-ga="more" data-key="more" hidden>{s.showMore}</button></p>
   </div>

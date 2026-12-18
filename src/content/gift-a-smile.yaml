@@ -54,18 +54,30 @@ steps:
       title: It starts with a question.
       line: Volunteers sit down with each child and ask what they’d like. Every answer is written down, folded and dropped in the jar.
       art: kit
+      photo:
+        image: photos/gas-step-ask.jpg
+        alt: A volunteer writes down the gift a girl asks for, with sample gifts on the table
     - when: Your part
       title: You pick wishes from the jar.
       line: One person grants a whole wish. Its price covers the gift, the wrapping and the trip.
       art: badminton
+      photo:
+        image: photos/gas-step-pack.jpg
+        alt: Volunteers sorting wrapped gifts on a table
     - when: One minute
       title: You sign a card.
       line: Your words go on a card. We add the child’s name when we print it, and a volunteer reads every message first.
       art: colours
+      photo:
+        image: photos/gas-step-card.jpg
+        alt: A volunteer reads a donor’s card before it goes with a gift
     - when: Handover day
       title: We hand it over.
       line: Every child gets a gift and a card. Proud Indian pays for the wishes nobody picks, so no child is left out.
       art: gift
+      photo:
+        image: photos/gas-step-handover.jpg
+        alt: A volunteer hands a boy his new cricket bat on handover day
 
 # The wishlist, while it is open
 jar:
@@ -296,7 +308,7 @@ fundraiser:
   strings:
     # {title} is the Fundraiser's
     docTitle: "{title} · Gift a Smile | Proud Indian"
-    # {n} wishes funded, {goal} the goal
+    # {n} wishes funded, {goal} the goal; the form follows the goal ("1 of 3 wishes")
     progress:
       {
         one: "{n} of {goal} wish granted",
@@ -322,6 +334,16 @@ fundraiser:
     heading: { before: Grant wishes, accent: together. }
     lede: Start a fundraiser for your family, friends or team. Set a goal in wishes, share the link, and everyone picks and pays for whole wishes. The page counts them up. No money passes through you.
     cta: Start a fundraiser
+    examples:
+      - art: cake
+        title: A birthday
+        line: Ask for wishes instead of presents. Every friend who joins grants a child one.
+      - art: team
+        title: Your team at work
+        line: Set a goal for the team, share the link in your group, and watch the count climb.
+      - art: building
+        title: Your building or club
+        line: One link in the residents’ or members’ group, and the neighbours grant wishes together.
   create:
     meta:
       title: Start a Gift a Smile fundraiser | Proud Indian
@@ -433,7 +455,7 @@ closed:
   lede: The wishlist has closed. Donors granted most of the wishes and Proud Indian pays for the rest, so every child gets a gift and a card on handover day.
   next: We’ll publish the results and photos here after the handover. If you paid for a wish, your confirmation is in your email, and your 80G receipt too if you asked for one.
   # {dates} is "7 and 8 February 2027"
-  handover: "Handover: {dates}."
+  handover: "Gifts are handed over in {months}, on a different day at each centre."
 
 # After handover. The numbers and photos come from the feed
 results:

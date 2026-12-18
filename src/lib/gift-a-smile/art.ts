@@ -41,6 +41,19 @@ export const ART = {
 
 export type ArtKey = keyof typeof ART;
 
+/** The kinds of fundraiser on the invite: a birthday cake, a team at work, a building. */
+export const OCCASIONS = {
+  cake: gift(
+    `<path class="t" d="M6 56h52"/><rect class="fm" x="10" y="34" width="44" height="20" rx="3"/><path class="fw" d="M10 34h44v6c-4 4-7 4-11 0-4 4-7 4-11 0-4 4-7 4-11 0-4 4-7 4-11 0z"/><rect class="fs" x="18" y="22" width="5" height="12" rx="1.5"/><rect class="fs" x="29.5" y="20" width="5" height="14" rx="1.5"/><rect class="fs" x="41" y="22" width="5" height="12" rx="1.5"/><path class="fm" d="M20.5 11c-3 4-2 7 0 7s3-3 0-7zM32 9c-3 4-2 7 0 7s3-3 0-7zM43.5 11c-3 4-2 7 0 7s3-3 0-7z"/>`
+  ),
+  team: gift(
+    `<path class="fs" d="M4 56c0-10 6-16 13-16s13 6 13 16z"/><circle class="fw" cx="17" cy="30" r="7"/><path class="fm" d="M34 56c0-10 6-16 13-16s13 6 13 16z"/><circle class="fw" cx="47" cy="30" r="7"/><path class="fw" d="M19 58c0-11 6-18 13-18s13 7 13 18z"/><circle class="fp" cx="32" cy="27" r="8"/>`
+  ),
+  building: gift(
+    `<path class="t" d="M4 57h56"/><rect class="fs" x="14" y="14" width="36" height="43" rx="2"/><path class="fm" d="M10 16L32 5l22 11z"/><rect class="fw" x="20" y="22" width="7" height="7" rx="1"/><rect class="fw" x="37" y="22" width="7" height="7" rx="1"/><rect class="fw" x="20" y="35" width="7" height="7" rx="1"/><rect class="fw" x="37" y="35" width="7" height="7" rx="1"/><path class="fm" d="M28 57V47h8v10z"/>`
+  ),
+} as const;
+
 const JAR_BODY =
   "M72 78C44 96 32 124 32 162V326c0 28 20 44 48 44h140c28 0 48-16 48-44V162c0-38-12-66-40-84z";
 /** The wish jar. The script draws the folded notes into .ga-notes; the glass front sits over them. */
@@ -60,6 +73,16 @@ export const JAR = svg(
 /** One folded note, drawn around its own centre; `fill` is one of the fill classes. */
 export const note = (fill: string) =>
   `<path class="${fill}" d="M-17 -11H9L17 -3V11H-17Z"/><path d="M9 -11V-3H17M-10 2H8"/>`;
+
+/** The empty hand: three blank notes fanned out where the drawn ones will land, and a dashed trail from the jar. */
+export const BLANK_NOTES = svg(
+  "ga-art ga-blanks",
+  "0 0 260 190",
+  `<path class="t ga-trail" d="M4 150C40 176 84 168 96 132"/>
+  <g class="ga-blank"><g transform="translate(150 118) rotate(-12) scale(2.6)">${note("fw")}</g></g>
+  <g class="ga-blank"><g transform="translate(196 70) rotate(9) scale(2.3)">${note("fs")}</g></g>
+  <g class="ga-blank"><g transform="translate(110 54) rotate(-4) scale(2)">${note("fm")}</g></g>`
+);
 
 /** An envelope, drawn with its flap open (.ga-flap-open) and shut (.ga-flap-shut); CSS shows one of them. */
 export const ENVELOPE = svg(

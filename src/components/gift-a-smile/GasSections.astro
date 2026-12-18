@@ -6,12 +6,18 @@
  */
 import type { CollectionEntry } from "astro:content";
 import type { Campaign } from "../../lib/gift-a-smile/api";
-import { ART } from "../../lib/gift-a-smile/art";
+import { ART, OCCASIONS } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import { fillIn as fill } from "../../lib/gift-a-smile/text";
 import { asset } from "../../lib/images";
 import { newTab } from "../../lib/links";
+import ClosingPlane from "../doodles/ClosingPlane.astro";
+import HandsUp from "../doodles/HandsUp.astro";
+import HeartBadge from "../doodles/HeartBadge.astro";
+import Matka from "../doodles/Matka.astro";
+import Sparkle from "../doodles/Sparkle.astro";
 import AccentWord from "../ui/AccentWord.astro";
+import Img from "../ui/Img.astro";
 import Button from "../ui/Button.astro";
 import NewTab from "../ui/NewTab.astro";
 import Polaroid from "../ui/Polaroid.astro";
@@ -29,20 +35,22 @@ const { steps, closed, results: r, lastYear, give } = page;
 const { invite } = page.fundraiser;
 const results = campaign?.results;
 
-/** "7 and 8 February 2027" from ISO dates in one month; anything else is listed in full */
-function dayList(dates: string[]) {
-  const parts = dates.map((d) =>
-    new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })
-      .formatToParts(new Date(d))
-      .reduce<Record<string, string>>((all, p) => ({ ...all, [p.type]: p.value }), {})
-  );
+/** The months the handover days fall in, since each centre hands over on its own day: "January 2027",
+ *  "January and February 2027", or "December 2026 and January 2027" */
+function monthList(dates: string[]) {
+  const months = [
+    ...new Set(
+      [...dates].sort().map((d) =>
+        new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(d))
+      )
+    ),
+  ];
+  const year = months[0]?.split(" ")[1];
+  const oneYear = months.every((m) => m.split(" ")[1] === year);
   const and = new Intl.ListFormat("en-IN", { type: "conjunction" });
-  const sameMonth = parts.every((p) => p.month === parts[0]?.month && p.year === parts[0]?.year);
-  return sameMonth && parts[0]
-    ? `${and.format(parts.map((p) => p.day!))} ${parts[0].month} ${parts[0].year}`
-    : and.format(parts.map((p) => `${p.day} ${p.month} ${p.year}`));
+  return oneYear ? `${and.format(months.map((m) => m.split(" ")[0]!))} ${year}` : and.format(months);
 }
-const handover = campaign?.handoverDates.length ? fill(closed.handover, { dates: dayList(campaign.handoverDates) }) : "";
+const handover = campaign?.handoverDates.length ? fill(closed.handover, { months: monthList(campaign.handoverDates) }) : "";
 const split = results
   ? [
       { n: results.byDonors, label: r.byDonors },
@@ -65,6 +73,7 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
         <ol class="ga-steps">
           {steps.items.map((step, i) => (
             <li>
+              <Img src={asset(step.photo.image)} alt={step.photo.alt} width={300} phone="calc(100vw - 40px)" class="ga-step-photo" />
               <span class="ga-step-art" set:html={ART[step.art]} />
               <p class="ga-step-when">
                 <span class="ga-num">{i + 1}</span>
@@ -84,11 +93,22 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
 {
   section === "invite" && (
     <section class="ga-band ga-wash ga-invite" id="together" aria-labelledby="ga-invite-h" data-when="open" hidden={view !== "open"}>
+      <HandsUp class="ga-side ga-side-l ga-hands" aria-hidden="true" />
+      <ClosingPlane class="ga-side ga-side-r ga-plane" aria-hidden="true" />
       <div class="ga-wrap ga-narrow">
         <h2 id="ga-invite-h" class="ga-h2">
           {invite.heading.before} <AccentWord class="relative inline-block">{invite.heading.accent}</AccentWord>
         </h2>
         <p class="ga-lede">{invite.lede}</p>
+        <ul class="ga-occasions">
+          {invite.examples.map((example) => (
+            <li class="wob">
+              <span class="ga-step-art" set:html={OCCASIONS[example.art]} />
+              <h3>{example.title}</h3>
+              <p>{example.line}</p>
+            </li>
+          ))}
+        </ul>
         <p class="ga-ctas">
           <Button href="/gift-a-smile/fundraise/" variant="sky" size="lg" arrow>
             {invite.cta}
@@ -177,7 +197,7 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
           )}
           <ul class="ga-pols">
             {lastYear.photos.map((p, i) => (
-              <li style={`rotate:${rotate[i % rotate.length]}`}>
+              <li style={`rotate:${rotate[i % rotate.length]}`} class="wob">
                 <Polaroid src={asset(p.image)} alt={p.alt} width={300} phone="64vw" caption={p.caption} variant="tape" />
               </li>
             ))}
@@ -185,6 +205,12 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
         </div>
       </section>
       <section class="ga-band ga-sky ga-give" aria-labelledby="ga-give-h">
+        <div class="ga-side ga-side-l ga-givehearts" aria-hidden="true">
+          <HeartBadge class="ga-heart" />
+          <Sparkle class="ga-star ga-star1" />
+          <Sparkle class="ga-star ga-star2" />
+        </div>
+        <Matka class="ga-side ga-side-r ga-matka" aria-hidden="true" />
         <div class="ga-wrap ga-narrow">
           <h2 id="ga-give-h" class="ga-h2">{give.heading}</h2>
           <p class="ga-lede">{give.line}</p>

@@ -62,7 +62,10 @@ function init() {
       link.href = `${location.origin}/gift-a-smile/f/${f.slug}/`;
       link.textContent = link.href.replace(/^https?:\/\//, "");
     }
-    text("progress", plural(f.funded, state.progress, { goal: f.goal }));
+    text(
+      "progress",
+      plural(f.goal, state.progress, { n: f.funded, goal: f.goal })
+    );
     const bar = slot("bar");
     if (bar) bar.style.width = `${Math.min(100, (f.funded / f.goal) * 100)}%`;
     const who = slot("who");
