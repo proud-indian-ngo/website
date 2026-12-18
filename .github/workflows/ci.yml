@@ -254,13 +254,22 @@ jobs:
           path: node_modules/.astro
           key: astro-${{ hashFiles('src/assets/**', 'bun.lock') }}
           restore-keys: astro-
+      # Gift a Smile runs against the mock (an open wishlist) for the build and the page's status calls: pi-dash only
+      # answers proudindian.ngo, so the real API from localhost is a console error, and the score would follow the
+      # Campaign's state rather than the code
+      - name: Start the Gift a Smile mock
+        run: |
+          nohup bun scripts/qa/mock-gift-a-smile.ts > /dev/null 2>&1 &
+          for _ in $(seq 50); do curl -sf http://127.0.0.1:8789/api/gift-a-smile/feed > /dev/null && exit 0; sleep 0.1; done
+          exit 1
       - name: Build
         run: bun run build
         env:
           PUBLIC_SITE_URL: https://proudindian.ngo
           PUBLIC_EVENTS_URL: ${{ vars.PUBLIC_EVENTS_URL }}
-          PUBLIC_GIFT_A_SMILE_API: ${{ vars.PUBLIC_GIFT_A_SMILE_API }}
-          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+          PUBLIC_GIFT_A_SMILE_API: http://127.0.0.1:8789/api/gift-a-smile
+          # Cloudflare's test site key, as in qa:gift-a-smile
+          PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
       - name: Playwright version
         id: playwright
