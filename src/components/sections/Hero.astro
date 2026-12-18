@@ -1,7 +1,9 @@
 ---
 /** Hero: giant "Optimist." with the kids stuck beside it, the 3.6k+ seal, and the programme marquee. */
 import MarginDoodles from "../margins/MarginDoodles.astro";
-import { getCopy, getSite } from "../../lib/content";
+import { fill, getCopy, getSite } from "../../lib/content";
+import { loadCampaign } from "../../lib/gift-a-smile/load";
+import { longDate } from "../../lib/gift-a-smile/text";
 import { asset } from "../../lib/images";
 import HeroSun from "../doodles/HeroSun.astro";
 import NudgeHand from "../doodles/NudgeHand.astro";
@@ -16,6 +18,12 @@ const site = await getSite();
 const h = copy.hero;
 const girl = asset(h.kids.girl.image);
 const boy = asset(h.kids.boy.image);
+// the seasonal tag beside the girl (she is a Gift a Smile photo): while the wishlist is open, as of this build
+const gas = await loadCampaign();
+const giftTag =
+  gas.view === "open" && gas.campaign
+    ? { line: fill(h.giftASmile.line, { date: longDate(gas.campaign.closesAt) }), cta: h.giftASmile.cta }
+    : null;
 ---
 
 <div class="s-hero relative" id="top" data-stagger data-load>
@@ -48,6 +56,16 @@ const boy = asset(h.kids.boy.image);
         crop={h.kids.girl.crop}
         width={260}
       />
+      {
+        giftTag && (
+          <a class="gtag wob flex flex-col gap-0.5 rounded-[10px] border-line border-ink bg-paper px-3.5 py-2.5 shadow-ink" href="/gift-a-smile/">
+            <span class="font-pi-sans text-13 font-medium">{giftTag.line}</span>
+            <b class="font-pi-sans text-16 font-bold">
+              {giftTag.cta} <span aria-hidden="true">→</span>
+            </b>
+          </a>
+        )
+      }
       <Sticker class="k2 slap wob" src={boy} alt={h.kids.boy.label} crop={h.kids.boy.crop} width={320} />
       <div class="seal slap wob" aria-hidden="true">
         <Seal /><b>{site.stats.optimists}</b>

@@ -1,0 +1,62 @@
+---
+/**
+ * Home, "Grant a child's wish.": the Gift a Smile band before Volunteer, only while the wishlist is open (as of this
+ * build). The wish jar from /gift-a-smile/, with a note for every nine Wishes, pops its lid when it scrolls into view
+ * and lets a folded note drift out now and then. Copy: copy.yaml → giftASmile. Styles: sections/gift-a-smile-band.css.
+ */
+import { fill, getCopy } from "../../lib/content";
+import { JAR, jarNotes, note } from "../../lib/gift-a-smile/art";
+import { loadCampaign } from "../../lib/gift-a-smile/load";
+import { longDate } from "../../lib/gift-a-smile/text";
+import Button from "../ui/Button.astro";
+import SectionHead from "../ui/SectionHead.astro";
+
+const g = (await getCopy()).giftASmile;
+const { campaign, wishes, view } = await loadCampaign();
+const prices = wishes.map((w) => w.price);
+const values = campaign && {
+  count: wishes.length.toLocaleString("en-IN"),
+  min: String(Math.min(...prices)),
+  max: String(Math.max(...prices)),
+  date: longDate(campaign.closesAt),
+};
+// the jar filled at build time, as /gift-a-smile/'s script fills its own
+const jar = JAR.replace('clip-path="url(#ga-jar-clip)"></g>', `clip-path="url(#ga-jar-clip)">${jarNotes(wishes.length)}</g>`);
+const href = "/gift-a-smile/#wishes";
+---
+
+{
+  view === "open" && values && wishes.length > 0 && (
+    <section
+      class="gsb relative z-3 overflow-hidden border-t-line border-ink bg-sky-wash px-14 pt-28 pb-32 max-tab:px-5 max-tab:pt-18 max-tab:pb-20"
+      id="gift-a-smile"
+      aria-labelledby="gsb-h"
+    >
+      <div class="relative z-2 mx-auto grid max-w-section grid-cols-[minmax(0,1fr)_320px] items-center gap-16 max-tab:grid-cols-1 max-tab:gap-10">
+        <div>
+          <SectionHead id="gsb-h" eyebrow={g.eyebrow} heading={g.heading} lede={g.lede} />
+          <ul class="mt-8 flex flex-wrap gap-2.5 font-pi-sans text-15 font-semibold" data-stagger="70">
+            {g.facts.map((f) => (
+              <li class="rounded-pill border-line border-ink bg-white px-3.5 py-1.5" data-reveal="rise">
+                {fill(f, values)}
+              </li>
+            ))}
+          </ul>
+          <Button href={href} variant="donate" size="lg" class="mt-9" arrow data-reveal="rise">
+            {g.cta}
+          </Button>
+        </div>
+        <a class="gsb-jar relative mx-auto block w-[300px] max-tab:w-[230px]" href={href} aria-label={g.jarLabel} data-reveal="slap">
+          <span class="gsb-floats loop" aria-hidden="true">
+            {["fs", "fm", "fw"].map((f) => (
+              <svg class="ga-art gsb-float t2" viewBox="-20 -14 40 28">
+                <Fragment set:html={note(f)} />
+              </svg>
+            ))}
+          </span>
+          <Fragment set:html={jar} />
+        </a>
+      </div>
+    </section>
+  )
+}

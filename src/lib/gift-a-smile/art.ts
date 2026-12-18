@@ -98,6 +98,20 @@ export const JAR = svg(
 export const note = (fill: string) =>
   `<path class="${fill}" d="M-17 -11H9L17 -3V11H-17Z"/><path d="M9 -11V-3H17M-10 2H8"/>`;
 
+/** The notes inside the jar (its .ga-notes), piled from the bottom: one for every nine Wishes, enough to see the jar
+ *  empty over the weeks and few enough to draw. */
+export function jarNotes(wishes: number) {
+  const fills = ["fp", "fs", "fm", "fw", "fp"];
+  let out = "";
+  for (let i = 0; i < Math.ceil(wishes / 9); i++) {
+    const row = Math.floor(i / 8);
+    const x = 54 + ((i % 8) * 27 + ((i * 37) % 13)) + (row % 2) * 10;
+    const y = 352 - row * 21 - ((i * 53) % 9);
+    out += `<g transform="translate(${x} ${y}) rotate(${((i * 47) % 70) - 35})"><g class="ga-n">${note(fills[i % fills.length]!)}</g></g>`;
+  }
+  return out;
+}
+
 /** The empty hand: three blank notes fanned out where the drawn ones will land, and a dashed trail from the jar. */
 export const BLANK_NOTES = svg(
   "ga-art ga-blanks",

@@ -1,6 +1,7 @@
 ---
 /** Header: split sticker pills on desktop, a burger that opens the poster menu below 1180px. */
 import { getCopy } from "../../lib/content";
+import { loadCampaign } from "../../lib/gift-a-smile/load";
 import { type Anchors, linkTo } from "../../lib/links";
 import Lockup from "../brand/Lockup.astro";
 import Button from "../ui/Button.astro";
@@ -19,6 +20,8 @@ interface Props {
 }
 const { anchors, links = nav.links, join = "#volunteer", joinLabel = nav.join } = Astro.props;
 const to = (href: string) => linkTo(href, anchors);
+// the seasonal link: while the Gift a Smile wishlist is open (as of this build), on every page but its own
+const giftOpen = (await loadCampaign()).view === "open" && !Astro.url.pathname.startsWith("/gift-a-smile");
 ---
 
 <a class="skip" href="#main">{nav.skip}</a>
@@ -36,6 +39,16 @@ const to = (href: string) => linkTo(href, anchors);
         ><Lockup class="lk block aspect-[6.2877] h-7 w-auto max-tab:h-6 max-[359px]:h-[18px]" /></a
       >
       <ul class="links ml-3 flex gap-0.5 font-pi-sans text-14 font-medium max-nav:hidden">
+        {
+          giftOpen && (
+            <li>
+              <a href="/gift-a-smile/" class="gas flex items-center gap-[7px] rounded-pill border-line border-ink bg-marigold px-3 py-[7.5px] font-semibold">
+                <i aria-hidden="true" class="size-2 rounded-round border-line border-ink bg-white" />
+                {nav.giftASmile}
+              </a>
+            </li>
+          )
+        }
         {
           links.map((l) => (
             <li>

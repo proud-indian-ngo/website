@@ -7,6 +7,8 @@
   grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
   grid-template-areas: "h h" "r g";
   column-gap: clamp(var(--space-32), 5vw, var(--space-110));
+  /* the girl's height, which places the Gift a Smile tag on her */
+  --k1h: clamp(290px, 20vw, 400px);
 }
 .s-hero h1 {
   font-weight: inherit;
@@ -27,7 +29,7 @@
   justify-self: start;
   position: relative;
   z-index: 3;
-  height: clamp(290px, 20vw, 400px);
+  height: var(--k1h);
   margin-top: var(--space-44);
   transform: rotate(-4deg);
   transform-origin: 50% 100%;
@@ -43,6 +45,18 @@
 }
 .s-hero .k1m {
   display: none;
+}
+/* the Gift a Smile tag, only while the wishlist is open: stuck on the girl, who is a Gift a Smile photo */
+.s-hero .gtag {
+  grid-area: g;
+  align-self: end;
+  justify-self: start;
+  position: relative;
+  z-index: 5;
+  width: 250px;
+  margin-left: calc(var(--k1h) * 0.18 - 250px);
+  margin-bottom: calc(var(--k1h) * 0.1);
+  transform: rotate(-4deg);
 }
 .s-hero .spark {
   position: absolute;
@@ -97,8 +111,10 @@
   .s-hero .hwrap {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+  .s-hero .hwrap {
+    --k1h: clamp(190px, 24vw, 250px);
+  }
   .s-hero .k1 {
-    height: clamp(190px, 24vw, 250px);
     margin-right: clamp(150px, 20vw, 220px);
   }
   .s-hero .spark {
@@ -118,6 +134,15 @@
   .s-hero .spark,
   .s-hero .seal {
     display: none;
+  }
+  .s-hero .gtag {
+    position: absolute;
+    left: 0;
+    bottom: var(--space-32);
+    width: auto;
+    max-width: min(230px, calc(100% - 150px));
+    margin: 0;
+    transform: rotate(-4deg);
   }
   .s-hero .k1m {
     display: block;

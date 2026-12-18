@@ -263,6 +263,8 @@ const copy = defineCollection({
       join: z.string(),
       donate: z.string(),
       openMenu: z.string(),
+      /** the seasonal link, only while the Gift a Smile wishlist is open */
+      giftASmile: z.string(),
     }),
     menu: z.object({
       label: z.string(),
@@ -281,6 +283,8 @@ const copy = defineCollection({
         })
       ),
       kid: asset,
+      /** the seasonal link and its badge, only while the Gift a Smile wishlist is open */
+      giftASmile: z.object({ label: z.string(), badge: z.string() }),
     }),
     programmeIndexLabel: z.string(),
     hero: z.object({
@@ -290,8 +294,19 @@ const copy = defineCollection({
       join: z.string(),
       donate: z.string(),
       kids: z.object({ girl: kid, boy: kid }),
+      /** the tag beside the girl, only while the Gift a Smile wishlist is open; {date} is its closing date */
+      giftASmile: z.object({ line: z.string(), cta: z.string() }),
     }),
     marquee: z.object({ label: z.string(), items: z.array(link) }),
+    /** the home page's Gift a Smile band, only while the wishlist is open */
+    giftASmile: z.object({
+      eyebrow: z.string(),
+      heading: z.object({ before: z.string(), accent: z.string() }),
+      lede: z.string(),
+      facts: z.array(z.string()),
+      cta: z.string(),
+      jarLabel: z.string(),
+    }),
     programmesIntro: z.object({
       eyebrow: z.string(),
       heading: z.object({
