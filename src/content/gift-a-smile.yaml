@@ -482,7 +482,7 @@ items:
   rules:
     - {
         match: remote,
-        art: gift,
+        art: car,
         note: "A car to race around the room, with its own remote.",
       }
     - {
@@ -497,7 +497,7 @@ items:
       }
     - {
         match: watch,
-        art: gift,
+        art: watch,
         note: "A wristwatch to wear to school every day.",
       }
     - {
@@ -515,29 +515,29 @@ items:
         art: football,
         note: "A ball to share with the whole street.",
       }
-    - { match: plush, art: gift, note: "A soft toy to hug at bedtime." }
+    - { match: plush, art: plush, note: "A soft toy to hug at bedtime." }
     - {
         match: sling bag,
-        art: bag,
+        art: sling,
         note: "A small bag to carry the little things everywhere.",
       }
     - {
         match: sunglasses,
-        art: gift,
+        art: shades,
         note: "A cap and a pair of sunglasses for sunny days.",
       }
     - {
         match: chess,
-        art: gift,
+        art: games,
         note: "A chess and Ludo board for games with family and friends.",
       }
     - {
         match: wallet,
-        art: gift,
+        art: wallet,
         note: "A wallet for pocket money and the bus pass.",
       }
     - {
         match: crossword,
-        art: gift,
+        art: crossword,
         note: "A word game to play with family and friends.",
       }

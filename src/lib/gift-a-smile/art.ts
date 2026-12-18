@@ -34,6 +34,30 @@ export const ART = {
   bottle: gift(
     `<path class="fs" d="M24 22h16l3 8v22c0 3-2 5-5 5H26c-3 0-5-2-5-5V30z"/><rect class="fw" x="25" y="10" width="14" height="10" rx="2"/><path class="t" d="M21 38h22"/><path d="M39 12c8-2 10 6 6 10"/>`
   ),
+  car: gift(
+    `<path d="M51 30V14"/><circle class="fm" cx="51" cy="12" r="2.5"/><path class="fs" d="M7 44v-8c0-3 2-5 5-5h9l6-8h13l7 8h6c3 0 5 2 5 5v8z"/><path class="fw" d="M25 31l4-5h9l4 5z"/><circle class="fw" cx="18" cy="45" r="6"/><circle class="fw" cx="46" cy="45" r="6"/><path class="t" d="M30 38h6"/>`
+  ),
+  watch: gift(
+    `<path class="fm" d="M24 5h16l-2 14H26z"/><path class="fm" d="M26 45h12l2 14H24z"/><path class="t" d="M29 51h6M29 55h6"/><path d="M47 32h3"/><circle class="fs" cx="32" cy="32" r="15"/><circle class="fw" cx="32" cy="32" r="10.5"/><path class="t2" d="M32 25v7l5 3"/>`
+  ),
+  plush: gift(
+    `<circle class="fm" cx="19" cy="13" r="6"/><circle class="fm" cx="45" cy="13" r="6"/><path class="t" d="M17 15a3 3 0 0 1 3-3M47 15a3 3 0 0 0-3-3"/><ellipse class="fm" cx="32" cy="46" rx="15" ry="12"/><ellipse class="fw" cx="32" cy="48" rx="7" ry="6"/><circle class="fm" cx="32" cy="24" r="13"/><ellipse class="fw" cx="32" cy="29" rx="6" ry="4.5"/><ellipse class="fi" cx="32" cy="27.5" rx="2" ry="1.2"/><circle class="fi" cx="27" cy="21" r="1.2"/><circle class="fi" cx="37" cy="21" r="1.2"/>`
+  ),
+  sling: gift(
+    `<path d="M17 36C13 8 51 8 47 36"/><rect class="fs" x="13" y="32" width="38" height="24" rx="6"/><path class="fm" d="M13 39c0-5 2-7 7-7h24c5 0 7 2 7 7l-19 9z"/><circle class="fw" cx="32" cy="46" r="2.5"/>`
+  ),
+  shades: gift(
+    `<path class="fs" d="M8 32c0-17 32-17 32 0h13c2 0 2 4 0 4H8z"/><circle class="fm" cx="24" cy="19" r="2"/><path class="t" d="M24 21v11"/><path class="fi" d="M10 44h16l-1 6c-1 4-13 4-14 0z"/><path class="fi" d="M38 44h16l-1 6c-1 4-13 4-14 0z"/><path d="M26 45c3-2 9-2 12 0"/>`
+  ),
+  games: gift(
+    `<path class="fw" d="M18 30h10l3 17H15z"/><circle class="fw" cx="23" cy="22" r="7"/><rect class="fw" x="10" y="47" width="26" height="7" rx="2"/><g transform="rotate(12 46 41)"><rect class="fm" x="35" y="30" width="22" height="22" rx="4"/><circle class="fi" cx="41" cy="36" r="1"/><circle class="fi" cx="46" cy="41" r="1"/><circle class="fi" cx="51" cy="46" r="1"/></g>`
+  ),
+  wallet: gift(
+    `<path class="fw" d="M14 21l3-11 30 5-1 6z"/><rect class="fm" x="8" y="20" width="48" height="34" rx="5"/><path class="fs" d="M40 30h16v14H40a7 7 0 0 1 0-14z"/><circle class="fw" cx="42" cy="37" r="2.5"/>`
+  ),
+  crossword: gift(
+    `<rect class="fw" x="10" y="10" width="44" height="44" rx="3"/><path class="fi t" d="M43 10h11v11H43zM10 32h11v11H10zM32 43h11v11H32z"/><path class="fs t" d="M10 10h11v11H10zM21 21h11v11H21zM32 32h11v11H32z"/><path class="t" d="M21 10v44M32 10v44M43 10v44M10 21h44M10 32h44M10 43h44"/><rect x="10" y="10" width="44" height="44" rx="3"/>`
+  ),
   gift: gift(
     `<path class="fm" d="M32 20C24 8 14 14 20 20z"/><path class="fm" d="M32 20c8-12 18-6 12 0z"/><rect class="fs" x="9" y="20" width="46" height="11" rx="3"/><path class="fw" d="M13 31h38v21c0 3-2 5-5 5H18c-3 0-5-2-5-5z"/><path class="fm" d="M28 20h8v37h-8z"/>`
   ),
