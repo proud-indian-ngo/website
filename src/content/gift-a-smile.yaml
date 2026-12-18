@@ -308,7 +308,7 @@ fundraiser:
   strings:
     # {title} is the Fundraiser's
     docTitle: "{title} · Gift a Smile | Proud Indian"
-    # {n} wishes funded, {goal} the goal
+    # {n} wishes funded, {goal} the goal; the form follows the goal ("1 of 3 wishes")
     progress:
       {
         one: "{n} of {goal} wish granted",

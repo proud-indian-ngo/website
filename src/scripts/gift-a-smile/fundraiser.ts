@@ -38,7 +38,7 @@ function show(s: FundraiserStrings, f: Fundraiser) {
   document.title = fill(s.docTitle, { title: f.title });
   text("title", f.title);
   text("story", f.story);
-  text("progress", plural(f.funded, s.progress, { goal: f.goal }));
+  text("progress", plural(f.goal, s.progress, { n: f.funded, goal: f.goal }));
   const bar = slot("bar");
   if (bar) bar.style.width = `${Math.min(100, (f.funded / f.goal) * 100)}%`;
   text(
