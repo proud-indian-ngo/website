@@ -1172,6 +1172,8 @@ const giftASmile = defineCollection({
         "thanksReceipt",
         "refunded",
         "paymentReceived",
+        "refundedHeading",
+        "waitingHeading",
         "again"
       ).extend({
         ...plurals(

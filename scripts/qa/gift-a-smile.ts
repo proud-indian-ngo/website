@@ -705,12 +705,36 @@ async function checkout(browser: Browser) {
   await dialog(page, "pay").click();
   await page.locator('[data-ga="ending"] .ga-notice').waitFor();
   check(
-    "refunded: the full amount is said, and there is no envelope",
-    (await ending(page)).includes(
-      `refunded the full ₹${paid.toLocaleString("en-IN")}`
-    ) && (await page.locator(".ga-envwrap").count()) === 0
+    "refunded: the full amount is said under its own heading, and there is no envelope",
+    (await ending(page)).startsWith("Your payment is refunded") &&
+      (await ending(page)).includes(
+        `refunded the full ₹${paid.toLocaleString("en-IN")}`
+      ) &&
+      (await page.locator(".ga-envwrap").count()) === 0
   );
   await refund.ctx.close();
+
+  // --- Checkout closed, and pi-dash still has the payment as pending when the page stops asking
+  const waiting = await atCheckout(browser);
+  page = waiting.page;
+  await pay(page);
+  await dialog(page, "close").waitFor();
+  await page.route("**/baskets/*", (route) =>
+    route.fulfill({
+      json: { status: "pending", funded: [], refunded: [], receipt: false },
+    })
+  );
+  await dialog(page, "close").click();
+  await page
+    .locator('[data-ga="ending"] .ga-notice')
+    .waitFor({ timeout: 30_000 });
+  check(
+    "pending at the bank: the donor is told to wait, not that the payment was received",
+    ((await ending(page)).startsWith("Waiting for your bank") &&
+      /Please don’t pay again/.test(await ending(page))) ||
+      (await ending(page))
+  );
+  await waiting.ctx.close();
 
   // --- what pi-dash can refuse
   const refused = await atCheckout(browser);

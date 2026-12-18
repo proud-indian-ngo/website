@@ -279,7 +279,10 @@ checkout:
         many: "Someone else got to {n} of your wishes a moment before your payment landed: {list}. We’ve refunded {amount}, and it reaches you in 5 to 7 working days.",
       }
     refunded: Someone else got to every wish in your basket a moment before your payment landed. We’ve refunded the full {amount}, and it reaches you in 5 to 7 working days. The jar still has wishes waiting.
+    # the heading when no envelope goes in the bag
     paymentReceived: Payment received
+    refundedHeading: Your payment is refunded
+    waitingHeading: Waiting for your bank
     again: Pick more wishes
 
 # Fundraisers: /gift-a-smile/f/<slug>/ (a shared page that counts the wishes paid for through it),

@@ -234,7 +234,12 @@ export function reportLost(lost: JarWish[]) {
   go("browse", "hand-h");
 }
 
-function finish(funded: JarWish[], note: string, receipt: boolean) {
+function finish(
+  funded: JarWish[],
+  note: string,
+  receipt: boolean,
+  heading?: string
+) {
   const ending = slot("ending");
   if (!co || !ending) return;
   for (const w of picked()) putBack(w.id);
@@ -244,7 +249,7 @@ function finish(funded: JarWish[], note: string, receipt: boolean) {
   busyLine = "";
   problem = "";
   state.locked = false;
-  showEnding(ending, co.strings, { funded, note, receipt });
+  showEnding(ending, co.strings, { funded, heading, note, receipt });
   go("done", "ending");
   host?.recheck();
   document.dispatchEvent(new CustomEvent(PAID));
@@ -282,7 +287,8 @@ function conclude(answer: BasketState, paidFor: JarWish[]) {
     return finish(
       [],
       fill(co.strings.refunded, { amount: inr(sum(paidFor)) }),
-      false
+      false,
+      co.strings.refundedHeading
     );
   finish(
     funded,
@@ -310,13 +316,18 @@ async function afterPayment(
   const answer = await settled(ask);
   // the id stays kept: a reload later can still show how it ended
   if (!answer)
-    return finish(
-      [],
-      paymentId
-        ? fill(co.strings.unconfirmed, { email: co.email, id: paymentId })
-        : fill(co.strings.unsettled, { email: co.email }),
-      false
-    );
+    return paymentId
+      ? finish(
+          [],
+          fill(co.strings.unconfirmed, { email: co.email, id: paymentId }),
+          false
+        )
+      : finish(
+          [],
+          fill(co.strings.unsettled, { email: co.email }),
+          false,
+          co.strings.waitingHeading
+        );
   // the attempt pi-dash saw came to nothing
   if (answer.status === "open" || answer.status === "expired")
     return letGo(order, co.strings.dismissed);
