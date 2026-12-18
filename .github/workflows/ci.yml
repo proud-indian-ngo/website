@@ -271,6 +271,9 @@ jobs:
           # Cloudflare's test site key, as in qa:gift-a-smile
           PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
           PUBLIC_POSTHOG_KEY: ${{ vars.PUBLIC_POSTHOG_KEY }}
+      # the site's CSP lets the page reach pi-dash only; the mock stands in for it
+      - name: Let the page reach the mock
+        run: sed -i 's|connect-src '"'"'self'"'"' https://dash.proudindian.ngo|& http://127.0.0.1:8789|' dist/_headers
       - name: Playwright version
         id: playwright
         run: echo "version=$(bun -p 'require("playwright/package.json").version')" >> "$GITHUB_OUTPUT"
