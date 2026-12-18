@@ -54,18 +54,30 @@ steps:
       title: It starts with a question.
       line: Volunteers sit down with each child and ask what they’d like. Every answer is written down, folded and dropped in the jar.
       art: kit
+      photo:
+        image: photos/gas-step-ask.jpg
+        alt: A volunteer listens as a girl says what she would like
     - when: Your part
       title: You pick wishes from the jar.
       line: One person grants a whole wish. Its price covers the gift, the wrapping and the trip.
       art: badminton
+      photo:
+        image: photos/gas-step-pack.jpg
+        alt: Volunteers sorting wrapped gifts on a table
     - when: One minute
       title: You sign a card.
       line: Your words go on a card. We add the child’s name when we print it, and a volunteer reads every message first.
       art: colours
+      photo:
+        image: photos/gas-step-card.jpg
+        alt: A volunteer reads a donor’s card before it goes with a gift
     - when: Handover day
       title: We hand it over.
       line: Every child gets a gift and a card. Proud Indian pays for the wishes nobody picks, so no child is left out.
       art: gift
+      photo:
+        image: photos/gas-step-handover.jpg
+        alt: A volunteer hands a boy his new cricket bat on handover day
 
 # The wishlist, while it is open
 jar:

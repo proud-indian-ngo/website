@@ -1046,6 +1046,8 @@ const giftASmile = defineCollection({
             title: z.string(),
             line: z.string(),
             art: giftArt,
+            /** a photo from last year's Gift a Smile for this step */
+            photo: pic,
           })
         )
         .min(3),

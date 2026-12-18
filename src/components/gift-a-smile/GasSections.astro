@@ -17,6 +17,7 @@ import HeartBadge from "../doodles/HeartBadge.astro";
 import Matka from "../doodles/Matka.astro";
 import Sparkle from "../doodles/Sparkle.astro";
 import AccentWord from "../ui/AccentWord.astro";
+import Img from "../ui/Img.astro";
 import Button from "../ui/Button.astro";
 import NewTab from "../ui/NewTab.astro";
 import Polaroid from "../ui/Polaroid.astro";
@@ -72,6 +73,7 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
         <ol class="ga-steps">
           {steps.items.map((step, i) => (
             <li>
+              <Img src={asset(step.photo.image)} alt={step.photo.alt} width={300} phone="calc(100vw - 40px)" class="ga-step-photo" />
               <span class="ga-step-art" set:html={ART[step.art]} />
               <p class="ga-step-when">
                 <span class="ga-num">{i + 1}</span>
