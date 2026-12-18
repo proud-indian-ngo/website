@@ -1213,7 +1213,19 @@ const giftASmile = defineCollection({
         "downTitle",
         "down"
       ).extend(plurals("progress", "contributor", "ended").shape),
-      invite: z.object({ heading, lede: z.string(), cta: z.string() }),
+      invite: z.object({
+        heading,
+        lede: z.string(),
+        cta: z.string(),
+        /** the kinds of fundraiser people start, each with its drawing (art.ts → OCCASIONS) */
+        examples: z.array(
+          z.object({
+            art: z.enum(["cake", "team", "building"]),
+            title: z.string(),
+            line: z.string(),
+          })
+        ),
+      }),
       create: text(
         "lede",
         "legend",

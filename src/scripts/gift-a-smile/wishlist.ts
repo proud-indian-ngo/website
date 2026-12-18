@@ -28,7 +28,14 @@ import {
   renderCheckout,
   reportLost,
 } from "./checkout";
-import { bump, flyNote, noteLeaves, popJar, unfold } from "./jar-motion";
+import {
+  bump,
+  flyNote,
+  noteLeaves,
+  noteReturns,
+  popJar,
+  unfold,
+} from "./jar-motion";
 import { followStatus } from "./live";
 import {
   type JarWish,
@@ -372,9 +379,14 @@ function init() {
     const { draw: count, back, item } = target.dataset;
     if (count) return pull(Number(count));
     if (back) {
+      const letter = target.closest("li")?.getBoundingClientRect();
       putBack(back);
       notice = "";
       text("say", built.strings.putBackDone);
+      render();
+      const jar = slot("jar");
+      if (letter && jar) noteReturns(letter, jar);
+      return;
     } else if (item) state.filter = built.items[Number(item)] ?? null;
     else grantedShown += GRANTED_PAGE * 2;
     render();

@@ -1608,12 +1608,43 @@
     width: 24px;
     height: 24px;
   }
-  .ga-sway .pi-polaroid {
-    transform-origin: 50% 0;
+
+  .ga-occasions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 36px auto 0;
+    max-width: 900px;
+    text-align: left;
+  }
+  .ga-occasions li {
+    background: var(--color-white);
+    border: var(--line-ink);
+    border-radius: var(--radius-22);
+    padding: 20px;
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .ga-occasions li:nth-child(odd) {
+    rotate: -0.8deg;
+  }
+  .ga-occasions li:nth-child(even) {
+    rotate: 0.9deg;
+  }
+  .ga-occasions h3 {
+    font-family: var(--font-pi-display);
+    font-weight: 800;
+    font-size: 21px;
+    line-height: 1.05;
+    letter-spacing: var(--tracking-label);
+    margin: 10px 0 6px;
+  }
+  .ga-occasions p {
+    font-size: 15px;
+    line-height: 1.45;
   }
 
   /* the loops, only while motion is on: the blank notes and the bag bob, the hands wave, the plane's trail runs,
-     the sparkles twinkle and last year's photos sway from their tape */
+     and the sparkles twinkle */
   @keyframes ga-bob {
     0%,
     100% {
@@ -1646,14 +1677,6 @@
     85% {
       scale: 0.6;
       opacity: 0.5;
-    }
-  }
-  @keyframes ga-sway {
-    from {
-      transform: rotate(-1.4deg);
-    }
-    to {
-      transform: rotate(1.4deg);
     }
   }
   html[data-motion="on"] .ga-blank {
@@ -1692,17 +1715,6 @@
   html[data-motion="on"] .ga-spark2 {
     animation-delay: -3s;
   }
-  html[data-motion="on"] .ga-sway .pi-polaroid {
-    animation: ga-sway var(--loop-sway) ease-in-out infinite alternate;
-  }
-  html[data-motion="on"] .ga-sway:nth-child(2) .pi-polaroid {
-    animation-duration: 3.9s;
-    animation-delay: -1.3s;
-  }
-  html[data-motion="on"] .ga-sway:nth-child(3) .pi-polaroid {
-    animation-duration: 3.1s;
-    animation-delay: -2.2s;
-  }
 
   @media (max-width: 1199px) {
     .ga-side {
@@ -1710,6 +1722,9 @@
     }
   }
   @media (max-width: 899px) {
+    .ga-occasions {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .ga-grantedtop {
       grid-template-columns: minmax(0, 1fr);
       gap: 30px;

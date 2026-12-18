@@ -6,7 +6,7 @@
  */
 import type { CollectionEntry } from "astro:content";
 import type { Campaign } from "../../lib/gift-a-smile/api";
-import { ART } from "../../lib/gift-a-smile/art";
+import { ART, OCCASIONS } from "../../lib/gift-a-smile/art";
 import type { View } from "../../lib/gift-a-smile/load";
 import { fillIn as fill } from "../../lib/gift-a-smile/text";
 import { asset } from "../../lib/images";
@@ -96,6 +96,15 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
           {invite.heading.before} <AccentWord class="relative inline-block">{invite.heading.accent}</AccentWord>
         </h2>
         <p class="ga-lede">{invite.lede}</p>
+        <ul class="ga-occasions">
+          {invite.examples.map((example) => (
+            <li class="wob">
+              <span class="ga-step-art" set:html={OCCASIONS[example.art]} />
+              <h3>{example.title}</h3>
+              <p>{example.line}</p>
+            </li>
+          ))}
+        </ul>
         <p class="ga-ctas">
           <Button href="/gift-a-smile/fundraise/" variant="sky" size="lg" arrow>
             {invite.cta}
@@ -184,7 +193,7 @@ const rotate = ["-2.5deg", "2deg", "-1deg"];
           )}
           <ul class="ga-pols">
             {lastYear.photos.map((p, i) => (
-              <li style={`rotate:${rotate[i % rotate.length]}`} class="ga-sway">
+              <li style={`rotate:${rotate[i % rotate.length]}`} class="wob">
                 <Polaroid src={asset(p.image)} alt={p.alt} width={300} phone="64vw" caption={p.caption} variant="tape" />
               </li>
             ))}

@@ -322,6 +322,16 @@ fundraiser:
     heading: { before: Grant wishes, accent: together. }
     lede: Start a fundraiser for your family, friends or team. Set a goal in wishes, share the link, and everyone picks and pays for whole wishes. The page counts them up. No money passes through you.
     cta: Start a fundraiser
+    examples:
+      - art: cake
+        title: A birthday
+        line: Ask for wishes instead of presents. Every friend who joins grants a child one.
+      - art: team
+        title: Your team at work
+        line: Set a goal for the team, share the link in your group, and watch the count climb.
+      - art: building
+        title: Your building or club
+        line: One link in the residents’ or members’ group, and the neighbours grant wishes together.
   create:
     meta:
       title: Start a Gift a Smile fundraiser | Proud Indian
