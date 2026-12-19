@@ -501,7 +501,7 @@ interface MockLog {
     wishes: string[];
     donor: { name: string; email: string; phone: string };
     address: Record<string, string>;
-    receipt: null | { pan: string; address: Record<string, string> };
+    receipt: null | { pan: string };
     message: string | null;
     messages: Record<string, string>;
     signOff: { kind: string; text?: string };
@@ -670,7 +670,7 @@ async function checkout(browser: Browser) {
       sent.address.pincode === "560103" &&
       sent.address.line1 === "12 Example Street" &&
       sent.receipt?.pan === "ABCDE1234F" &&
-      sent.receipt.address.pincode === "560103" &&
+      Object.keys(sent.receipt).join() === "pan" &&
       sent.fundraiser === null &&
       sent.whatsappOptIn === false &&
       sent.noticeVersion === "2026-12-19" &&
