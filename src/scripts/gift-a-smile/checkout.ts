@@ -177,11 +177,7 @@ function request(token: string, clientKey: string): BasketRequest {
       phone: phone(value("donor.phone")) ?? "",
     },
     address,
-    // `receipt.address` repeats the address for pi-dash versions that read it only there; drop it once every
-    // deployed pi-dash takes the top-level `address`
-    receipt: wants80g()
-      ? { pan: value("receipt.pan").toUpperCase(), address }
-      : null,
+    receipt: wants80g() ? { pan: value("receipt.pan").toUpperCase() } : null,
     message: message || null,
     messages,
     signOff:

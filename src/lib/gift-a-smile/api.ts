@@ -243,9 +243,8 @@ export interface BasketRequest {
   donor: { name: string; email: string; phone: string };
   /** every donation: the receipt carries it */
   address: BasketAddress;
-  /** only when the donor asked for an 80G receipt. `address` repeats the one above for pi-dash versions that read
-   *  it only here */
-  receipt: null | { pan: string; address: BasketAddress };
+  /** only when the donor asked for an 80G receipt */
+  receipt: null | { pan: string };
   /** the donor's words for every child, or null for the standard greeting */
   message: string | null;
   /** a different message for single children, by Wish id */
