@@ -10,7 +10,7 @@ summary: what personal data we collect from visitors, donors, volunteers, people
 draft: false
 draftNote: This policy is a draft and may change.
 # change this whenever the policy changes (see "Changes to this policy")
-effectiveDate: "18 December 2026"
+effectiveDate: "19 December 2026"
 lede: >-
   This policy explains what personal data Proud Indian collects, why we collect it, who we share it with, how long we
   keep it and what you can ask us to do with it. It covers this website, our volunteer dashboard at
@@ -85,10 +85,11 @@ On the [Gift a Smile](/gift-a-smile/) wishlist you pay for one or more children'
 
 - your name, email address and phone number;
 - whether you want WhatsApp messages as well as email (the box is unticked unless you tick it);
-- your PAN and address, only if you tick the box for an 80G receipt;
+- your address, city and pincode, which the donation receipt carries and income-tax law requires for every donation;
+- your PAN, only if you tick the box for an 80G receipt;
 - optionally, a message for the card that goes with each gift, and the name the card is signed with: your first name, a family or team name you type, or "A friend".
 
-We write to you by email: to confirm your gift, and to tell you if a wish you paid for had already been taken and we refunded it. If you ticked the box for an 80G receipt, the receipt comes in its own email within about an hour of paying; without the tick there is no receipt. After handover day we send one more email with a note and photos from the day. If you tick "Also message me on WhatsApp", the confirmation and that note also come to your phone on WhatsApp; if you don't, we don't message you there. The confirmation has a link to opt out of the note after handover day, which stops it by email and WhatsApp alike. Your phone number is filled in on Razorpay's payment form and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
+We write to you by email: to confirm your gift, and to tell you if a wish you paid for had already been taken and we refunded it. Your donation receipt comes in its own email within about an hour of paying. It carries the 80G line only if you ticked the box for an 80G receipt and gave your PAN. After handover day we send one more email with a note and photos from the day. If you tick "Also message me on WhatsApp", the confirmation and that note also come to your phone on WhatsApp; if you don't, we don't message you there. The confirmation has a link to opt out of the note after handover day, which stops it by email and WhatsApp alike. Your phone number is filled in on Razorpay's payment form and kept with your donation record, so that our team can reach you about your gift if needed. We use your address for your donation receipt and your donation record, and your PAN only for the 80G receipt and the report to the Income Tax Department, as described under [If you donate](#if-you-donate). A volunteer reads every message before it is printed, and we may leave out a message that isn't suitable for a child. The child sees the message and the name it is signed with, never your surname, email or phone. We record that you agreed to the notice, when, and which version of it you saw.
 
 The wishlist page does not show who paid for a wish. If you give through a fundraiser's page, that page lists your first name, or "A friend" if you choose, and how many wishes you paid for. It never shows an amount. The person who started the fundraiser sees the same list and nothing more: not your email, your phone or what you paid.
 

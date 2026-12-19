@@ -1,7 +1,7 @@
 ---
 /**
  * The wishlist's checkout (inside WishJar.astro): the card and its message, how it is signed, the wishes being paid
- * for, the donor's details, the 80G tick that reveals PAN and address, the wishlist privacy notice, and Pay. The
+ * for, the donor's details and address, the 80G tick that reveals PAN, the wishlist privacy notice, and Pay. The
  * fields are named by their path in the request to pi-dash ("donor.email", "receipt.pan"), so its 422 answer points
  * straight at them. The script (src/scripts/gift-a-smile/checkout.ts) fills the [data-ga] slots, validates, and runs
  * the payment; the ending (envelopes and the delivery bag) is drawn into the last section.
@@ -22,14 +22,14 @@ const donor = [
   { name: "donor.email", label: c.donor.email, type: "email", autocomplete: "email" },
   { name: "donor.phone", label: c.donor.phone, type: "tel", autocomplete: "tel-national", hint: c.donor.phoneHint },
 ] as const;
-const receipt = [
-  { name: "receipt.pan", label: c.receipt.pan, autocomplete: "off", maxlength: 10 },
-  { name: "receipt.address.line1", label: c.receipt.line1, autocomplete: "address-line1" },
-  { name: "receipt.address.line2", label: c.receipt.line2, autocomplete: "address-line2", optional: true },
-  { name: "receipt.address.city", label: c.receipt.city, autocomplete: "address-level2" },
-  { name: "receipt.address.state", label: c.receipt.state, autocomplete: "address-level1" },
-  { name: "receipt.address.pincode", label: c.receipt.pincode, autocomplete: "postal-code", inputmode: "numeric", maxlength: 6 },
-] as const;
+// every donation needs an address with pincode (the receipt carries it); only line 2 is optional
+const address: { name: string; label: string; autocomplete: string; required: boolean; inputmode?: "numeric"; maxlength?: number }[] = [
+  { name: "address.line1", label: c.address.line1, autocomplete: "address-line1", required: true },
+  { name: "address.line2", label: c.address.line2, autocomplete: "address-line2", required: false },
+  { name: "address.city", label: c.address.city, autocomplete: "address-level2", required: true },
+  { name: "address.state", label: c.address.state, autocomplete: "address-level1", required: true },
+  { name: "address.pincode", label: c.address.pincode, autocomplete: "postal-code", required: true, inputmode: "numeric", maxlength: 6 },
+];
 const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
 ---
 
@@ -84,20 +84,29 @@ const id = (name: string) => `ga-f-${name.replaceAll(".", "-")}`;
           ))
         }
       </fieldset>
+      <fieldset class="ga-fields">
+        <legend class="ga-payh">{c.address.legend}</legend>
+        <small class="ga-small" id="ga-f-address-hint">{c.address.hint}</small>
+        {
+          address.map((f) => (
+            <div class="ga-field">
+              <label for={id(f.name)}>{f.label}</label>
+              <input id={id(f.name)} name={f.name} autocomplete={f.autocomplete} required={f.required} maxlength={f.maxlength ?? 120} inputmode={f.inputmode} aria-describedby={`${id(f.name)}-err ga-f-address-hint`} />
+              <small class="ga-err" id={`${id(f.name)}-err`} hidden />
+            </div>
+          ))
+        }
+      </fieldset>
       <label class="ga-check"><input type="checkbox" name="whatsappOptIn" aria-describedby="ga-f-whatsapp-hint" /> {c.donor.whatsapp}</label>
       <small class="ga-small" id="ga-f-whatsapp-hint">{c.donor.whatsappHint}</small>
       <label class="ga-check"><input type="checkbox" name="wants80g" aria-describedby="ga-f-80g-hint" /> {c.receipt.tick}</label>
       <small class="ga-small" id="ga-f-80g-hint">{c.receipt.hint}</small>
       <div class="ga-fields" data-ga="receipt" hidden>
-        {
-          receipt.map((f) => (
-            <div class="ga-field">
-              <label for={id(f.name)}>{f.label}</label>
-              <input id={id(f.name)} name={f.name} autocomplete={f.autocomplete} maxlength={"maxlength" in f ? f.maxlength : 120} inputmode={"inputmode" in f ? f.inputmode : undefined} aria-describedby={`${id(f.name)}-err`} />
-              <small class="ga-err" id={`${id(f.name)}-err`} hidden />
-            </div>
-          ))
-        }
+        <div class="ga-field">
+          <label for={id("receipt.pan")}>{c.receipt.pan}</label>
+          <input id={id("receipt.pan")} name="receipt.pan" autocomplete="off" maxlength="10" aria-describedby={`${id("receipt.pan")}-err`} />
+          <small class="ga-err" id={`${id("receipt.pan")}-err`} hidden />
+        </div>
       </div>
       {
         fundraiser && (

@@ -228,22 +228,24 @@ export const getFeed = async (timeout: number) =>
 export const getStatus = async (timeout = 6000) =>
   shaped("/status", parseStatus((await request("/status", timeout)).body));
 
+interface BasketAddress {
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  pincode: string;
+}
+
 /** What `POST /baskets` takes. PAN and address go straight to pi-dash, never through Razorpay. */
 export interface BasketRequest {
   /** 1 to MAX_WISHES Wish ids */
   wishes: string[];
   donor: { name: string; email: string; phone: string };
-  /** only when the donor asked for an 80G receipt */
-  receipt: null | {
-    pan: string;
-    address: {
-      line1: string;
-      line2?: string;
-      city: string;
-      state: string;
-      pincode: string;
-    };
-  };
+  /** every donation: the receipt carries it */
+  address: BasketAddress;
+  /** only when the donor asked for an 80G receipt. `address` repeats the one above for pi-dash versions that read
+   *  it only here */
+  receipt: null | { pan: string; address: BasketAddress };
   /** the donor's words for every child, or null for the standard greeting */
   message: string | null;
   /** a different message for single children, by Wish id */
@@ -300,7 +302,7 @@ export interface BasketState {
   funded: string[];
   /** Wishes someone else got to first: their price is refunded */
   refunded: string[];
-  /** an 80G receipt is on its way */
+  /** a receipt is on its way */
   receipt: boolean;
 }
 
