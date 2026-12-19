@@ -197,21 +197,26 @@ checkout:
     # off by default; sent to pi-dash as whatsappOptIn
     whatsapp: Also message me on WhatsApp
     whatsappHint: Your confirmation and the note after handover day, on this number as well as by email.
-  receipt:
-    tick: I want an 80G receipt
-    hint: For a tax deduction. We need your PAN and address to report the donation. Your receipt comes by email within about an hour of paying.
-    pan: PAN
+  # every donation needs an address with pincode: the receipt carries it, and income-tax law treats a gift without one
+  # as anonymous
+  address:
+    legend: Your address
+    hint: It goes on the donation receipt we email you within about an hour of paying. The law asks us to keep an address for every donation.
     line1: Address
     line2: Address line 2 (optional)
     city: City
     state: State
     pincode: Pincode
+  receipt:
+    tick: I want an 80G receipt
+    hint: For a tax deduction. We need your PAN to report the donation to the Income Tax Department.
+    pan: PAN
   # the wishlist privacy notice. pi-dash records that the donor accepted it and which version: change `version`
   # whenever the text changes
   notice:
-    version: "2026-12-12"
+    version: "2026-12-19"
     title: Wishlist privacy notice
-    text: You will get a confirmation by email and one more email after handover day with photos from the day. If you tick the WhatsApp box, both also come to your phone on WhatsApp; if you don’t, we never message you there. The confirmation has a link to opt out of the note after handover day, by email and WhatsApp alike. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. We use your PAN and address only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
+    text: You will get a confirmation by email and one more email after handover day with photos from the day. If you tick the WhatsApp box, both also come to your phone on WhatsApp; if you don’t, we never message you there. The confirmation has a link to opt out of the note after handover day, by email and WhatsApp alike. Your phone number is used for the payment and kept with your donation record, so that our team can reach you about your gift if needed. Your address goes on your donation receipt, which the law requires for every donation. We use your PAN only for the 80G receipt and the report to the Income Tax Department. A volunteer reads your message, and it is printed on the card with the name you sign as. The child never learns your surname or contact details, and you never learn the child’s name. Razorpay takes the payment.
     link: Read the full privacy policy
     newTab: (opens in a new tab)
     accept: I have read this notice and agree to it.
@@ -243,10 +248,10 @@ checkout:
       "donor.email": Enter an email address, like name@example.com.
       "donor.phone": Enter a 10-digit Indian mobile number.
       "receipt.pan": Enter your PAN, like ABCDE1234F.
-      "receipt.address.line1": Enter your address.
-      "receipt.address.city": Enter your city.
-      "receipt.address.state": Enter your state.
-      "receipt.address.pincode": Enter a 6-digit pincode.
+      "address.line1": Enter your address.
+      "address.city": Enter your city.
+      "address.state": Enter your state.
+      "address.pincode": Enter a 6-digit pincode.
       "signOff.text": Enter the name to sign with.
       noticeVersion: Tick the box to agree to the notice.
     # {list} names the wishes, {total} and {amount} are rupee amounts, {id} a payment id, {email} our address
@@ -283,7 +288,7 @@ checkout:
         many: "Thank you. {n} wishes are on the way.",
       }
     thanksLine: Your confirmation is coming by email. After handover day we’ll email you a note and photos from the day.
-    thanksReceipt: Your 80G receipt comes in its own email within about an hour.
+    thanksReceipt: Your receipt comes in its own email within about an hour.
     partly:
       {
         one: "Someone else got to the wish for {list} a moment before your payment landed. We’ve refunded {amount}, and it reaches you in 5 to 7 working days.",

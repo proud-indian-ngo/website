@@ -138,21 +138,14 @@ function invalidFields(): string[] {
   need("donor.name", value("donor.name").length >= 2);
   need("donor.email", EMAIL.test(value("donor.email")));
   need("donor.phone", phone(value("donor.phone")) !== null);
-  if (wants80g()) {
+  for (const part of ["line1", "city", "state"])
+    need(`address.${part}`, value(`address.${part}`).length > 0);
+  need("address.pincode", /^[1-9]\d{5}$/.test(value("address.pincode")));
+  if (wants80g())
     need(
       "receipt.pan",
       /^[A-Z]{5}\d{4}[A-Z]$/.test(value("receipt.pan").toUpperCase())
     );
-    for (const part of ["line1", "city", "state"])
-      need(
-        `receipt.address.${part}`,
-        value(`receipt.address.${part}`).length > 0
-      );
-    need(
-      "receipt.address.pincode",
-      /^[1-9]\d{5}$/.test(value("receipt.address.pincode"))
-    );
-  }
   need(
     "noticeVersion",
     Boolean((field("noticeVersion") as HTMLInputElement | null)?.checked)
@@ -168,7 +161,14 @@ function request(token: string, clientKey: string): BasketRequest {
     if (words && words !== message) messages[w.id] = words;
   }
   const kind = signKind();
-  const line2 = value("receipt.address.line2");
+  const line2 = value("address.line2");
+  const address = {
+    line1: value("address.line1"),
+    ...(line2 ? { line2 } : {}),
+    city: value("address.city"),
+    state: value("address.state"),
+    pincode: value("address.pincode"),
+  };
   return {
     wishes: [...state.picked],
     donor: {
@@ -176,17 +176,11 @@ function request(token: string, clientKey: string): BasketRequest {
       email: value("donor.email"),
       phone: phone(value("donor.phone")) ?? "",
     },
+    address,
+    // `receipt.address` repeats the address for pi-dash versions that read it only there; drop it once every
+    // deployed pi-dash takes the top-level `address`
     receipt: wants80g()
-      ? {
-          pan: value("receipt.pan").toUpperCase(),
-          address: {
-            line1: value("receipt.address.line1"),
-            ...(line2 ? { line2 } : {}),
-            city: value("receipt.address.city"),
-            state: value("receipt.address.state"),
-            pincode: value("receipt.address.pincode"),
-          },
-        }
+      ? { pan: value("receipt.pan").toUpperCase(), address }
       : null,
     message: message || null,
     messages,

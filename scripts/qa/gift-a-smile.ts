@@ -500,6 +500,7 @@ interface MockLog {
   requests: {
     wishes: string[];
     donor: { name: string; email: string; phone: string };
+    address: Record<string, string>;
     receipt: null | { pan: string; address: Record<string, string> };
     message: string | null;
     messages: Record<string, string>;
@@ -516,6 +517,13 @@ interface MockLog {
 const mockLog = async () =>
   (await (await fetch(`${MOCK}/mock/log`)).json()) as MockLog;
 const named = (page: Page, name: string) => page.locator(`[name="${name}"]`);
+/** every donation needs an address with pincode */
+async function fillAddress(page: Page) {
+  await named(page, "address.line1").fill("12 Example Street");
+  await named(page, "address.city").fill("Bengaluru");
+  await named(page, "address.state").fill("Karnataka");
+  await named(page, "address.pincode").fill("560103");
+}
 const rupees = async (page: Page, slot: string) =>
   Number(
     (await page.locator(`[data-ga="${slot}"]`).innerText()).replace(/\D/g, "")
@@ -542,6 +550,7 @@ async function atCheckout(
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("098450 12345");
+  await fillAddress(page);
   await named(page, "noticeVersion").check();
   return opened;
 }
@@ -583,7 +592,9 @@ async function checkout(browser: Browser) {
   await pay(page);
   check(
     "checkout: empty details are named field by field, and nothing is sent",
-    (await page.locator(".ga-err:visible").count()) === 4 &&
+    (await page.locator(".ga-err:visible").count()) === 8 &&
+      (await named(page, "address.pincode").getAttribute("aria-invalid")) ===
+        "true" &&
       (await named(page, "donor.name").getAttribute("aria-invalid")) ===
         "true" &&
       (await page.evaluate(
@@ -594,6 +605,7 @@ async function checkout(browser: Browser) {
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("+91 98450 12345");
+  await fillAddress(page);
   await named(page, "noticeVersion").check();
   check(
     "checkout: an error clears as the field is corrected",
@@ -619,21 +631,19 @@ async function checkout(browser: Browser) {
   await page.locator(`[data-own="${lineId}"]`).click();
   await page.locator(`[data-own-text="${lineId}"]`).fill("Happy birthday too!");
   check(
-    "checkout: PAN and address stay hidden until the 80G tick",
-    !(await named(page, "receipt.pan").isVisible())
+    "checkout: PAN stays hidden until the 80G tick, and the address is always asked",
+    (await named(page, "address.line1").isVisible()) &&
+      !(await named(page, "receipt.pan").isVisible())
   );
   await named(page, "wants80g").check();
   await named(page, "receipt.pan").fill("abcde1234");
   await pay(page);
   check(
-    "checkout: the 80G tick asks for PAN and address",
-    (await page.locator(".ga-err:visible").count()) === 5
+    "checkout: the 80G tick asks for a PAN",
+    (await page.locator(".ga-err:visible").count()) === 1 &&
+      (await named(page, "receipt.pan").getAttribute("aria-invalid")) === "true"
   );
   await named(page, "receipt.pan").fill("abcde1234f");
-  await named(page, "receipt.address.line1").fill("12 Example Street");
-  await named(page, "receipt.address.city").fill("Bengaluru");
-  await named(page, "receipt.address.state").fill("Karnataka");
-  await named(page, "receipt.address.pincode").fill("560103");
   await shot(page, "checkout");
   await pay(page);
   await dialog(page, "close").waitFor();
@@ -657,11 +667,13 @@ async function checkout(browser: Browser) {
       Object.keys(sent.messages).length === 1 &&
       sent.signOff.kind === "custom" &&
       sent.signOff.text === "The Rao family" &&
+      sent.address.pincode === "560103" &&
+      sent.address.line1 === "12 Example Street" &&
       sent.receipt?.pan === "ABCDE1234F" &&
       sent.receipt.address.pincode === "560103" &&
       sent.fundraiser === null &&
       sent.whatsappOptIn === false &&
-      sent.noticeVersion === "2026-12-12" &&
+      sent.noticeVersion === "2026-12-19" &&
       sent.turnstileToken.startsWith("mock-token") &&
       /^[\da-f]{8}-[\da-f-]{27}$/.test(sent.clientKey)) ||
       JSON.stringify(sent)
@@ -710,7 +722,7 @@ async function checkout(browser: Browser) {
     (await page.locator(".ga-envwrap").count()) === 3 &&
       (await page.locator('[data-ga="bag-n"]').innerText()) === "3" &&
       /Thank you\. 3 wishes are on the way\./.test(await ending(page)) &&
-      /80G receipt/.test(await ending(page))
+      /Your receipt comes in its own email/.test(await ending(page))
   );
   const labels = await page.locator(".ga-envlabel").allTextContents();
   check(
@@ -1113,6 +1125,7 @@ async function checkout(browser: Browser) {
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("98450 12345");
+  await fillAddress(page);
   await named(page, "noticeVersion").check();
   await page.waitForTimeout(300);
   await page.unroute("**/stand-in/turnstile.js");
@@ -1264,6 +1277,7 @@ async function fundraisers(browser: Browser) {
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("9845012345");
+  await fillAddress(page);
   await named(page, "noticeVersion").check();
   await pay(page);
   await dialog(page, "pay").click();
@@ -1273,7 +1287,13 @@ async function fundraisers(browser: Browser) {
       document.querySelector('[data-fr="progress"]')?.textContent ===
       "12 of 25 wishes granted"
   );
-  const sent = (await mockLog()).requests[0]!.fundraiser as {
+  const request = (await mockLog()).requests[0]!;
+  check(
+    "pay: without the 80G tick, the basket carries the address and no PAN",
+    (request.address.pincode === "560103" && request.receipt === null) ||
+      JSON.stringify({ address: request.address, receipt: request.receipt })
+  );
+  const sent = request.fundraiser as {
     slug: string;
     showAs: string;
   };
@@ -1302,6 +1322,7 @@ async function fundraisers(browser: Browser) {
   await named(page, "donor.name").fill("Asha Rao");
   await named(page, "donor.email").fill("asha@example.com");
   await named(page, "donor.phone").fill("9845012345");
+  await fillAddress(page);
   await named(page, "noticeVersion").check();
   const before = await page.locator('[data-fr="progress"]').innerText();
   await pay(page);

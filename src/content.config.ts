@@ -1160,16 +1160,16 @@ const giftASmile = defineCollection({
         "whatsapp",
         "whatsappHint"
       ),
-      receipt: text(
-        "tick",
+      address: text(
+        "legend",
         "hint",
-        "pan",
         "line1",
         "line2",
         "city",
         "state",
         "pincode"
       ),
+      receipt: text("tick", "hint", "pan"),
       notice: text("version", "title", "text", "link", "newTab", "accept"),
       inApp: z.string(),
       back: z.string(),
@@ -1223,10 +1223,10 @@ const giftASmile = defineCollection({
           "donor.email",
           "donor.phone",
           "receipt.pan",
-          "receipt.address.line1",
-          "receipt.address.city",
-          "receipt.address.state",
-          "receipt.address.pincode",
+          "address.line1",
+          "address.city",
+          "address.state",
+          "address.pincode",
           "signOff.text",
           "noticeVersion"
         ),
