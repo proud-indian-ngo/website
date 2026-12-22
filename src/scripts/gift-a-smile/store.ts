@@ -43,6 +43,8 @@ export const state = {
   picked: [] as string[],
   /** only draw this kind of gift */
   filter: null as Item | null,
+  /** how many the draw button pulls out: one of COUNTS */
+  count: 3,
   /** checkout owns the picked Wishes: status changes must not take them out of the hand */
   locked: false,
   /** where the donor is: at the jar, in the checkout, or at the ending after a payment */
@@ -61,6 +63,8 @@ export const wishesOf = (ids: string[]) =>
 export const picked = () => wishesOf(state.picked);
 export const total = () => picked().reduce((sum, w) => sum + w.item.price, 0);
 export const room = () => MAX_WISHES - state.picked.length;
+/** the sizes of a draw the donor can choose from */
+export const COUNTS = [1, 3, 5, MAX_WISHES];
 /** Wishes still in the jar: not paid for, not being paid for, not in this donor's hand */
 export const inJar = () => wishes.filter(isFree);
 

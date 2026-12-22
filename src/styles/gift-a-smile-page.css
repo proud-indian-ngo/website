@@ -379,7 +379,7 @@
   /* ---------- the jar ---------- */
   .ga-pack {
     display: grid;
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 340px 1fr;
     gap: 44px;
     margin-top: 30px;
     align-items: start;
@@ -457,40 +457,56 @@
     font-size: 14px;
     color: var(--color-text-muted);
   }
-  .ga-draws {
+  /* the draw, in order: which kind of gift (1), how many (2), then the button */
+  .ga-picks {
+    text-align: left;
+  }
+  .ga-pickh {
     display: flex;
-    flex-direction: column;
     align-items: center;
     gap: 10px;
-    margin: 4px 0 18px;
-    min-height: 52px;
+    margin: 18px 0 10px;
+    font-weight: 700;
+    font-size: 17px;
   }
-  .ga-draws span {
-    display: flex;
-    gap: 8px;
-  }
-  .ga-draws .pi-btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-  .ga-full {
-    font-weight: 600;
+  .ga-pickh span {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 14px;
   }
   .ga-chips {
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
   .ga-chip {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 10px;
     background: var(--color-white);
-    font-size: 13px;
+    border: var(--line-ink);
+    border-radius: var(--radius-10);
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.2;
+    text-align: left;
+    color: inherit;
     cursor: pointer;
-    min-height: 34px;
+    transition: background 0.2s;
   }
   .ga-chip svg {
-    width: 20px;
-    height: 20px;
+    flex: none;
+    width: 22px;
+    height: 22px;
   }
   .ga-chip[aria-pressed="true"] {
     background: var(--color-ink);
@@ -499,8 +515,79 @@
   .ga-chip[aria-pressed="true"] svg {
     stroke: var(--color-paper);
   }
+  .ga-counts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: var(--line-ink);
+    border-radius: var(--radius-14);
+    overflow: hidden;
+    background: var(--color-white);
+  }
+  .ga-count {
+    min-height: 44px;
+    border: 0;
+    border-left: var(--line-ink);
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    font-size: 17px;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .ga-count:first-child {
+    border-left: 0;
+  }
+  .ga-count[aria-pressed="true"]:enabled {
+    background: var(--color-sky);
+  }
+  .ga-count:disabled {
+    color: var(--color-text-muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ga-chip[aria-pressed="false"]:hover,
+    .ga-count[aria-pressed="false"]:hover:enabled {
+      background: var(--color-sky-tint);
+    }
+  }
+  .ga-draws {
+    display: grid;
+    margin-top: 18px;
+    min-height: 52px;
+    text-align: center;
+  }
+  .ga-draws .pi-btn {
+    justify-content: center;
+  }
+  .ga-draws .pi-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .ga-full {
+    font-weight: 600;
+  }
+  .ga-pickhint {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    text-align: center;
+  }
 
   /* ---------- the hand: what the donor is holding ---------- */
+  .ga-handhead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    column-gap: 16px;
+  }
+  .ga-handhead > :not(.ga-handh, .ga-backall) {
+    grid-column: 1 / -1;
+  }
+  .ga-backall {
+    min-height: 24px;
+  }
   .ga-handh {
     font-size: 24px;
     letter-spacing: var(--tracking-label);
@@ -538,18 +625,22 @@
   }
   .ga-read {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-    gap: 22px 18px;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 22px;
     margin-top: 18px;
+    /* room for each note's cross, which sits over its top right corner */
+    padding: 12px 12px 0 0;
     align-items: stretch;
   }
+  /* a wish in the hand: a strip of lined paper with its drawing, the child's line, the price stamp and a cross to
+     put it back */
   .ga-letter {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 250px;
-    padding: 26px 18px 44px 32px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 14px 14px 34px;
     background: var(--color-white);
     background-image:
       linear-gradient(
@@ -559,63 +650,92 @@
         transparent 22.5px
       ),
       repeating-linear-gradient(
-        transparent 0 29px,
-        var(--color-sky-tint) 29px 30px
+        transparent 0 25px,
+        var(--color-sky-tint) 25px 26px
       );
     border: var(--line-ink);
-    box-shadow: 5px 6px 0 var(--color-ink);
+    box-shadow: 4px 5px 0 var(--color-ink);
     rotate: var(--r, 0deg);
   }
   .ga-letter.is-new {
     visibility: hidden;
   }
+  .ga-letter-art {
+    width: 52px;
+    height: 52px;
+    margin-top: 4px;
+    rotate: -4deg;
+  }
   .ga-letter-line {
-    font-size: 17px;
-    line-height: 30px;
-    padding-right: 44px;
+    font-size: 16px;
+    line-height: 26px;
   }
   .ga-letter-line b {
-    font-size: 20px;
+    font-size: 18px;
   }
   .ga-letter-note {
-    font-size: 13.5px;
+    margin-top: 4px;
+    font-size: 13px;
     line-height: 1.4;
     color: var(--color-text-muted);
-    background: var(--color-white);
-  }
-  .ga-letter-art {
-    width: 58px;
-    height: 58px;
-    align-self: flex-end;
-    margin-top: auto;
-    rotate: 6deg;
   }
   .ga-stamp {
-    position: absolute;
-    right: 10px;
-    top: 10px;
     font-family: var(--font-pi-display);
     font-weight: 800;
     font-size: 15px;
     background: var(--color-sky);
     border: var(--line-ink-dashed);
-    padding: 7px 6px;
+    padding: 6px;
     rotate: 5deg;
   }
-  .ga-letter .ga-link {
+  .ga-back {
     position: absolute;
-    left: 32px;
-    bottom: 12px;
-    min-height: 24px;
+    right: -12px;
+    top: -12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: var(--line-ink);
+    border-radius: 50%;
+    background: var(--color-white);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      scale 0.25s var(--ease-spring);
+  }
+  /* a bigger target than it looks */
+  .ga-back::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  .ga-back svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  .ga-back:active {
+    scale: 0.92;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ga-back:hover {
+      background: var(--color-marigold);
+    }
   }
   .ga-more {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     width: 100%;
     height: 100%;
-    min-height: 250px;
+    min-height: 96px;
     border: var(--line-ink-dashed);
     border-radius: var(--radius-6);
     background: none;
@@ -627,7 +747,7 @@
   }
   .ga-more span {
     font-family: var(--font-pi-display);
-    font-size: 44px;
+    font-size: 32px;
     line-height: 1;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -1491,23 +1611,22 @@
       gap: 16px;
     }
     .ga-letter {
-      min-height: 170px;
-      padding: 22px 14px 40px 28px;
+      grid-template-columns: 40px minmax(0, 1fr) auto;
+      gap: 10px;
+      padding-left: 30px;
+    }
+    .ga-letter-art {
+      width: 40px;
+      height: 40px;
     }
     .ga-letter-line {
       font-size: 15px;
-      line-height: 26px;
-      padding-right: 0;
-      padding-top: 30px;
     }
     .ga-letter-line b {
       font-size: 17px;
     }
-    .ga-letter .ga-link {
-      left: 28px;
-    }
     .ga-more {
-      min-height: 110px;
+      min-height: 64px;
     }
     .ga-slots li {
       width: 24px;
@@ -1903,15 +2022,20 @@
       gap: 22px;
     }
     .ga-sheet .ga-chips {
+      display: flex;
+      gap: 8px;
       flex-wrap: nowrap;
       justify-content: flex-start;
       overflow-x: auto;
       scrollbar-width: none;
-      margin: 14px -16px 0;
+      margin: 0 -16px;
       padding: 4px 16px 8px;
     }
     .ga-sheet .ga-chips li {
       flex: none;
+    }
+    .ga-sheet .ga-chip {
+      white-space: nowrap;
     }
     /* each step's action stays at the bottom of the screen */
     .ga-sheet :is(.ga-next, .ga-cardnext, .ga-paybar) {

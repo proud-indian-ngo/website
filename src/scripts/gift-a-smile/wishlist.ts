@@ -42,6 +42,7 @@ import {
 import { followStatus } from "./live";
 import { initSheet, renderSheet } from "./sheet";
 import {
+  COUNTS,
   type JarWish,
   apply,
   draw,
@@ -116,9 +117,15 @@ function renderDraws(s: NonNullable<typeof page>["strings"]) {
   const can = state.known && !state.paused;
   const jar = slot<HTMLButtonElement>("jar");
   if (jar) jar.disabled = !(can && ofKind > 0 && room() > 0);
-  const disabled = can ? "" : " disabled";
-  const button = (n: number, label: string, key: string, primary = false) =>
-    `<button type="button" class="pi-btn ${primary ? "pi-btn--sky pi-btn--lg" : "pi-btn--ghost"}" data-draw="${n}" data-key="draw-${key}"${disabled}>${esc(label)}</button>`;
+  // the most one draw can pull out: what is left of the hand, and of the jar for the chosen kind
+  const most = Math.min(room(), Math.max(ofKind, 1));
+  html(
+    "counts",
+    COUNTS.map(
+      (n) =>
+        `<button type="button" class="ga-count" data-count="${n}" data-key="count-${n}" aria-pressed="${n === state.count}"${can && n <= most ? "" : " disabled"}>${n}</button>`
+    ).join("")
+  );
   let out: string;
   if (room() === 0) out = `<p class="ga-full">${esc(s.full)}</p>`;
   else if (state.known && ofKind === 0)
@@ -128,35 +135,20 @@ function renderDraws(s: NonNullable<typeof page>["strings"]) {
         : s.emptyJar
     )}</p>`;
   else {
-    const most = Math.min(room(), Math.max(ofKind, 1));
-    const n = Math.min(3, most);
-    const holding = state.picked.length > 0;
-    const more = [
-      n > 1 ? button(1, s.drawOne, "1") : "",
-      most >= 5 && n < 5 ? button(5, fill(s.drawN, { n: 5 }), "5") : "",
-      !holding && most >= MAX_WISHES
-        ? button(MAX_WISHES, fill(s.drawAll, { n: MAX_WISHES }), "all")
-        : "",
-    ].join("");
-    out =
-      button(n, plural(n, holding ? s.drawMore : s.drawFirst), "main", true) +
-      (more ? `<span>${more}</span>` : "");
+    const n = Math.min(state.count, most);
+    const label = plural(n, state.picked.length ? s.drawMore : s.drawFirst);
+    out = `<button type="button" class="pi-btn pi-btn--sky pi-btn--lg" data-draw="${n}" data-key="draw-main"${can ? "" : " disabled"}>${esc(label)}</button>`;
   }
   html("draws", out);
 
   const chip = (index: number, label: string, on: boolean, art = "") =>
-    `<li><button type="button" class="pi-chip ga-chip" data-item="${index}" data-key="chip-${index}" aria-pressed="${on}">${art}${esc(label)}</button></li>`;
+    `<li><button type="button" class="ga-chip" data-item="${index}" data-key="chip-${index}" aria-pressed="${on}">${art}<span>${esc(label)}</span></button></li>`;
   html(
     "chips",
     chip(-1, s.filterAny, !state.filter) +
       (page?.items ?? [])
         .map((item, i) =>
-          chip(
-            i,
-            `${item.name} ${inr(item.price)}`,
-            state.filter === item,
-            ART[item.art]
-          )
+          chip(i, item.name, state.filter === item, ART[item.art])
         )
         .join("")
   );
@@ -191,11 +183,13 @@ function renderHand(s: NonNullable<typeof page>["strings"]) {
   const letters = hand.map((w, i) => {
     const item = withArticle(w.item.name);
     return `<li class="ga-letter${flying.has(w.id) ? " is-new" : ""}" data-wish="${w.id}" style="--r:${TILTS[i % TILTS.length]}deg">
-      <span class="ga-stamp">${inr(w.item.price)}</span>
-      <p class="ga-letter-line ga-script">${esc(childLine(w))} ${esc(s.wishesFor)} <b>${esc(item)}</b>.</p>
-      <p class="ga-letter-note">${esc(w.item.note)}</p>
       <span class="ga-letter-art">${ART[w.item.art]}</span>
-      <button type="button" class="ga-link" data-back="${w.id}" data-key="back-${w.id}" aria-label="${esc(fill(s.putBackLabel, { item }))}">${esc(s.putBack)}</button>
+      <div class="ga-letter-text">
+        <p class="ga-letter-line ga-script">${esc(childLine(w))} ${esc(s.wishesFor)} <b>${esc(item)}</b>.</p>
+        <p class="ga-letter-note">${esc(w.item.note)}</p>
+      </div>
+      <span class="ga-stamp">${inr(w.item.price)}</span>
+      <button type="button" class="ga-back" data-back="${w.id}" data-key="back-${w.id}" aria-label="${esc(fill(s.putBackLabel, { item }))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </li>`;
   });
   const can = state.known && !state.paused && room() > 0 && inJar().length > 0;
@@ -209,6 +203,7 @@ function renderHand(s: NonNullable<typeof page>["strings"]) {
       : `<li class="ga-empty"><div><p class="ga-script">${esc(s.emptyTitle)}</p><p>${esc(s.emptyLine)}</p></div>${BLANK_NOTES}</li>`
   );
   show("next", n > 0);
+  show("back-all", n > 1);
   text("total", inr(total()));
   const noticeEl = slot("notice");
   if (noticeEl && noticeEl.textContent !== notice) {
@@ -381,32 +376,41 @@ function onStatus(status: Status) {
 function init() {
   const built = page;
   if (!built || !slot("jar")) return;
-  // the jar shakes as a wish is drawn (each letter unfolds as it lands, in pull), a wish put back folds, a filter notches
+  // the jar shakes as a wish is drawn (each letter unfolds as it lands, in pull), a wish put back folds, a kind of
+  // gift or a count notches
   onPress(document.documentElement, (t) => {
     const el = t.closest<HTMLButtonElement>(
-      "[data-draw],[data-back],[data-item]"
+      "[data-draw],[data-back],[data-ga='back-all'],[data-item],[data-count]"
     );
     if (!el || el.disabled || state.paused) return null;
     if (el.dataset.draw) return "shake";
-    return el.dataset.back ? "fold" : "notch";
+    return el.dataset.back || el.dataset.ga ? "fold" : "notch";
   });
   document.addEventListener("click", (event) => {
     const target = (event.target as HTMLElement).closest<HTMLElement>(
-      "[data-draw],[data-back],[data-item],[data-ga='more'],[data-ga='less']"
+      "[data-draw],[data-back],[data-item],[data-count],[data-ga='back-all'],[data-ga='more'],[data-ga='less']"
     );
     if (!target) return;
-    const { draw: count, back, item } = target.dataset;
-    if (count) return pull(Number(count));
-    if (back) {
-      const letter = target.closest("li")?.getBoundingClientRect();
-      putBack(back);
+    const { draw, back, item, count } = target.dataset;
+    if (draw) return pull(Number(draw));
+    if (back || target.dataset.ga === "back-all") {
+      const ids = back ? [back] : [...state.picked];
+      const letters = ids.map((id) =>
+        document.querySelector(`[data-wish="${id}"]`)?.getBoundingClientRect()
+      );
+      for (const id of ids) putBack(id);
       notice = "";
-      text("say", built.strings.putBackDone);
+      text(
+        "say",
+        back ? built.strings.putBackDone : built.strings.putAllBackDone
+      );
       render();
       const jar = slot("jar");
-      if (letter && jar) noteReturns(letter, jar);
+      if (jar)
+        for (const letter of letters) if (letter) noteReturns(letter, jar);
       return;
     } else if (item) state.filter = built.items[Number(item)] ?? null;
+    else if (count) state.count = Number(count);
     else if (target.dataset.ga === "less") {
       // back to the first page: bring the list's top back into view, and the focus to "Show more"
       grantedShown = GRANTED_PAGE;

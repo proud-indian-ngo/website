@@ -96,14 +96,13 @@ jar:
     jarLabel: Pick a wish from the jar
     inside: { one: wish inside, many: wishes inside }
     emptyJar: Every wish in the jar has been granted.
-    drawFirst: { one: Pick 1 wish, many: "Pick a handful: {n}" }
-    drawMore: { one: Pick 1 more, many: "Pick {n} more" }
-    drawOne: Just 1
-    drawN: "{n}"
-    drawAll: All {n}
+    drawFirst: { one: Pull out 1 wish, many: "Pull out {n} wishes" }
+    drawMore: { one: Pull out 1 more, many: "Pull out {n} more" }
+    countLabel: How many?
+    jarHint: Or tap the jar for one at a time.
     full: You’re holding ten. That’s the most for one payment.
-    filterAny: Any wish
-    filterLabel: Pick only this kind of gift
+    filterAny: Any gift
+    filterLabel: What kind of gift?
     noneOfKind: Every {item} wish has been granted. Try another kind.
     handEmpty: Your hand is empty
     hand:
@@ -132,7 +131,7 @@ jar:
     nudgeFull: "Your bag is full: ten children."
     wishesFor: wishes for
     wishedFor: wished for
-    putBack: Put back
+    putAllBack: Put all back
     putBackLabel: Put back the wish for {item}
     oneMore: One more wish
     drew:
@@ -141,6 +140,7 @@ jar:
         many: "You pulled out {n} wishes: {list}.",
       }
     putBackDone: You put a wish back.
+    putAllBackDone: You put all your wishes back.
     granted: Someone just granted a wish for {item} in {place}.
     lost:
       {
