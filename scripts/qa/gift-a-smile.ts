@@ -394,6 +394,33 @@ async function quiet(browser: Browser) {
     (await calm.page.locator(".ga-letter:not(.is-new)").count()) === 3 &&
       (await calm.page.locator(".ga-fly, .ga-spark").count()) === 0
   );
+  // how many: the count names the button and is what it pulls out
+  await calm.page.locator('[data-count="5"]').click();
+  check(
+    "how many: the button follows the count",
+    (await calm.page.locator('[data-key="draw-main"]').innerText()) ===
+      "Pull out 5 more"
+  );
+  await calm.page.locator('[data-key="draw-main"]').click();
+  check(
+    "how many: five more are pulled out",
+    (await calm.page.locator(".ga-letter").count()) === 8
+  );
+  check(
+    "how many: counts past the room left are off",
+    (await calm.page.locator('[data-count="5"]').isDisabled()) &&
+      (await calm.page.locator('[data-count="10"]').isDisabled()) &&
+      (await calm.page.locator('[data-key="draw-main"]').innerText()) ===
+        "Pull out 2 more"
+  );
+  await calm.page.locator('[data-ga="back-all"]').click();
+  check(
+    "put all back: the hand is empty and the jar is whole",
+    (await calm.page.locator(".ga-letter").count()) === 0 &&
+      !(await visible(calm.page, '[data-ga="back-all"]')) &&
+      (await calm.page.locator('[data-ga="say"]').innerText()) ===
+        "You put all your wishes back."
+  );
   await calm.ctx.close();
 
   // a phone: the jar opens as a full-screen sheet, nothing is wider than the screen, Back steps back, and the

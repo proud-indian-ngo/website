@@ -138,7 +138,7 @@ bun scripts/qa/events.ts     # switches the mock between a, b, one, empty, slow,
 | Campaign | The page |
 |---|---|
 | none, unreachable at build, or `draft` | The story, last year's photos and, when the feed has one, the opening date. Nothing to sign up for |
-| `open` | The wish jar: pull out one Wish or a handful (ten at most in one payment), read the notes, put any back. Granted Wishes are listed beneath with the progress counter; a Wish someone is paying for is simply not in the jar for the moment |
+| `open` | The wish jar: choose a kind of gift (or any) and how many (1, 3, 5 or 10; ten at most in one payment), pull them out, read the notes, put any or all back. Granted Wishes are listed beneath with the progress counter; a Wish someone is paying for is simply not in the jar for the moment |
 | `open`, but the status endpoint fails | The jar as it was, picking paused, and a note with the general donation link. It resumes by itself |
 | `closed` | "Every wish is covered", the wishlist hidden |
 | `handed_over` with results | Wishes granted, split by donors, Fundraisers, companies and Proud Indian, the neighbourhoods and the photos (`img-src` in the CSP allows `https://dash.proudindian.ngo`; add the photos' origin if they are served from elsewhere) |

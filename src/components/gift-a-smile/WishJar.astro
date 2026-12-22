@@ -83,12 +83,20 @@ const shown = view === "open";
           <span class="ga-jartag" data-ga="tag" hidden><b data-ga="count"></b> <span data-ga="count-label"></span></span>
         </button>
         <p class="ga-ticker" data-ga="ticker" aria-live="polite"></p>
-        <div class="ga-draws" data-ga="draws"></div>
-        <ul class="pi-chips ga-chips" data-ga="chips" aria-label={s.filterLabel}></ul>
+        {/* the order a draw is made in: which kind of gift, how many, then the one button that pulls them out */}
+        <div class="ga-picks">
+          <p class="ga-pickh" id="ga-kind-h"><span aria-hidden="true">1</span>{s.filterLabel}</p>
+          <ul class="ga-chips" data-ga="chips" aria-labelledby="ga-kind-h"></ul>
+          <p class="ga-pickh" id="ga-count-h"><span aria-hidden="true">2</span>{s.countLabel}</p>
+          <div class="ga-counts" data-ga="counts" role="group" aria-labelledby="ga-count-h"></div>
+          <div class="ga-draws" data-ga="draws"></div>
+          <p class="ga-pickhint">{s.jarHint}</p>
+        </div>
       </div>
       <div class="ga-hand">
         <div class="ga-handhead">
           <h3 class="ga-handh" data-ga="hand-h" tabindex="-1">{s.handEmpty}</h3>
+          <button type="button" class="ga-link ga-backall" data-ga="back-all" data-key="back-all" hidden>{s.putAllBack}</button>
           <ol class="ga-slots" data-ga="slots" aria-hidden="true"></ol>
           <p class="ga-nudge" data-ga="nudge">{s.nudge0}</p>
         </div>
