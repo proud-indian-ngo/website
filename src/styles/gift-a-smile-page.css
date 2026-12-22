@@ -637,10 +637,13 @@
   .ga-letter {
     position: relative;
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr) auto;
-    gap: 12px;
+    /* the drawing with the price stamp under it, then the child's line: the line keeps the note's full width */
+    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 10px 14px;
     align-items: start;
-    padding: 14px 14px 14px 34px;
+    justify-items: center;
+    padding: 14px 18px 14px 34px;
     background: var(--color-white);
     background-image:
       linear-gradient(
@@ -666,6 +669,11 @@
     margin-top: 4px;
     rotate: -4deg;
   }
+  .ga-letter-text {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    justify-self: stretch;
+  }
   .ga-letter-line {
     font-size: 16px;
     line-height: 26px;
@@ -682,10 +690,10 @@
   .ga-stamp {
     font-family: var(--font-pi-display);
     font-weight: 800;
-    font-size: 15px;
+    font-size: 14px;
     background: var(--color-sky);
     border: var(--line-ink-dashed);
-    padding: 6px;
+    padding: 4px 5px;
     rotate: 5deg;
   }
   .ga-back {
@@ -1565,6 +1573,11 @@
     .ga-jarside {
       position: static;
     }
+    /* the jar's column is the whole width here: keep the steps under it at a comfortable width */
+    .ga-picks {
+      max-width: 560px;
+      margin-inline: auto;
+    }
   }
   @media (width < --theme(--breakpoint-tab)) {
     .ga-band {
@@ -1611,8 +1624,8 @@
       gap: 16px;
     }
     .ga-letter {
-      grid-template-columns: 40px minmax(0, 1fr) auto;
-      gap: 10px;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 8px 12px;
       padding-left: 30px;
     }
     .ga-letter-art {
