@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prints docs=true (for $GITHUB_OUTPUT) when every file a pull request or push changes is Markdown outside src/ (the
-# README, AGENTS.md): the browser checks and Lighthouse then have nothing new to test. Anything it can't work out (other
-# events, a new branch, a failed fetch) counts as a code change. Needs EVENT, and PR_BASE or BEFORE.
+# README, docs/, AGENTS.md): the browser checks and Lighthouse then have nothing new to test. Anything it can't work
+# out (other events, a new branch, a failed fetch) counts as a code change. Needs EVENT, and PR_BASE or BEFORE.
 set -uo pipefail
 
 case "$EVENT" in
