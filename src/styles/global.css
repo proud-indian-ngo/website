@@ -10,9 +10,10 @@
    defaults (defaults.css), which the site does not use. */
 @layer theme, base, components, utilities;
 
-/* Tailwind scans the whole project for class names. The README and the check and QA scripts mention utilities the
-   site does not use (old token names among them), so they are left out. */
+/* Tailwind scans the whole project for class names. The README, docs/ and the check and QA scripts mention utilities
+   the site does not use (old token names among them), so they are left out. */
 @source not "../../README.md";
+@source not "../../docs";
 @source not "../../scripts";
 
 /* hover for mouse and trackpad only, the site's rule for every hover effect: Tailwind's own hover: checks

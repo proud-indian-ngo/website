@@ -1,6 +1,6 @@
 ## Project
 
-See README.md for commands, content editing, events, styling (Tailwind v4 + the brand tokens and primitives from @proudindian/design, the proud-indian-ngo/design package) and the QA scripts. Package manager: bun. `bun run check`, `bun run check:types`, `bun run qa:behaviour` and `bun run qa:doodles` are the bar for any change (qa:behaviour needs a built site served at http://localhost:4321; see README "Quality checks").
+See README.md for commands, environment variables, the file layout and the QA scripts. Each other area has its own file in `docs/`, listed under README "Documentation": content editing, events, Gift a Smile, deploying, styling (Tailwind v4 + the brand tokens and primitives from @proudindian/design, the proud-indian-ngo/design package), motion and the rest. Read the one for the area you are changing. Package manager: bun. `bun run check`, `bun run check:types`, `bun run qa:behaviour` and `bun run qa:doodles` are the bar for any change (qa:behaviour needs a built site served at http://localhost:4321; see README "Quality checks").
 
 ## Development
 
