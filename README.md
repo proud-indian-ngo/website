@@ -2,7 +2,16 @@
 
 The Proud Indian website: a fully prerendered [Astro](https://astro.build) site, styled with Tailwind CSS v4 on a token system, deployed to Cloudflare Pages.
 
-One page for the Proud Indian NGO in Bengaluru: the programmes (Teach, Feed, Paint, Connect), the Kalakriti festival, upcoming volunteer sessions, donations, reports and trustees, plus a volunteer guide (`/volunteer/`), a page per programme band (`/education/`, `/nutrition/`, `/community/`), the Gift a Smile campaign and its wishlist (`/gift-a-smile/`), a privacy policy, terms of use, a help page for Proud Indian in ChatGPT and Claude (`/assistants/`), an internal style guide and an internal brand kit (`/brand/`).
+One page for the Proud Indian NGO in Bengaluru covers the programmes (Teach, Feed, Paint, Connect), the Kalakriti festival, upcoming volunteer sessions, donations, reports and trustees. The site also has:
+
+- a volunteer guide (`/volunteer/`);
+- a page per programme band (`/education/`, `/nutrition/`, `/community/`);
+- the Gift a Smile campaign and its wishlist (`/gift-a-smile/`);
+- a privacy policy and terms of use;
+- a help page for Proud Indian in ChatGPT and Claude (`/assistants/`);
+- an internal style guide and an internal brand kit (`/brand/`).
+
+Related repos and services:
 
 - Repo: <https://github.com/proud-indian-ngo/website>. Pushes to `main` deploy to Cloudflare Pages (see [Deploying](#deploying-to-cloudflare-pages)).
 - Brand tokens, primitive CSS, fonts and logo artwork come from [proud-indian-ngo/design](https://github.com/proud-indian-ngo/design) (`@proudindian/design`; see [Design package](#design-package-proudindiandesign)).
@@ -10,7 +19,10 @@ One page for the Proud Indian NGO in Bengaluru: the programmes (Teach, Feed, Pai
 
 ## Run
 
-Needs [Bun](https://bun.sh) 1.4.2+ (`packageManager` in `package.json`), which runs Astro (`bunx --bun astro`) and every script, and Node 22.12+ for the tools whose launchers ask for Node (Wrangler, the Playwright CLI, commitlint).
+Two runtimes are needed:
+
+- [Bun](https://bun.sh) 1.4.2+ (`packageManager` in `package.json`) runs Astro (`bunx --bun astro`) and every script.
+- Node 22.12+ runs the tools whose launchers ask for Node (Wrangler, the Playwright CLI, commitlint).
 
 ```sh
 bun install
@@ -41,16 +53,33 @@ bun run preview    # serve dist/ at http://localhost:4321
 | `bun run decks` | Render the two pitch decks, CSR and Kalakriti sponsorship, to `src/assets/decks/<deck>.pdf` with a cover preview each; `bun run decks kalakriti` renders one. Their own copy is `src/content/decks.yaml`; prices, formats, costs, editions, registrations, partners and the safeguarding rules come from the pages' content files, so re-run after changing any of those and commit the PDFs. `/brand/` lists them under Pitch decks |
 | `bun run og` | Render the per-page share images (`src/content/og.yaml`) to `public/og/<page>.png`, in the brand card's style; `bun run og volunteer` renders one. Commit the PNGs. The home page keeps the package's `public/og.png` |
 
-Lint and format match proud-indian-ngo/dash: oxlint (correctness rules as errors) and oxfmt (ultracite settings, inlined). oxfmt can sort Tailwind classes, but it does not format `.astro` files, so classes in markup are not auto-sorted.
+Lint and format match proud-indian-ngo/dash:
+
+- oxlint, with correctness rules as errors;
+- oxfmt, with ultracite settings, inlined.
+
+The oxfmt formatter can sort Tailwind classes, but it does not format `.astro` files. Classes in markup are therefore not auto-sorted.
 
 ### Conventions
 
 These follow proud-indian-ngo/dash.
+
 - **Hooks.** Lefthook (`bun install` sets it up) formats and lints staged files, runs the design and style checks and the type check on commit, and checks the commit message.
 - **Commits and PR titles** are [Conventional Commits](https://www.conventionalcommits.org) (`feat: …`, `fix(events): …`, `chore(deps): …`; lower-case subject, at most 100 characters), checked by commitlint (`commitlint.config.ts`). Pull requests are squash-merged with the PR title as the commit message, so the title is what lands on `main`.
-- **CI.** `.github/workflows/ci.yml` runs the `lighthouse` job beside `checks` on pull requests and pushes, with the scores in the run summary; it isn't required, because performance scores on shared runners vary, so the 100 target stays a manual check (`qa:perf`). Its build takes Gift a Smile from the mock API (`qa:gift-a-smile:mock`, an open wishlist), so `/gift-a-smile/` is measured in its fullest state whatever the live Campaign is doing. It also runs the `checks` job (lint, types, fallow, build, `qa:behaviour`, `qa:doodles`, `qa:gift-a-smile`, `qa:markdown`, and the Razorpay check as a warning, then the deploy) on every pull request and push. A change that only touches Markdown outside `src/` skips the browser checks and Lighthouse (`.github/docs-only.sh`), and the `events-changed` and nightly rebuilds skip lint, types and fallow, since the code is `main`'s and already checked. `checks` is required on `main`, which also needs a pull request with one approval (admins can push directly).
-- **Links.** PDFs and other sites open in a new tab; our own pages and the volunteer dashboard stay in this one (`opensNewTab` in `src/lib/links.ts`). A new-tab link takes `newTab()` for its target and rel and ends with `<NewTab />`, "↗" plus "(opens in a new tab)" for screen readers; buttons take the `newTab` prop, links in content text (`inline()`) and the Markdown pages (privacy, terms, assistants) get it automatically, and an `aria-label` goes through `newTabLabel()`. Partner logos are `rel="sponsored"`, since sponsors get their name on Kalakriti (Google's link spam policy).
-- **Dependencies.** [Renovate](https://docs.renovatebot.com) (`renovate.json`) opens update PRs on weekday mornings (IST): patches are grouped and automerged once `checks` passes, minor updates are grouped into one PR, and `@proudindian/design` releases get their own PR. Dependabot security updates and secret scanning (with push protection) are on.
+- **CI.** `.github/workflows/ci.yml` runs two jobs on every pull request and push:
+  - `checks`: lint, types, fallow, build, `qa:behaviour`, `qa:doodles`, `qa:gift-a-smile`, `qa:markdown`, and the Razorpay check as a warning, then the deploy. `checks` is required on `main`, which also needs a pull request with one approval (admins can push directly).
+  - `lighthouse`, beside `checks`, with the scores in the run summary. It isn't required, because performance scores on shared runners vary, so the 100 target stays a manual check (`qa:perf`). Its build takes Gift a Smile from the mock API (`qa:gift-a-smile:mock`, an open wishlist). That way `/gift-a-smile/` is measured in its fullest state whatever the live Campaign is doing.
+  - Some runs skip steps. A change that only touches Markdown outside `src/` skips the browser checks and Lighthouse (`.github/docs-only.sh`). The `events-changed` and nightly rebuilds skip lint, types and fallow, since the code is `main`'s and already checked.
+- **Links.** PDFs and other sites open in a new tab; our own pages and the volunteer dashboard stay in this one (`opensNewTab` in `src/lib/links.ts`).
+  - A new-tab link takes `newTab()` for its target and rel and ends with `<NewTab />`: "↗" plus "(opens in a new tab)" for screen readers.
+  - Buttons take the `newTab` prop. Links in content text (`inline()`) and the Markdown pages (privacy, terms, assistants) get it automatically.
+  - An `aria-label` goes through `newTabLabel()`.
+  - Partner logos are `rel="sponsored"`, since sponsors get their name on Kalakriti (Google's link spam policy).
+- **Dependencies.** [Renovate](https://docs.renovatebot.com) (`renovate.json`) opens update PRs on weekday mornings (IST):
+  - patches are grouped and automerged once `checks` passes;
+  - minor updates are grouped into one PR;
+  - `@proudindian/design` releases get their own PR.
+- **Security.** Dependabot security updates and secret scanning (with push protection) are on.
 
 ## Environment
 
@@ -89,23 +118,56 @@ All content is YAML in `src/content/`, validated against typed schemas in `src/c
 | The pitch decks on `/brand/` (CSR, and Kalakriti sponsorship): their headings, the "why", the plan and targets for the next Kalakriti, what each sponsorship gets, the timeline | `src/content/decks.yaml`, then `bun run decks` and commit `src/assets/decks/`. Everything else in them comes from the content files above. A slide that runs into the footer is reported |
 | A page's share image (what WhatsApp, LinkedIn and X show for a link): its line, big word, chips, cut-outs and alt text | `src/content/og.yaml`, then `bun run og`; the page passes `og="<page>"` to `Base`. Pages without one use `public/og.png` |
 
-The copy was finalised on 2026-10-08, with small edits on 2026-10-09 (donate fine print and labels, the volunteer fallback, fewer repeated stats, and the page title, description and volunteer lede for search). Change it deliberately.
+The copy was finalised on 2026-10-08. Small edits followed on 2026-10-09: donate fine print and labels, the volunteer fallback, fewer repeated stats, and the page title, description and volunteer lede for search. Change it deliberately.
 
 The YAML is plain files in git, so a git-backed CMS (Keystatic or Sveltia CMS) can be pointed at `src/content/` later without changing the site.
 
 ## Events (Volunteer section)
 
-The "Next up" poster shows the next session and the "More weekends" tickets show the three after it. With only one session the tickets row (heading, link and tickets) is hidden. With none, the poster switches to its empty state: the "Next up" pill, the alarm clock, "Nothing on the calendar yet.", a line and a "Register on the dashboard" button (`site.yaml` → `links.register`), with the same cut-out. Its copy is `copy.yaml` → `volunteer.empty`, and its `aria-label` is "No upcoming sessions". The tickets row is hidden.
+The "Next up" poster shows the next session and the "More weekends" tickets show the three after it.
 
-The feed is pi-dash's `GET https://dash.proudindian.ngo/api/public/events` (proud-indian-ngo/dash#150): public, upcoming, not cancelled, never Kalakriti, no personal data, sorted by start time then id. With no query it returns every active city, the next 30 days, at most 20 events, so the site asks for Bengaluru with `?city=BLR` (a city code; an unknown or closed one gets a 400 listing the active codes). `from`, `days` (≤ 90) and `limit` (≤ 50) narrow it further, and a bad parameter gets a 400. Each event's `city` is the code (`BLR`) and `cityName` the name (`Bangalore`). Responses are cached for 5 minutes (`stale-while-revalidate` an hour), and it allows 60 requests a minute per IP.
+- **One session.** The tickets row (heading, link and tickets) is hidden.
+- **No sessions.** The poster switches to its empty state, with the same cut-out. It shows the "Next up" pill, the alarm clock, "Nothing on the calendar yet.", a line and a "Register on the dashboard" button (`site.yaml` → `links.register`). Its copy is `copy.yaml` → `volunteer.empty`, and its `aria-label` is "No upcoming sessions". The tickets row is hidden.
 
-1. **Build time.** `src/lib/events/load.ts` fetches `PUBLIC_EVENTS_URL` (8s timeout) and validates the response against `src/lib/events/contract.ts`: `{ generatedAt, events: [{ id, occurrenceDate, name, summary, startTime, endTime, area, city, team, programme?, signUpUrl }] }`. `endTime` equals `startTime` for an open-ended session, which then shows its start time only; `area` is "Neighbourhood, Bangalore", or just the city name when no area is set. The poster and tickets are rendered into the HTML.
-2. **Fallback.** If the variable is unset, or the request fails, times out or returns the wrong shape, the build has no sessions and marks them unavailable, and in GitHub Actions it adds an "Events feed" warning to the run with the reason (a Cloudflare challenge is named, from `cf-mitigated`). Since `llms.txt`, the pages' Markdown and the `Event` structured data come from the build, agents then see no sessions until a build succeeds. The poster uses the empty-state layout with the `copy.yaml` → `volunteer.unavailable` copy ("Pick a weekend.", a line and a "See this week's sessions" button to `links.register`; `aria-label` "Upcoming sessions are on the dashboard"), and the tickets row is hidden. It never claims the calendar is empty, and the public never sees sample sessions or sign-up buttons for sessions that don't exist.
-3. **Browser refresh.** On load, `src/scripts/events-refresh.ts` re-fetches the same URL with a ~4s timeout. If the data differs from what was built, it re-renders the poster and tickets with the same renderer the build used (`src/lib/events/render.ts`), and replaces the "unavailable" poster once live data arrives (with sessions, or the empty state if the answer is empty). An empty answer is followed: the page switches to the empty state, and if the build was empty and the refresh finds sessions, it switches to the normal poster and tickets. Errors and timeouts keep whatever was built.
-4. **Links.** Sign-up links are each event's `signUpUrl`, used exactly as sent: `https://dash.proudindian.ngo/register?interestEventId=<id>[&occDate=YYYY-MM-DD]`. Never build them: `occDate` picks the occurrence of a recurring session, and pi-dash doesn't support other forms. A new volunteer registers, verifies their email and lands on the event with their interest filed; an existing one signs in and taps "Show interest". Only `https://dash.proudindian.ngo/` links are accepted. Times are shown in IST.
-5. **CORS.** The feed allows any origin (`Access-Control-Allow-Origin: *`). On `localhost` and `127.0.0.1` the browser still skips the refresh of the production feed, so local runs and the QA don't change with the live sessions: the page keeps what the build fetched, which is enough for local work; a local mock feed over http still refreshes.
+### The feed
 
-Test it locally against a mock endpoint:
+The feed is pi-dash's `GET https://dash.proudindian.ngo/api/public/events` (proud-indian-ngo/dash#150): public, upcoming, not cancelled, never Kalakriti, no personal data, sorted by start time then id.
+
+- **Defaults.** With no query it returns every active city, the next 30 days, at most 20 events.
+- **City.** Because of that default, the site asks for Bengaluru with `?city=BLR` (a city code). An unknown or closed city gets a 400 listing the active codes.
+- **Other parameters.** `from`, `days` (≤ 90) and `limit` (≤ 50) narrow it further, and a bad parameter gets a 400.
+- **City fields.** Each event's `city` is the code (`BLR`) and `cityName` the name (`Bangalore`).
+- **Caching and limits.** Responses are cached for 5 minutes (`stale-while-revalidate` an hour), and it allows 60 requests a minute per IP.
+
+### How sessions reach the page
+
+1. **Build time.** `src/lib/events/load.ts` fetches `PUBLIC_EVENTS_URL` (8s timeout) and validates the response against `src/lib/events/contract.ts`: `{ generatedAt, events: [{ id, occurrenceDate, name, summary, startTime, endTime, area, city, team, programme?, signUpUrl }] }`. The poster and tickets are rendered into the HTML.
+   - `endTime` equals `startTime` for an open-ended session, which then shows its start time only.
+   - `area` is "Neighbourhood, Bangalore", or just the city name when no area is set.
+2. **Fallback.** The fallback applies when the variable is unset, or the request fails, times out or returns the wrong shape.
+   - The build has no sessions and marks them unavailable.
+   - In GitHub Actions the build adds an "Events feed" warning to the run with the reason. A Cloudflare challenge is named, from `cf-mitigated`.
+   - `llms.txt`, the pages' Markdown and the `Event` structured data come from the build, so agents then see no sessions until a build succeeds.
+   - The poster uses the empty-state layout with the `copy.yaml` → `volunteer.unavailable` copy: "Pick a weekend.", a line and a "See this week's sessions" button to `links.register`. Its `aria-label` is "Upcoming sessions are on the dashboard". The tickets row is hidden.
+   - It never claims the calendar is empty, and the public never sees sample sessions or sign-up buttons for sessions that don't exist.
+3. **Browser refresh.** On load, `src/scripts/events-refresh.ts` re-fetches the same URL with a ~4s timeout.
+   - If the data differs from what was built, it re-renders the poster and tickets with the same renderer the build used (`src/lib/events/render.ts`).
+   - In that case it also replaces the "unavailable" poster once live data arrives: with sessions, or with the empty state if the answer is empty.
+   - An empty answer is followed: the page switches to the empty state. If the build was empty and the refresh finds sessions, the page switches to the normal poster and tickets.
+   - Errors and timeouts keep whatever was built.
+4. **Links.** Sign-up links are each event's `signUpUrl`, used exactly as sent: `https://dash.proudindian.ngo/register?interestEventId=<id>[&occDate=YYYY-MM-DD]`.
+   - Never build them: `occDate` picks the occurrence of a recurring session, and pi-dash doesn't support other forms.
+   - A new volunteer registers, verifies their email and lands on the event with their interest filed. An existing one signs in and taps "Show interest".
+   - Only `https://dash.proudindian.ngo/` links are accepted.
+   - Times are shown in IST.
+5. **CORS.** The feed allows any origin (`Access-Control-Allow-Origin: *`).
+   - On `localhost` and `127.0.0.1` the browser still skips the refresh of the production feed, so local runs and the QA don't change with the live sessions.
+   - The page then keeps what the build fetched, which is enough for local work.
+   - A local mock feed over http still refreshes.
+
+### Testing locally
+
+The events flow can run against a mock endpoint:
 
 ```sh
 bun scripts/qa/mock-events.ts &                                     # http://127.0.0.1:8788/events
@@ -119,21 +181,35 @@ python3 -m http.server 4332 -d /tmp/dist-events-one &
 bun scripts/qa/events.ts     # switches the mock between a, b, one, empty, slow, error, bad (SITE, SITE_EMPTY, SITE_ONE override the ports)
 ```
 
-**Rebuilds.** pi-dash checks the feed every 5 minutes and, when it changed, asks for a rebuild by sending the `events-changed` `repository_dispatch` to this repo (see [Deploying](#deploying-to-cloudflare-pages)); a nightly rebuild is the backstop. Visitors' browsers refresh the sessions on load either way.
+### Rebuilds
+
+pi-dash checks the feed every 5 minutes. When it changed, pi-dash asks for a rebuild by sending the `events-changed` `repository_dispatch` to this repo (see [Deploying](#deploying-to-cloudflare-pages)). A nightly rebuild is the backstop. Visitors' browsers refresh the sessions on load either way.
 
 ## Gift a Smile
 
 `/gift-a-smile/` is the yearly gift drive's page, at the same address every year: what Gift a Smile is, and, while a Campaign is open, the wishlist. All state lives in pi-dash ([proud-indian-ngo/dash](https://github.com/proud-indian-ngo/dash)); the site reads it and shows it. The decisions are on [issue 51](https://github.com/proud-indian-ngo/website/issues/51) and the build spec on [issue 65](https://github.com/proud-indian-ngo/website/issues/65).
 
-**Privacy.** The page shows a child's age, neighbourhood, item and price ("A 7-year-old from Bellandur, Bengaluru wishes for a badminton set") and nothing else. No Wish has its own address, and no donor's name is on the wishlist. This repo is public: never commit a child's name, a centre or real wishlist data, in code, fixtures or screenshots. The mock's list is made up.
+### Privacy
 
-**The API** is `PUBLIC_GIFT_A_SMILE_API` (`https://dash.proudindian.ngo/api/gift-a-smile`): JSON, CORS for this site, no cookies. Every request and the shape of every answer is in `src/lib/gift-a-smile/api.ts`, so a change to the contract is a change to that file.
+The page shows a child's age, neighbourhood, item and price ("A 7-year-old from Bellandur, Bengaluru wishes for a badminton set") and nothing else. No Wish has its own address, and no donor's name is on the wishlist. This repo is public: never commit a child's name, a centre or real wishlist data, in code, fixtures or screenshots. The mock's list is made up.
 
-1. **Build time.** `src/lib/gift-a-smile/load.ts` fetches `GET /feed` (8s timeout): `{ campaign: null }`, or the Campaign (`slug`, `title`, `opensAt`, `closesAt`, `handoverDates`, `status`, `results`) with every Wish's `id`, `age`, `neighbourhood`, `item` and `price` (whole rupees, all-in). The Wishes go into the page as compact JSON. When the variable is unset, the request fails, 404s or times out, or the answer has the wrong shape, the page is built as "before opening" without a date, with a warning on the run in GitHub Actions; the build never fails.
-2. **Browser.** `src/scripts/gift-a-smile/` asks `GET /status` (`{ status, counts, unavailable, funded }`) on load and every 30 seconds while the page is visible. Granted Wishes leave the jar and join the list beneath it, the counter moves, and a Wish someone else takes leaves the donor's hand with a note. If the status says the Campaign has opened, closed or been handed over since the build, the page switches view.
+### The API
+
+The API is `PUBLIC_GIFT_A_SMILE_API` (`https://dash.proudindian.ngo/api/gift-a-smile`): JSON, CORS for this site, no cookies. Every request and the shape of every answer is in `src/lib/gift-a-smile/api.ts`, so a change to the contract is a change to that file.
+
+1. **Build time.** `src/lib/gift-a-smile/load.ts` fetches `GET /feed` (8s timeout).
+   - The answer is `{ campaign: null }`, or the Campaign (`slug`, `title`, `opensAt`, `closesAt`, `handoverDates`, `status`, `results`) with every Wish's `id`, `age`, `neighbourhood`, `item` and `price` (whole rupees, all-in).
+   - The Wishes go into the page as compact JSON.
+   - The page is built as "before opening" without a date when the variable is unset, the request fails, 404s or times out, or the answer has the wrong shape. In GitHub Actions the run then gets a warning. The build never fails.
+2. **Browser.** `src/scripts/gift-a-smile/` asks `GET /status` (`{ status, counts, unavailable, funded }`) on load and every 30 seconds while the page is visible.
+   - Granted Wishes leave the jar and join the list beneath it, and the counter moves.
+   - A Wish someone else takes leaves the donor's hand with a note.
+   - If the status says the Campaign has opened, closed or been handed over since the build, the page switches view.
 3. **Rebuilds.** pi-dash sends the `gift-a-smile-changed` `repository_dispatch` when the feed changes, as it sends `events-changed` for sessions.
 
-**The views** (`data-when` in the markup names the views that show an element):
+### The views
+
+`data-when` in the markup names the views that show an element.
 
 | Campaign | The page |
 |---|---|
@@ -145,24 +221,59 @@ bun scripts/qa/events.ts     # switches the mock between a, b, one, empty, slow,
 
 The page always answers 200 and always offers the general donation link.
 
-**The wishlist** is `src/components/gift-a-smile/WishJar.astro`, which carries its own data and script, so it can sit under another introduction later (a Fundraiser's page, a scroll story). Picking reserves nothing: a Hold starts only at Pay. The notes in the jar are written from a template per kind of gift (`gift-a-smile.yaml` → `items`: a word in the item's name picks its drawing and its line) and describe the gift; they never speak as the child. A new kind of gift works without a change (the wrapped box and the fallback line) and can be given its own rule and drawing (`src/lib/gift-a-smile/art.ts`) later. All motion is decoration over a finished page and is skipped with Pause motion or reduced motion.
+### The wishlist
 
-On phones (under the `tab` breakpoint, 701px) the jar, the checkout and the ending live in a full-screen sheet (`<dialog class="ga-sheet">`, `src/scripts/gift-a-smile/sheet.ts`) that a launcher under How it works opens; wider screens show the same markup in place. The sheet has three steps (pick, your card, your details) with a fixed bar at the bottom, and pushes a history entry per step so the phone's Back steps back instead of leaving the page. While Razorpay Checkout is open the sheet leaves the top layer, since a modal dialog would sit above Checkout.
+The wishlist is `src/components/gift-a-smile/WishJar.astro`. It carries its own data and script, so it can sit under another introduction later (a Fundraiser's page, a scroll story).
 
-**The checkout** (`Checkout.astro`, `src/scripts/gift-a-smile/checkout.ts`, `pay.ts`, `ending.ts`) is the same section's second step, and is only built when `PUBLIC_TURNSTILE_SITE_KEY` is set. The form's fields are named by their path in the request (`donor.email`, `receipt.pan`), so a 422 from pi-dash marks the field it names.
+- **Picking reserves nothing**, since a Hold starts only at Pay.
+- **Notes.** The notes in the jar are written from a template per kind of gift and describe the gift; they never speak as the child. In `gift-a-smile.yaml` → `items`, a word in the item's name picks its drawing and its line.
+- **New kinds of gift.** A new kind of gift works without a change (the wrapped box and the fallback line). It can be given its own rule and drawing (`src/lib/gift-a-smile/art.ts`) later.
+- **Motion.** All motion is decoration over a finished page and is skipped with Pause motion or reduced motion.
 
-1. Pay validates the form, waits for the Turnstile widget if its script was slow, takes a token and sends `POST /baskets` with a `clientKey` (a UUID made for that press). The body also carries `whatsappOptIn`, the donor's answer to the unticked "Also message me on WhatsApp" box. pi-dash holds the Wishes and answers with a Razorpay order (`orderId`, `keyId`, `amount` in paise, `checkoutTimeoutSeconds`). The Razorpay key id only ever comes from this answer. If no usable answer comes, the page sends the request once more with the same key, and pi-dash returns the same Basket instead of holding again.
-2. Razorpay Standard Checkout opens once for that order, with the timeout pi-dash gave (8 minutes). The page sets no timer of its own. Checkout closing is not proof that nothing was paid (a donor can approve in a UPI app and close it), so the page first asks `GET /baskets/:id` three times over a few seconds. `paid`, `partly_refunded`, `refunded` or `pending` takes the path in step 3. Otherwise it sends `POST /baskets/:id/release` (pi-dash keeps the Holds if Razorpay shows a payment attempt) and tells the donor that no payment was seen and that money that did leave will be matched or refunded. It never says nothing was charged. Pay then starts a new Basket and a new order; Checkout is never opened again for an order.
-3. After a payment the page sends `POST /baskets/:id/confirm` with Razorpay's payment id, order id and signature (or reads `GET /baskets/:id` when Checkout never reported the payment), and asks again while the answer is `pending`. `paid` shows the ending (each card sealed in an envelope and dropped in the delivery bag); `partly_refunded` shows it for the funded Wishes and says which were refunded and how much; `refunded` says the full amount is on its way back. If no answer comes, the page says so and asks the donor not to pay again.
-4. Refusals: `409 wishes_unavailable` names the lost Wishes and shows the new total (or sends the donor back to the jar when none are left), `403 closed` switches to the closed view, `429`, `503 payment_unavailable` and a request that failed before any order existed say nothing was charged. A confirm that is refused or doesn't answer falls back to `GET /baskets/:id`, where `open` means "not heard yet" and is asked again.
-5. Leaving mid-payment releases nothing, and the browser asks before a reload or Back. The Basket's id (nothing else) is kept in `sessionStorage` (`ga-basket`); on load and with every status the page asks `GET /baskets/:id`: a paid Basket shows its ending, an expired one is forgotten, an open or pending one is asked about again.
-6. A status that says the wishlist closed does not switch the view while a payment is running or the ending is showing. Wishes of a Basket the page just released are not believed to be held by someone else for 30 seconds, since `/status` can be a few seconds old.
+On phones (under the `tab` breakpoint, 701px), the jar, the checkout and the ending live in a full-screen sheet (`<dialog class="ga-sheet">`, `src/scripts/gift-a-smile/sheet.ts`). A launcher under How it works opens it; wider screens show the same markup in place.
+
+- The sheet has three steps (pick, your card, your details) with a fixed bar at the bottom.
+- It pushes a history entry per step, so the phone's Back steps back instead of leaving the page.
+- While Razorpay Checkout is open the sheet leaves the top layer, since a modal dialog would sit above Checkout.
+
+### The checkout
+
+`Checkout.astro`, `src/scripts/gift-a-smile/checkout.ts`, `pay.ts` and `ending.ts` make up the same section's second step. It is only built when `PUBLIC_TURNSTILE_SITE_KEY` is set. The form's fields are named by their path in the request (`donor.email`, `receipt.pan`), so a 422 from pi-dash marks the field it names.
+
+1. **Pay.** Pay validates the form and waits for the Turnstile widget if its script was slow. It then takes a token and sends `POST /baskets` with a `clientKey` (a UUID made for that press).
+   - The body also carries `whatsappOptIn`. It holds the donor's answer to the unticked "Also message me on WhatsApp" box.
+   - pi-dash holds the Wishes and answers with a Razorpay order (`orderId`, `keyId`, `amount` in paise, `checkoutTimeoutSeconds`). The Razorpay key id only ever comes from this answer.
+   - If no usable answer comes, the page sends the request once more with the same key. pi-dash then returns the same Basket instead of holding again.
+2. **Checkout.** Razorpay Standard Checkout opens once for that order, with the timeout pi-dash gave (8 minutes). The page sets no timer of its own.
+   - Checkout closing is not proof that nothing was paid: a donor can approve in a UPI app and close it. So the page first asks `GET /baskets/:id` three times over a few seconds.
+   - `paid`, `partly_refunded`, `refunded` or `pending` takes the path in step 3.
+   - Otherwise it sends `POST /baskets/:id/release`; pi-dash keeps the Holds if Razorpay shows a payment attempt. The page tells the donor that no payment was seen and that money that did leave will be matched or refunded. It never says nothing was charged.
+   - Pay then starts a new Basket and a new order; Checkout is never opened again for an order.
+3. **After a payment.** The page sends `POST /baskets/:id/confirm` with Razorpay's payment id, order id and signature. When Checkout never reported the payment, it reads `GET /baskets/:id` instead. It asks again while the answer is `pending`.
+   - `paid` shows the ending: each card sealed in an envelope and dropped in the delivery bag.
+   - `partly_refunded` shows it for the funded Wishes and says which were refunded and how much.
+   - `refunded` says the full amount is on its way back.
+   - If no answer comes, the page says so and asks the donor not to pay again.
+4. **Refusals.**
+   - `409 wishes_unavailable` names the lost Wishes and shows the new total. When none are left, it sends the donor back to the jar instead.
+   - `403 closed` switches to the closed view.
+   - `429`, `503 payment_unavailable` and a request that failed before any order existed say nothing was charged.
+   - A confirm that is refused or doesn't answer falls back to `GET /baskets/:id`, where `open` means "not heard yet" and is asked again.
+5. **Leaving mid-payment.** Leaving releases nothing, and the browser asks before a reload or Back. The Basket's id (nothing else) is kept in `sessionStorage` (`ga-basket`). On load and with every status, the page asks `GET /baskets/:id`:
+   - a paid Basket shows its ending;
+   - an expired one is forgotten;
+   - an open or pending one is asked about again.
+6. **Status during a payment.** A status that says the wishlist closed does not switch the view while a payment is running or the ending is showing. Wishes of a Basket the page just released are not believed to be held by someone else for 30 seconds, since `/status` can be a few seconds old.
 
 In an app's built-in browser (Instagram, Facebook and the like) a note beside Pay asks the donor to open the page in their own browser; Pay is not blocked.
 
-The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice`; its `version` goes to pi-dash with the Basket, so change it whenever the text changes, and keep `src/content/privacy.md` ("Gift a Smile wishlist") in line. `public/_headers` gives `/gift-a-smile/*` its own CSP, Permissions-Policy and Cross-Origin-Opener-Policy for Turnstile and Razorpay Checkout.
+The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice`. Its `version` goes to pi-dash with the Basket, so change it whenever the text changes. Keep `src/content/privacy.md` ("Gift a Smile wishlist") in line too.
 
-**Fundraisers** are shared pages on top of the wishlist: each contributor pays for whole Wishes through the same checkout, and the payment is counted to the Fundraiser. The pages show first names and Wish counts, never an amount.
+`public/_headers` gives `/gift-a-smile/*` its own CSP, Permissions-Policy and Cross-Origin-Opener-Policy for Turnstile and Razorpay Checkout.
+
+### Fundraisers
+
+Fundraisers are shared pages on top of the wishlist: each contributor pays for whole Wishes through the same checkout, and the payment is counted to the Fundraiser. The pages show first names and Wish counts, never an amount.
 
 | Address | What it is |
 |---|---|
@@ -172,11 +283,27 @@ The privacy notice the donor accepts is `gift-a-smile.yaml` → `checkout.notice
 
 pi-dash must email the organiser `https://proudindian.ngo/gift-a-smile/fundraise/manage/#t=<token>` and share `https://proudindian.ngo/gift-a-smile/f/<slug>/`.
 
-**Across the site.** The community page's Gift a Smile card and the home page's marquee link to `/gift-a-smile/`. While the wishlist is open (as of the build, which pi-dash triggers when that changes), the Donate section carries a line with the closing date and a link (`copy.yaml` → `donate.giftASmile`), and `/llms.txt` says the same. The home page also gets a paper tag on the hero's Gift a Smile girl (`hero.giftASmile`) and, before Volunteer, a band with the wish jar (`GiftASmileBand.astro`, `giftASmile`): filled at build time, it pops its lid once it scrolls in and lets folded notes slip out on a loop. Every page's header and phone menu lead with a Gift a Smile link (`nav.giftASmile`, `menu.giftASmile`), except `/gift-a-smile/` itself. `qa:gift-a-smile` checks that all of these show only while the wishlist is open. The page has its share image (`og.yaml` → `gift-a-smile`, shared with the Fundraiser pages) and its Markdown for agents (`src/pages/gift-a-smile/index.md.ts`): the state, the number of wishes and their price range, how it works and the links. It never lists the wishes; no tool lists them or starts a payment either. The assistants' own tools (the "about" answer and the donation link in ChatGPT and Claude) are served by pi-dash, not by this repo.
+### Across the site
 
-**The film.** `gift-a-smile.yaml` → `film` is the promotional film's slot. With `src` empty it is the poster photo with a "coming" note; put an `.mp4` under `public/` and its path in `src`, and the slot plays it.
+Gift a Smile also shows up on other pages:
 
-**Testing locally.** The mock (`scripts/qa/mock-gift-a-smile.ts`) serves a made-up list of 640 Wishes and switches between every Campaign state and failure:
+- The community page's Gift a Smile card and the home page's marquee link to `/gift-a-smile/`.
+- While the wishlist is open, the Donate section carries a line with the closing date and a link (`copy.yaml` → `donate.giftASmile`), and `/llms.txt` says the same. "Open" is as of the build, which pi-dash triggers when that changes.
+- The home page also gets a paper tag on the hero's Gift a Smile girl (`hero.giftASmile`).
+- Before Volunteer, the home page also gets a band with the wish jar (`GiftASmileBand.astro`, `giftASmile`). It is filled at build time, pops its lid once it scrolls in and lets folded notes slip out on a loop.
+- Every page's header and phone menu lead with a Gift a Smile link (`nav.giftASmile`, `menu.giftASmile`), except `/gift-a-smile/` itself.
+
+`qa:gift-a-smile` checks that all of these show only while the wishlist is open.
+
+The page has its share image (`og.yaml` → `gift-a-smile`, shared with the Fundraiser pages). It also has its Markdown for agents (`src/pages/gift-a-smile/index.md.ts`): the state, the number of wishes and their price range, how it works and the links. It never lists the wishes; no tool lists them or starts a payment either. The assistants' own tools (the "about" answer and the donation link in ChatGPT and Claude) are served by pi-dash, not by this repo.
+
+### The film
+
+`gift-a-smile.yaml` → `film` is the promotional film's slot. With `src` empty it is the poster photo with a "coming" note. To fill it, put an `.mp4` under `public/` and its path in `src`, and the slot plays it.
+
+### Testing locally
+
+The mock (`scripts/qa/mock-gift-a-smile.ts`) serves a made-up list of 640 Wishes and switches between every Campaign state and failure:
 
 ```sh
 bun run qa:gift-a-smile:mock &                                             # http://127.0.0.1:8789/api/gift-a-smile
@@ -196,13 +323,33 @@ bun run qa:gift-a-smile                             # builds once per state and 
 
 ## Donations
 
-Buttons deep-link to Razorpay: `https://pages.razorpay.com/proud-indian-ngo-donate?your_donation=<rupees>`, with a minimum of ₹100. Below the minimum the total dims, the button reads "Enter ₹100 or more" and is `aria-disabled` (clicks do nothing), and a note appears once an amount is typed. Focusing or typing in the "Or enter another amount" field deselects the presets. The parameter name is the Razorpay item name in snake case. **If the item is renamed in Razorpay, the amount silently stops pre-filling** (it happened once: the item became "Your donation"). It is configured once, in `site.yaml` → `links.razorpay`. `/donate` redirects (302) to the same page for people and assistants who guess the URL; it lives in `public/_redirects`, so change it with `links.razorpay.base`. `bun run check:razorpay` reads the live page and fails if the parameter or the minimum no longer match; CI runs it on every deploy and flags a mismatch as a warning without blocking the deploy.
+Buttons deep-link to Razorpay: `https://pages.razorpay.com/proud-indian-ngo-donate?your_donation=<rupees>`, with a minimum of ₹100.
 
-**After paying**, Razorpay sends donors to `/thanks/` (`src/pages/thanks.astro`, copy in `copy.yaml` → `thanks`): a thank-you page with the matka, what the gift does, the receipts they will get, the payment ID when Razorpay passes `razorpay_payment_id` back, and links to volunteering and the reports. It is noindex and out of the sitemap. Set it in Razorpay: Payment Pages → the donate page → Settings → "Redirect to a URL after successful payment" → `https://proudindian.ngo/thanks/`.
+- **Below the minimum.** The total dims, and the button reads "Enter ₹100 or more" and is `aria-disabled` (clicks do nothing). A note appears once an amount is typed.
+- **Another amount.** Focusing or typing in the "Or enter another amount" field deselects the presets.
+- **`/donate`** redirects (302) to the same page for people and assistants who guess the URL. It lives in `public/_redirects`, so change it with `links.razorpay.base`.
+
+### The amount parameter
+
+The parameter name is the Razorpay item name in snake case. It is configured once, in `site.yaml` → `links.razorpay`. **If the item is renamed in Razorpay, the amount silently stops pre-filling** (it happened once: the item became "Your donation").
+
+`bun run check:razorpay` reads the live page and fails if the parameter or the minimum no longer match. CI runs it on every deploy and flags a mismatch as a warning without blocking the deploy.
+
+### After paying
+
+Razorpay sends donors to `/thanks/` (`src/pages/thanks.astro`, copy in `copy.yaml` → `thanks`). This thank-you page has:
+
+- the matka;
+- what the gift does;
+- the receipts they will get;
+- the payment ID, when Razorpay passes `razorpay_payment_id` back;
+- links to volunteering and the reports.
+
+It is noindex and out of the sitemap. Set it in Razorpay: Payment Pages → the donate page → Settings → "Redirect to a URL after successful payment" → `https://proudindian.ngo/thanks/`.
 
 ## Deploying to Cloudflare Pages
 
-GitHub Actions checks, builds and deploys (`.github/workflows/ci.yml`, all in the `checks` job) with `wrangler pages deploy` (Wrangler is a devDependency) to the Cloudflare Pages project `proudindian` (<https://proudindian.pages.dev>) in the **Proud Indian** Cloudflare account. Cloudflare's own Git integration is not used.
+GitHub Actions checks, builds and deploys (`.github/workflows/ci.yml`, all in the `checks` job) with `wrangler pages deploy` (Wrangler is a devDependency). The target is the Cloudflare Pages project `proudindian` (<https://proudindian.pages.dev>) in the **Proud Indian** Cloudflare account. Cloudflare's own Git integration is not used.
 
 | Trigger | Result |
 |---|---|
@@ -215,7 +362,10 @@ GitHub Actions checks, builds and deploys (`.github/workflows/ci.yml`, all in th
 
 Every run installs with the frozen lockfile. Production deploys only once every check in `checks` has passed (see [Conventions](#conventions)), and uploads the exact `dist/` those checks tested; a pull request's preview goes up right after the build. The image cache (`node_modules/.astro`) is kept between runs, so a build takes about 2 seconds instead of 11.
 
-**Secrets and variables** (repository settings → Secrets and variables → Actions):
+### Secrets and variables
+
+They are set in repository settings → Secrets and variables → Actions.
+
 - Secret `CLOUDFLARE_API_TOKEN`: an account-owned API token in the Proud Indian account ("GitHub Actions: proud-indian-ngo/website (Pages deploy)"), with Pages Write only. Replace it there if it leaks.
 - Secret `CLOUDFLARE_ACCOUNT_ID`: the Proud Indian account ID.
 - Variable `PUBLIC_EVENTS_URL`: the pi-dash events feed, `https://dash.proudindian.ngo/api/public/events?city=BLR` (see [Events](#events-volunteer-section)). The build in CI reads it; Cloudflare Pages doesn't build, so it isn't set there.
@@ -223,12 +373,34 @@ Every run installs with the frozen lockfile. Production deploys only once every 
 - Variable `PUBLIC_GIFT_A_SMILE_API`: pi-dash's Gift a Smile API, `https://dash.proudindian.ngo/api/gift-a-smile` (see [Gift a Smile](#gift-a-smile)).
 - Variable `PUBLIC_POSTHOG_KEY`: the website's PostHog project API key (see [Analytics](#analytics)).
 
-**Going live** is done in the Cloudflare dashboard, after the first deployment: add `proudindian.ngo` (and `www`) as custom domains of the Pages project, and redirect `www` to the bare domain.
+### Going live
 
-The output is fully static, with no adapter. The one Pages Function, `functions/_middleware.ts`, serves the pages' Markdown to AI agents (see [Search and AI agents](#search-and-ai-agents)); `public/_routes.json` keeps the assets (`/_astro/*`, images, PDFs, icons, `llms.txt`, the sitemap, `/.well-known/*`) away from it, so only page requests count towards the Free plan's 100,000 Functions requests a day. Add a new top-level asset there too. `public/_headers` sets the following:
-- **Caching:** a year, immutable, for the hashed `/_astro/*` assets; HTML revalidates on every visit; icons and the OG image get a day; the report PDFs in `/reports/*` get a year (served inline as `application/pdf`), so a corrected report needs a new file name.
-- **Security headers:** HSTS, nosniff, frame denial, a referrer policy, a permissions policy and a CSP. The CSP `connect-src` allows `https://dash.proudindian.ngo`; if `PUBLIC_EVENTS_URL` or `PUBLIC_GIFT_A_SMILE_API` points anywhere else, add that origin. Cloudflare Web Analytics is enabled for proudindian.ngo in the Cloudflare dashboard, so the CSP also allows its beacon: `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`. Remove both if the analytics is turned off, and update the privacy policy (`src/content/privacy.md`) to match. PostHog only needs `https://us.i.posthog.com` in `connect-src` (see [Analytics](#analytics)). `public/robots.txt` and the generated `sitemap-index.xml` exclude `/styleguide/` and `/brand/`; everything under `/brand/` also gets `X-Robots-Tag: noindex, nofollow`.
-- **Link headers** ([RFC 8288](https://www.rfc-editor.org/rfc/rfc8288)) for agent discovery: `/`, `/volunteer/`, `/csr/`, `/kalakriti/`, `/education/`, `/nutrition/`, `/community/`, `/privacy/`, `/terms/` and `/assistants/` point to their Markdown (`rel="alternate"; type="text/markdown"`) and to `/llms.txt` (`rel="describedby"`); `/` also points to the API catalog (`rel="api-catalog"`). A new page with Markdown gets its own `Link` block.
+After the first deployment, go live in the Cloudflare dashboard: add `proudindian.ngo` (and `www`) as custom domains of the Pages project, and redirect `www` to the bare domain.
+
+### Static output and the Pages Function
+
+The output is fully static, with no adapter. The one Pages Function, `functions/_middleware.ts`, serves the pages' Markdown to AI agents (see [Search and AI agents](#search-and-ai-agents)).
+
+`public/_routes.json` keeps the assets away from the Function: `/_astro/*`, images, PDFs, icons, `llms.txt`, the sitemap, `/.well-known/*`. That way only page requests count towards the Free plan's 100,000 Functions requests a day. Add a new top-level asset there too.
+
+### Headers
+
+`public/_headers` sets the following:
+
+- **Caching:**
+  - the hashed `/_astro/*` assets get a year, immutable;
+  - HTML revalidates on every visit;
+  - icons and the OG image get a day;
+  - the report PDFs in `/reports/*` get a year (served inline as `application/pdf`), so a corrected report needs a new file name.
+- **Security headers:** HSTS, nosniff, frame denial, a referrer policy, a permissions policy and a CSP.
+  - The CSP `connect-src` allows `https://dash.proudindian.ngo`. If `PUBLIC_EVENTS_URL` or `PUBLIC_GIFT_A_SMILE_API` points anywhere else, add that origin.
+  - Cloudflare Web Analytics is enabled for proudindian.ngo in the Cloudflare dashboard, so the CSP also allows its beacon: `https://static.cloudflareinsights.com` in `script-src` and `https://cloudflareinsights.com` in `connect-src`. If the analytics is turned off, remove both and update the privacy policy (`src/content/privacy.md`) to match.
+  - PostHog only needs `https://us.i.posthog.com` in `connect-src` (see [Analytics](#analytics)).
+  - `public/robots.txt` and the generated `sitemap-index.xml` exclude `/styleguide/` and `/brand/`; everything under `/brand/` also gets `X-Robots-Tag: noindex, nofollow`.
+- **Link headers** ([RFC 8288](https://www.rfc-editor.org/rfc/rfc8288)) for agent discovery:
+  - `/`, `/volunteer/`, `/csr/`, `/kalakriti/`, `/education/`, `/nutrition/`, `/community/`, `/privacy/`, `/terms/` and `/assistants/` point to their Markdown (`rel="alternate"; type="text/markdown"`) and to `/llms.txt` (`rel="describedby"`);
+  - `/` also points to the API catalog (`rel="api-catalog"`);
+  - a new page with Markdown gets its own `Link` block.
 - **API catalog:** `/.well-known/api-catalog` is served as `application/linkset+json`, cached for an hour.
 
 ## Analytics
@@ -236,24 +408,112 @@ The output is fully static, with no adapter. The one Pages Function, `functions/
 Two kinds, both cookieless:
 
 - **Cloudflare Web Analytics** counts visits: page views, referrers, countries, devices and Core Web Vitals. It is enabled in the Cloudflare dashboard, which injects its beacon.
-- **PostHog** (`src/scripts/analytics.ts`) shows what people do: time on page and scroll depth (from `$pageleave`), page-to-page paths, sessions, clicks (autocapture: the element and its text, never what is typed) and heatmaps. It is bundled with the site and loads 2.5 seconds after the page, at the next idle moment, so it stays out of the first paint. It runs only on `proudindian.ngo` with `PUBLIC_POSTHOG_KEY` set, so local builds, the QA scripts and `pages.dev` previews send nothing. Session recording, surveys, feature flags and remote config are off, and it loads no other scripts, so the CSP only allows `https://us.i.posthog.com` in `connect-src`.
+- **PostHog** (`src/scripts/analytics.ts`) shows what people do: time on page and scroll depth (from `$pageleave`), page-to-page paths, sessions, clicks (autocapture: the element and its text, never what is typed) and heatmaps.
+  - It is bundled with the site and loads 2.5 seconds after the page, at the next idle moment, so it stays out of the first paint.
+  - It runs only on `proudindian.ngo` with `PUBLIC_POSTHOG_KEY` set, so local builds, the QA scripts and `pages.dev` previews send nothing.
+  - Session recording, surveys, feature flags and remote config are off, and it loads no other scripts, so the CSP only allows `https://us.i.posthog.com` in `connect-src`.
 
-PostHog setup, once, in its own project for the website (not the dashboard's): copy the project API key into the repository variable `PUBLIC_POSTHOG_KEY`, and turn on **Cookieless server hash mode** in the project settings. Without it, PostHog drops every event the site sends. To track a click with extra context, add `data-ph-capture-attribute-<name>="<value>"` to the element; to keep an element out, add the class `ph-no-capture`. If the analytics changes, update the privacy policy (`src/content/privacy.md`) to match.
+### PostHog setup
+
+Do this once, in the website's own PostHog project (not the dashboard's):
+
+- Copy the project API key into the repository variable `PUBLIC_POSTHOG_KEY`.
+- Turn on **Cookieless server hash mode** in the project settings. Without it, PostHog drops every event the site sends.
+
+To track a click with extra context, add `data-ph-capture-attribute-<name>="<value>"` to the element. To keep an element out, add the class `ph-no-capture`. If the analytics changes, update the privacy policy (`src/content/privacy.md`) to match.
 
 ## Search and AI agents
 
 The site is meant to come up when someone, or an assistant answering for them, looks for weekend volunteering in Bengaluru or Bangalore.
 
-- **Volunteer guide** (`/volunteer/`, `src/pages/volunteer.astro`): the page for "weekend volunteering in Bengaluru/Bangalore". Its title leads with that phrase; the home page's title is about the NGO (`copy.yaml` → `meta`), so the two don't compete for the same search. It has the live sessions, what you'd do, where we meet (with the community centre), internships and a visible FAQ, which also goes out as `FAQPage` structured data. The old site's volunteering, FAQ and internship URLs redirect to it. Keep both city names in titles and descriptions: people search for both.
-- **Structured data.** The home page carries schema.org JSON-LD (`src/lib/structured-data.ts`): the `NGO` (registered office, the community centre with its map pin, contacts, registrations, socials, Bengaluru/Bangalore as the area served), a `DonateAction` pointing at the Razorpay page, the `WebSite`, and one free `Event` per upcoming session from the events feed, linking to its sign-up page. It is built from `site.yaml`, `copy.yaml` and the feed, so there is nothing to edit by hand; the rebuild on every events change keeps the sessions current. Check it with Google's [Rich Results Test](https://search.google.com/test/rich-results) after a deploy.
-- **Programme pages** (`/education/`, `/nutrition/`, `/community/`, `src/content/programme-pages/`): one per home band, for searches about that kind of volunteering ("Spoken English volunteering in Bangalore", "nutrition drive volunteer Bengaluru"). Each has what happens at a session, its own upcoming sessions, its figures from the annual reports with the year and the PDF, photos and a visible FAQ. Its structured data is the page with a breadcrumb home, its `FAQPage` and its sessions' `Event`s. Each home band links its page ("More about …"), and `/llms.txt` lists them under Programmes; the header and footer don't, to keep their nav short.
-- **The page for companies** (`/csr/`, `src/pages/csr.astro`): for "CSR NGO in Bengaluru/Bangalore" and "employee/corporate volunteering in Bengaluru". Its title leads with "CSR and employee volunteering in Bengaluru (Bangalore)", and the CSR-1 number sits in the hero, because it is the first thing a CSR team checks. Its structured data is the page, its `FAQPage`, the volunteering days as a `Service` with an `Offer` per format, and the Kalakriti sponsorships as priced `Offer`s; the home page's `NGO` carries the CSR-1 number as an `identifier`. The home page links to it under the partner logos and from the "Sponsor Kalakriti" ticket, and the volunteer guide's FAQ and the footer and phone menu link to it too.
-- **`/llms.txt`** (`src/pages/llms.txt.ts`, [llmstxt.org](https://llmstxt.org)): the site in plain Markdown for AI agents: what Proud Indian is, how to volunteer, the upcoming sessions with their sign-up links, programmes, donations, what companies can do (linking `/csr/`), reports and contacts. Built from the same content and feed.
-- **Markdown for agents** (content negotiation, as [Cloudflare's Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) does, without its Pro plan): a request for `/`, `/volunteer/`, `/csr/`, `/kalakriti/`, the programme pages, `/privacy/`, `/terms/` or `/assistants/` whose `Accept` header asks for `text/markdown` (and likes it at least as much as `text/html`) gets the page as Markdown, with `Content-Type: text/markdown`, `Vary: Accept` and an `x-markdown-tokens` estimate. Browsers, search crawlers and a bare `*/*` get the HTML as before. The Markdown is built beside each page (`dist/volunteer/index.md`, from the `index.md.ts` endpoints in `src/pages/` and `src/lib/page-markdown.ts`, from the same content and feed; the home page's is the same text as `/llms.txt`), each page links it with `<link rel="alternate" type="text/markdown">` (`Base`'s `markdown` prop), and `functions/_middleware.ts` picks it per request. Fetched directly, the `.md` files are `noindex`. A new page gets Markdown with its own `index.md.ts`, the `markdown` prop, and a `noindex` line and a `Link` block in `_headers`. Try it with `curl -H "Accept: text/markdown" https://proudindian.ngo/volunteer/`; `bun run qa:markdown` checks it.
-- **API catalog** (`public/.well-known/api-catalog`, [RFC 9727](https://www.rfc-editor.org/rfc/rfc9727)): lists pi-dash's public events feed (`https://dash.proudindian.ngo/api/public/events`) for agents, with its OpenAPI description (`/api/public/openapi.json`, `service-desc`) and health check (`/api/health`, `status`). The spec lives in pi-dash next to the feed; edit this file only if the feed moves or another public API is added.
-- **WebMCP** (`src/scripts/webmcp.ts`, [WebMCP](https://webmachinelearning.github.io/webmcp/)): in a browser with `document.modelContext`, the pages register tools for its AI agent. `list-volunteer-sessions` (read-only) returns the sessions on the page, as last refreshed; `start-volunteer-sign-up` opens a session's sign-up link; `fill-donation-amount` (home only) sets the donate card's amount and scrolls to it. The person still signs up on the dashboard and presses Donate and pays on Razorpay themselves; no tool books or pays. Without the API nothing runs. `qa:behaviour` checks the tools with a stand-in `modelContext`.
-- **Redirects from the old site.** `public/_redirects` sends every page and report PDF of the old PHP site to where it lives now (301), so links and search ranking carry over: old pages go to their section of the home page, old PDFs to the identical file in `public/reports/` (matched by SHA-256). Keep them.
-- **Crawlers.** `public/robots.txt` allows everyone except `/styleguide/` and `/brand/` and declares [content signals](https://contentsignals.org/): `search=yes, ai-input=yes, ai-train=yes`, so search engines and AI assistants may index, quote and learn from the site (`ai-input` is what lets assistants use it in answers; set `ai-train=no` there to opt out of model training only). Cloudflare can still block AI crawlers before robots.txt is read (Security → Bots → "Block AI bots" / AI Crawl Control); since 9 October 2026 every search and AI crawler is allowed. Keep Cloudflare's managed robots.txt off, or it adds its own `Content-Signal` and `Disallow` lines on top of these.
+### Volunteer guide
+
+`/volunteer/` (`src/pages/volunteer.astro`) is the page for "weekend volunteering in Bengaluru/Bangalore". Its title leads with that phrase. The home page's title is about the NGO (`copy.yaml` → `meta`), so the two don't compete for the same search.
+
+- It has the live sessions, what you'd do, where we meet (with the community centre), internships and a visible FAQ. The FAQ also goes out as `FAQPage` structured data.
+- The old site's volunteering, FAQ and internship URLs redirect to it.
+- Keep both city names in titles and descriptions: people search for both.
+
+### Structured data
+
+The home page carries schema.org JSON-LD (`src/lib/structured-data.ts`):
+
+- the `NGO`: registered office, the community centre with its map pin, contacts, registrations, socials, Bengaluru/Bangalore as the area served;
+- a `DonateAction` pointing at the Razorpay page;
+- the `WebSite`;
+- one free `Event` per upcoming session from the events feed, linking to its sign-up page.
+
+It is built from `site.yaml`, `copy.yaml` and the feed, so there is nothing to edit by hand. The rebuild on every events change keeps the sessions current. Check it with Google's [Rich Results Test](https://search.google.com/test/rich-results) after a deploy.
+
+### Programme pages
+
+`/education/`, `/nutrition/` and `/community/` (`src/content/programme-pages/`) are one page per home band. They serve searches about that kind of volunteering ("Spoken English volunteering in Bangalore", "nutrition drive volunteer Bengaluru").
+
+- **Content.** Each has what happens at a session, its own upcoming sessions, its figures from the annual reports with the year and the PDF, photos and a visible FAQ.
+- **Structured data.** The page with a breadcrumb home, its `FAQPage` and its sessions' `Event`s.
+- **Links.** Each home band links its page ("More about …"), and `/llms.txt` lists them under Programmes. The header and footer don't, to keep their nav short.
+
+### The page for companies
+
+`/csr/` (`src/pages/csr.astro`) is for "CSR NGO in Bengaluru/Bangalore" and "employee/corporate volunteering in Bengaluru".
+
+- **Title and hero.** Its title leads with "CSR and employee volunteering in Bengaluru (Bangalore)". The CSR-1 number sits in the hero, because it is the first thing a CSR team checks.
+- **Structured data.** The page, its `FAQPage`, the volunteering days as a `Service` with an `Offer` per format, and the Kalakriti sponsorships as priced `Offer`s. The home page's `NGO` carries the CSR-1 number as an `identifier`.
+- **Links.** The home page links to it under the partner logos and from the "Sponsor Kalakriti" ticket. The volunteer guide's FAQ, the footer and the phone menu link to it too.
+
+### `/llms.txt`
+
+`src/pages/llms.txt.ts` ([llmstxt.org](https://llmstxt.org)) serves the site in plain Markdown for AI agents, built from the same content and feed. It covers:
+
+- what Proud Indian is;
+- how to volunteer;
+- the upcoming sessions with their sign-up links;
+- programmes and donations;
+- what companies can do (linking `/csr/`);
+- reports and contacts.
+
+### Markdown for agents
+
+The site does content negotiation, as [Cloudflare's Markdown for Agents](https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/) does, without its Pro plan.
+
+- **Which pages.** `/`, `/volunteer/`, `/csr/`, `/kalakriti/`, the programme pages, `/privacy/`, `/terms/` and `/assistants/`.
+- **Which requests.** A request whose `Accept` header asks for `text/markdown`, and likes it at least as much as `text/html`, gets the page as Markdown. The response has `Content-Type: text/markdown`, `Vary: Accept` and an `x-markdown-tokens` estimate.
+- **Everyone else.** Browsers, search crawlers and a bare `*/*` get the HTML as before.
+- **How it's built.** The Markdown is built beside each page (`dist/volunteer/index.md`) from the same content and feed, by the `index.md.ts` endpoints in `src/pages/` and `src/lib/page-markdown.ts`. The home page's is the same text as `/llms.txt`.
+- **How it's served.** Each page links it with `<link rel="alternate" type="text/markdown">` (`Base`'s `markdown` prop), and `functions/_middleware.ts` picks it per request. Fetched directly, the `.md` files are `noindex`.
+- **New pages.** A new page gets Markdown with its own `index.md.ts`, the `markdown` prop, and a `noindex` line and a `Link` block in `_headers`.
+
+Try it with `curl -H "Accept: text/markdown" https://proudindian.ngo/volunteer/`; `bun run qa:markdown` checks it.
+
+### API catalog
+
+`public/.well-known/api-catalog` ([RFC 9727](https://www.rfc-editor.org/rfc/rfc9727)) lists pi-dash's public events feed (`https://dash.proudindian.ngo/api/public/events`) for agents. It includes the feed's OpenAPI description (`/api/public/openapi.json`, `service-desc`) and health check (`/api/health`, `status`). The spec lives in pi-dash next to the feed; edit this file only if the feed moves or another public API is added.
+
+### WebMCP
+
+In a browser with `document.modelContext`, the pages register tools for its AI agent (`src/scripts/webmcp.ts`, [WebMCP](https://webmachinelearning.github.io/webmcp/)):
+
+- `list-volunteer-sessions` (read-only) returns the sessions on the page, as last refreshed;
+- `start-volunteer-sign-up` opens a session's sign-up link;
+- `fill-donation-amount` (home only) sets the donate card's amount and scrolls to it.
+
+The person still signs up on the dashboard and presses Donate and pays on Razorpay themselves; no tool books or pays. Without the API nothing runs. `qa:behaviour` checks the tools with a stand-in `modelContext`.
+
+### Redirects from the old site
+
+`public/_redirects` sends every page and report PDF of the old PHP site to where it lives now (301), so links and search ranking carry over. Keep them.
+
+- Old pages go to their section of the home page.
+- Old PDFs go to the identical file in `public/reports/` (matched by SHA-256).
+
+### Crawlers
+
+`public/robots.txt` allows everyone except `/styleguide/` and `/brand/`. It declares [content signals](https://contentsignals.org/): `search=yes, ai-input=yes, ai-train=yes`, so search engines and AI assistants may index, quote and learn from the site.
+
+- `ai-input` is what lets assistants use it in answers.
+- To opt out of model training only, set `ai-train=no` there.
+
+Cloudflare can still block AI crawlers before robots.txt is read (Security → Bots → "Block AI bots" / AI Crawl Control). Since 9 October 2026 every search and AI crawler is allowed. Keep Cloudflare's managed robots.txt off, or it adds its own `Content-Signal` and `Disallow` lines on top of these.
 
 ## Styling
 
@@ -261,7 +521,7 @@ The site is meant to come up when someone, or an assistant answering for them, l
 
 - **Tokens** come from the package: its `tokens/*.ts` generate `theme.css` and `tokens.css`, and `src/styles/global.css` imports both.
   - `theme.css` is a Tailwind `@theme static` block. It gives you `bg-sky`, `text-ink`, `bg-surface-paper`, `text-text-muted`, `text-accent-ink`, `font-pi-display`, `font-pi-sans`, `text-15`, `text-optimist`, `leading-lede`, `tracking-heading`, `rounded-pill`, `rounded-14`, `shadow-ink-sm`, `shadow-photo`, `max-w-section`, `ease-spring` and the breakpoints.
-  - `tokens.css` holds plain custom properties for things Tailwind has no namespace for: z-index layers, durations, loop timings, the spacing steps used by hand-written CSS, the sticker and accent treatments, and the component knobs.
+  - `tokens.css` holds plain custom properties for things Tailwind has no namespace for. These are z-index layers, durations, loop timings, the spacing steps used by hand-written CSS, the sticker and accent treatments, and the component knobs.
   - The brand fonts are `font-pi-display` (Bricolage Grotesque) and `font-pi-sans` (Geist). `font-display` and `font-sans` are not brand tokens: `font-sans` is Tailwind's default stack. `bun run lint:css` fails on `font-display`/`font-sans` and other retired token names.
 - **Breakpoints** are `--breakpoint-*`. The design is desktop-first, so overrides mostly use `max-*`:
   - `max-tab:` is phones (700px and below).
@@ -280,11 +540,29 @@ The site is meant to come up when someone, or an assistant answering for them, l
 - **Raw colours.** Hex colours are only allowed in the package's token files (`node_modules/@proudindian/design/tokens/`). `bun run lint:css` fails on a hex anywhere in `src/` (stylesheets and `.astro` `<style>` blocks). Inline SVG doodles keep their original fills.
 - **Adding a token** happens in the design repo, not here. See its README ("Adding a token"); then bump the package and reinstall.
 - **Style guide:** `/styleguide/` (noindex, not in the sitemap). It shows the swatches with contrast ratios, the type scale, space, radii, lines, shadows, breakpoints and motion demos (they respect Pause), and every primitive in every variant.
-- **Brand kit:** `/brand/` (`src/pages/brand.astro`), for the team and the people we work with: the short brand rules (which file goes where, colour with HEX/RGB/CMYK to copy, contrast pairs, type, logo rules, photos, voice), every logo, seal, icon, doodle and font, the guidelines PDF, the marketing kit (posts, stories and covers; print flyer, leaflet, poster and standee; slides, letterhead, certificate, email signature; cards, badge and merchandise) and the two pitch decks. Everything downloads one by one, zipped per group, or as two kits (the brand kit and the marketing kit; one zip of everything would pass Cloudflare Pages' 25 MiB file limit, and the build fails if any zip does). `src/lib/brand-kit.ts` lists the files and `src/pages/brand/files/[...file].ts` builds them at `/brand/files/`:
-  - from `@proudindian/design`: the SVGs, and transparent PNGs at 512, 1024 and 2048 px rendered with sharp (cached in `node_modules/.astro/brand-kit/`, so only the first build after a package update renders them, about 25 s);
-  - from the design release's `proud-indian-brand-assets.zip` (git installs leave these out): the guidelines PDF, the Anek fonts and the marketing kit with its `manifest.json`. The build downloads the zip for the pinned version from GitHub once and caches it beside the PNGs, so builds need network the first time after a design update. To build before a design release exists, point `BRAND_ASSETS_ZIP` at a local zip (from a design checkout: `zip -qr /tmp/assets.zip brand/Proud-Indian-Brand-Guidelines.pdf brand/guidelines/assets/fonts marketing/out`). The email signature loads its logo from `/brand/files/office/email-signature-logo.png`, so keep that path;
-  - the pitch decks from `src/assets/decks/` (see `bun run decks`).
-  It is unlisted, not protected: it's not linked from the site, is noindex, out of the sitemap, disallowed in robots.txt, `X-Robots-Tag` on every file, with no Markdown or `llms.txt` entry, but anyone with the link can open it.
+
+### Brand kit
+
+`/brand/` (`src/pages/brand.astro`) is for the team and the people we work with. It holds:
+
+- the short brand rules: which file goes where, colour with HEX/RGB/CMYK to copy, contrast pairs, type, logo rules, photos, voice;
+- every logo, seal, icon, doodle and font;
+- the guidelines PDF;
+- the marketing kit: posts, stories and covers; print flyer, leaflet, poster and standee; slides, letterhead, certificate, email signature; cards, badge and merchandise;
+- the two pitch decks.
+
+Everything downloads one by one, zipped per group, or as two kits: the brand kit and the marketing kit. One zip of everything would pass Cloudflare Pages' 25 MiB file limit, and the build fails if any zip does.
+
+`src/lib/brand-kit.ts` lists the files and `src/pages/brand/files/[...file].ts` builds them at `/brand/files/`. They come from three places:
+
+- **`@proudindian/design`:** the SVGs, and transparent PNGs at 512, 1024 and 2048 px rendered with sharp. The PNGs are cached in `node_modules/.astro/brand-kit/`, so only the first build after a package update renders them (about 25 s).
+- **The design release's `proud-indian-brand-assets.zip`** (git installs leave these out): the guidelines PDF, the Anek fonts and the marketing kit with its `manifest.json`.
+  - The build downloads the zip for the pinned version from GitHub once and caches it beside the PNGs, so builds need network the first time after a design update.
+  - To build before a design release exists, point `BRAND_ASSETS_ZIP` at a local zip (from a design checkout: `zip -qr /tmp/assets.zip brand/Proud-Indian-Brand-Guidelines.pdf brand/guidelines/assets/fonts marketing/out`).
+  - The email signature loads its logo from `/brand/files/office/email-signature-logo.png`, so keep that path.
+- **`src/assets/decks/`:** the pitch decks (see `bun run decks`).
+
+The kit is unlisted, not protected: anyone with the link can open it. It is not linked from the site, is noindex, is out of the sitemap and is disallowed in robots.txt. Every file gets `X-Robots-Tag`, and it has no Markdown or `llms.txt` entry.
 
 ## Design package (`@proudindian/design`)
 
@@ -305,7 +583,7 @@ The package commits its built `dist/`, so the install needs no build step and no
 4. Run `bun run check`. `check:design` fails on a version outside `^0.6.0` (`COMPATIBLE` in `scripts/check-design.ts`) or a `public/` brand file that differs from the package.
 5. Run `bun run build`: the brand kit downloads the new release's `proud-indian-brand-assets.zip`, so the release must have it attached (the design repo's CI does this).
 
-To try unreleased design-package changes, point the dependency at a local checkout of the design repo (`"file:<path>"`) and reinstall with `rm -rf node_modules/@proudindian && bun install --force` after every change there (bun copies the folder at install time). Switch back to the tag before committing: CI can't see the checkout.
+**Trying unreleased changes.** To try unreleased design-package changes, point the dependency at a local checkout of the design repo (`"file:<path>"`). After every change there, reinstall with `rm -rf node_modules/@proudindian && bun install --force`, because bun copies the folder at install time. Switch back to the tag before committing: CI can't see the checkout.
 
 **What comes from the package:**
 
@@ -395,21 +673,75 @@ Motion is built to stay on the compositor (performance pass, 2026-10-08):
 
   Calibrated with Chrome's CPU throttling: unthrottled, 2× and 3× stay drawn; 4× and 6× switch at boot. `?draw=lite` or `?draw=full` forces a mode, `window.__piDraw` shows the inputs, and `qa:perf` checks both the decision and the wipe path. With lite on, only the drawn ticks of fast devices (and nothing else) run on the main thread.
 - **Reveals are for headlines only** (about 40 elements: section heads and a few headline groups). Body copy, stats, cards, photos, forms and list rows are simply there. A hash link that jumps more than 1.5 viewports reveals the target first and scrolls instantly, so the destination is never blank.
-- **Opening a dialog stays responsive.** The phone menu and the reports drawer open on the first frame; `inert` on the page behind is applied in small chunks over the next frames (`src/scripts/modal.ts`), so no single task blocks.
-- **Hover effects need a real pointer.** Every `:hover` style is gated on `(hover: hover) and (pointer: fine)`, so taps never leave a stuck hover state; buttons and cards get a short `:active` press instead.
-- The paper plane's path is sampled from its Bézier curves (no `getPointAtLength`); the scroll backstop for reveals and loops runs at most every 100ms; the phone menu and the reports drawer are laid out once while the page is idle, so the first tap is cheap.
+- **Opening a dialog stays responsive.** The phone menu and the reports drawer open on the first frame. `inert` on the page behind is applied in small chunks over the next frames (`src/scripts/modal.ts`), so no single task blocks.
+- **Hover effects need a real pointer.** Every `:hover` style is gated on `(hover: hover) and (pointer: fine)`, so taps never leave a stuck hover state. Buttons and cards get a short `:active` press instead.
+- The paper plane's path is sampled from its Bézier curves (no `getPointAtLength`).
+- The scroll backstop for reveals and loops runs at most every 100ms.
+- The phone menu and the reports drawer are laid out once while the page is idle, so the first tap is cheap.
 
 ## Sound
 
-Taps, toggles, the menu, the reports drawer, the FAQ, the swipe arrows, the stickers, the donate chips (a coin clink timed to the coin drop), the tear-off tickets and Gift a Smile's wish jar play short interface sounds (`src/scripts/sound.ts`, `play("coin")`). The MP3s in `src/assets/sounds/` are rendered from [React Bits Sound Lab](https://reactbits.dev/tools/sound-lab) presets of the same name (MIT + Commons Clause: fine as part of the site, not to be redistributed on their own). The tear-off ticket's paper is made in code (`src/scripts/paper.ts`): `tearing()` loops a crackle whose volume follows how fast the ticket is tearing, so it goes quiet when the pull holds still or goes back, and `rip` and `snap-back` play as it comes away or springs back whole. Nothing loads until the pointer first moves (or a key or finger goes down), which sets up the audio context and fetches and decodes all of them (about 80KB), so the first press isn't late; the press then resumes the context. Tactile sounds (stickers, switches, tabs, swipe arrows, the disabled donate button) go through `onPress`, which plays as a mouse or pen press goes down rather than on the release; a touch still sounds on the click, so a scroll that starts on a control stays quiet. An element can name its press sound in the markup (`data-press-sound="shake"`, the home page's jar), and `onPress` hands `pick` the pressed element, so one listener can sound controls drawn later. On `/gift-a-smile/` the jar shakes as a wish is drawn and each letter unfolds as it lands; putting a wish back folds, a filter notches, the card goes on and back with advance and retreat, the phone sheet pops open and flicks shut like the menu, a wish's own message clasps, and in the thank-you each envelope folds shut and settles into the bag. Nothing sounds without a press: not the jar's scroll-in pop, nor a wish someone else grants. Leading silence (Safari keeps the MP3 encoder padding) is skipped at decode. Sounds are on by default; the footer "Mute sounds" switch turns them off, saved in `localStorage` (`pi-sound-off`), independent of Pause motion. To add one, render the preset from Sound Lab as MP3 into `src/assets/sounds/` and add its name to `Sound`. The MP3s are kept out of Vite's `data:` inlining (`astro.config.ts`), since the CSP's `connect-src` does not allow fetching `data:` URLs.
+Short interface sounds (`src/scripts/sound.ts`, `play("coin")`) play on:
+
+- taps, toggles, the menu, the reports drawer and the FAQ;
+- the swipe arrows and the stickers;
+- the donate chips (a coin clink timed to the coin drop);
+- the tear-off tickets;
+- Gift a Smile's wish jar.
+
+Sounds are on by default. The footer "Mute sounds" switch turns them off, saved in `localStorage` (`pi-sound-off`), independent of Pause motion.
+
+### Sound files
+
+The MP3s in `src/assets/sounds/` are rendered from [React Bits Sound Lab](https://reactbits.dev/tools/sound-lab) presets of the same name. Their licence is MIT + Commons Clause: fine as part of the site, not to be redistributed on their own. To add one, render the preset from Sound Lab as MP3 into `src/assets/sounds/` and add its name to `Sound`.
+
+The tear-off ticket's paper is made in code (`src/scripts/paper.ts`):
+
+- `tearing()` loops a crackle whose volume follows how fast the ticket is tearing, so it goes quiet when the pull holds still or goes back.
+- `rip` and `snap-back` play as it comes away or springs back whole.
+
+### Loading
+
+Nothing loads until the pointer first moves, or a key or finger goes down. That first input sets up the audio context and fetches and decodes all the sounds (about 80KB), so the first press isn't late. The press then resumes the context.
+
+- Leading silence (Safari keeps the MP3 encoder padding) is skipped at decode.
+- The MP3s are kept out of Vite's `data:` inlining (`astro.config.ts`), since the CSP's `connect-src` does not allow fetching `data:` URLs.
+
+### Presses
+
+Nothing sounds without a press: not the jar's scroll-in pop, nor a wish someone else grants.
+
+- Tactile sounds (stickers, switches, tabs, swipe arrows, the disabled donate button) go through `onPress`. It plays as a mouse or pen press goes down rather than on the release. A touch still sounds on the click, so a scroll that starts on a control stays quiet.
+- An element can name its press sound in the markup (`data-press-sound="shake"`, the home page's jar).
+- `onPress` hands `pick` the pressed element, so one listener can sound controls drawn later.
+
+### Gift a Smile sounds
+
+On `/gift-a-smile/`:
+
+- the jar shakes as a wish is drawn, and each letter unfolds as it lands;
+- putting a wish back folds;
+- a filter notches;
+- the card goes on and back with advance and retreat;
+- the phone sheet pops open and flicks shut like the menu;
+- a wish's own message clasps;
+- in the thank-you, each envelope folds shut and settles into the bag.
 
 ## Scrollbars
 
-Brand scrollbars are the site's own (`src/styles/scrollbar.css`, imported unlayered in `global.css`), on every desktop platform, macOS included: for mouse and trackpad users the page and any scroller get a thin 8px bar on a transparent track with a solid ink pill, sky on hover and deep sky while dragged (Firefox: the same colours at its thin width). Touch screens keep the native overlay scrollbar. The swipe rows and the footer photo strip show none.
+Brand scrollbars are the site's own (`src/styles/scrollbar.css`, imported unlayered in `global.css`), on every desktop platform, macOS included. For mouse and trackpad users, the page and any scroller get a thin 8px bar on a transparent track with a solid ink pill. The pill turns sky on hover and deep sky while dragged. Firefox shows the same colours at its thin width.
+
+Touch screens keep the native overlay scrollbar. The swipe rows and the footer photo strip show none.
 
 **Swipe rows have arrows, not scrollbars.** The "More weekends" tickets and the Kalakriti line (`data-swipe`, `src/scripts/swipe.ts`, `src/styles/sections/swipe.css`) hide their scrollbar on every device. A round button at each end scrolls by about a card and only shows while there is more that way, so at widths where everything fits there are none. Touch swiping, the trackpad and the keyboard (the rows are focusable) work as before; the button labels are in `copy.yaml` (`volunteer.more.prev`/`next`) and `kalakriti.yaml` (`line.prev`/`next`).
 
-**Scroll lock.** While the reports drawer or the phone menu is open, `lockScroll()` (`src/scripts/modal.ts`) puts `html.scroll-lock` (`overflow: hidden`) on `<html>`. The lock used to be `overflow: hidden` on `body`, which never reached the viewport (`html` has `overflow-x: clip`, so the viewport takes `html`'s overflow), and the page scrolled behind the drawer by hundreds of pixels. Now wheel, trackpad and touch drags over the dialog or its scrim, and Space, PageDown, arrows and End with focus inside it, leave the page where it is. The drawer and the menu scroll themselves with `overscroll-behavior: contain`, and closing restores the exact scroll position. With a classic scrollbar, `.scroll-gutter` (`scrollbar-gutter: stable`) keeps its gutter, so the page doesn't shift sideways. The class change restyles only `<html>` with the brand bar or with overlay bars. With a native classic bar (macOS set to always show scroll bars), Chromium restyles the page once on lock and once on unlock. `qa:behaviour` covers all of this (the `lock:` rows).
+**Scroll lock.** While the reports drawer or the phone menu is open, `lockScroll()` (`src/scripts/modal.ts`) puts `html.scroll-lock` (`overflow: hidden`) on `<html>`. `qa:behaviour` covers all of the following (the `lock:` rows).
+
+- **Why `<html>`.** The lock used to be `overflow: hidden` on `body`, which never reached the viewport, and the page scrolled behind the drawer by hundreds of pixels. It never reached the viewport because `html` has `overflow-x: clip`, so the viewport takes `html`'s overflow.
+- **What stays still.** Now wheel, trackpad and touch drags over the dialog or its scrim leave the page where it is. So do Space, PageDown, arrows and End with focus inside it.
+- **Inside the dialog.** The drawer and the menu scroll themselves with `overscroll-behavior: contain`, and closing restores the exact scroll position.
+- **No sideways shift.** With a classic scrollbar, `.scroll-gutter` (`scrollbar-gutter: stable`) keeps its gutter, so the page doesn't shift sideways.
+- **Restyles.** The class change restyles only `<html>` with the brand bar or with overlay bars. With a native classic bar (macOS set to always show scroll bars), Chromium restyles the page once on lock and once on unlock.
 
 ## Margin doodles
 
@@ -417,20 +749,45 @@ Light outline doodles in both side gutters of every section, the closing section
 
 - **Artwork** comes from the package: `@proudindian/design/illustrations/outline-sprite.svg`, 18 `pi-outline-*` symbols. `src/components/margins/MarginSprite.astro` inlines it once at the top of the page, keeping only the symbols the scatter uses. Each doodle is `<svg class="mg-d"><use href="#pi-outline-NAME"/></svg>`.
 - **Placement** is a seeded scatter (`src/components/margins/placements.ts`), with one seed per section, so every build is identical. It is checked at a 2304px reference: a minimum distance between doodles on a side, never two on the same vertical line, no left/right mirroring, and uneven vertical gaps. Each doodle has its own position across the gutter, height, size (0.7 to 1.3×) and tilt (±25°). `MarginDoodles.astro` renders one layer per section (`set`, and `tone` for the background: paper, sky or ink).
-- **When they show** (`src/styles/sections/margins.css`): Volunteer, Donate, Reports, Trustees and the footer from 1440px; the programme intro, Teach, Feed, Kalakriti, Connect and the closing section from 1800px; the hero from 1920px. The second half of each side's doodles appears from 1600px. Below 1440px there are none. From 1440px the footer's own scatter replaces its fixed margin set (`FooterMargins.astro`, still used below 1440px).
+- **When they show** (`src/styles/sections/margins.css`):
+  - below 1440px: none;
+  - from 1440px: Volunteer, Donate, Reports, Trustees and the footer. The footer's own scatter then replaces its fixed margin set (`FooterMargins.astro`, still used below 1440px);
+  - from 1600px: the second half of each side's doodles;
+  - from 1800px: the programme intro, Teach, Feed, Kalakriti, Connect and the closing section;
+  - from 1920px: the hero.
 - **The rail column.** Four ways, Teach, Feed, Connect and Kalakriti keep a 212px no-go column at the right edge (`--mg-rail`: the programme rail and its widest label, 184px, plus air). The right-hand doodles there only appear once the strip beside the rail is wide enough.
-- **Contrast** is matched to the footer's margin doodles (paper at 0.3 on ink, 2.56:1) through the package tokens: ink at `--doodle-outline-on-paper` (0.42, 2.61:1), ink at `--doodle-outline-on-sky` (0.47, 2.57:1), paper at `--doodle-outline-on-ink` (0.3). The stroke is `--doodle-outline-stroke`, 1.4px at any size.
-- **Checks.** `bun run qa:doodles` loads the page at 390, 768, 1100, 1280, 1440, 1600, 1800, 1920, 2048, 2124, 2304 and 2560px. It fails if a visible doodle's box touches text, an image, a button or link, a sticker, polaroid, poster or card, any other SVG (the volunteer plane's flight included), the rail column, the header pills over the hero, or the viewport edge. Use `SABOTAGE=1` to see it fail.
+- **Contrast** is matched to the footer's margin doodles (paper at 0.3 on ink, 2.56:1) through the package tokens:
+  - ink at `--doodle-outline-on-paper` (0.42, 2.61:1);
+  - ink at `--doodle-outline-on-sky` (0.47, 2.57:1);
+  - paper at `--doodle-outline-on-ink` (0.3).
+- **Stroke** is `--doodle-outline-stroke`, 1.4px at any size.
+- **Checks.** `bun run qa:doodles` loads the page at 390, 768, 1100, 1280, 1440, 1600, 1800, 1920, 2048, 2124, 2304 and 2560px. Use `SABOTAGE=1` to see it fail. It fails if a visible doodle's box touches:
+  - text, an image, a button or link;
+  - a sticker, polaroid, poster or card;
+  - any other SVG (the volunteer plane's flight included);
+  - the rail column;
+  - the header pills over the hero;
+  - the viewport edge.
 
 ## Performance
 
 `bun run qa:perf` (about 25 minutes) builds to `/tmp/pi-perf-qa/dist`, serves it with `public/_headers` and brotli on port 4400, and reports:
 - **Lighthouse**, median of 5, mobile and desktop: category scores, FCP/LCP/TBT/CLS/SI and every scored audit that isn't a perfect pass;
-- **frames**, at 4× and 6× CPU throttling, 390px and 1440px: the hero load, the plane, a slow scroll through the page, idle on every section, wobble, coins, the menu and the drawer. "Bad" frames are the ones Chrome's smoothness metric counts as dropped (over 16.7ms); long tasks are over 50ms, and "anim" counts those during an animation.
+- **frames**, at 4× and 6× CPU throttling, 390px and 1440px:
+  - scenarios: the hero load, the plane, a slow scroll through the page, idle on every section, wobble, coins, the menu and the drawer;
+  - "bad" frames are the ones Chrome's smoothness metric counts as dropped (over 16.7ms);
+  - long tasks are over 50ms, and "anim" counts those during an animation.
 
 It also checks the adaptive draw-ons: drawn at 1×–3×, lite at 4× and 6×, and the lite path plays as a wipe.
 
-It exits non-zero unless Lighthouse is 100 in all four categories on both form factors (mobile Performance 99 is accepted; set `MOBILE_PERF_MIN=100` to tighten) and, at 4×, every scenario stays under 1% bad frames with no long task during an animation. `RUNS`, `RATES`, `WIDTHS`, `SKIP_LH`, `SKIP_FRAMES` and `SITE` narrow it down (see the script header). Images: give `Img`/`Sticker`/`Polaroid` a `phone` width (`"41vw"`, `"216px"`, `"calc(52vw - 72px)"`) whenever the phone size differs from the desktop one. Phones then get their own AVIF set, capped at 2x, so measure the rendered width at 390px rather than guessing: a `phone` value that's too big makes every phone over-download.
+It exits non-zero unless both of these hold:
+
+- Lighthouse is 100 in all four categories on both form factors. Mobile Performance 99 is accepted; set `MOBILE_PERF_MIN=100` to tighten.
+- At 4×, every scenario stays under 1% bad frames with no long task during an animation.
+
+`RUNS`, `RATES`, `WIDTHS`, `SKIP_LH`, `SKIP_FRAMES` and `SITE` narrow it down (see the script header).
+
+**Images.** Give `Img`/`Sticker`/`Polaroid` a `phone` width (`"41vw"`, `"216px"`, `"calc(52vw - 72px)"`) whenever the phone size differs from the desktop one. Phones then get their own AVIF set, capped at 2x. So measure the rendered width at 390px rather than guessing: a `phone` value that's too big makes every phone over-download.
 
 ## Quality checks
 
@@ -446,7 +803,10 @@ bun run qa:markdown    # Accept: text/markdown gets Markdown, browsers get HTML 
 
 ## TODO
 
-- [ ] **Privacy policy follow-ups.** Published on 2026-10-09 after an internal review (no lawyer). The `<!-- NOTE: ... -->` comments in `src/content/privacy.md` list what is still open: a verifiable parental-consent process for photos and Kalakriti before the DPDP Rules on it apply (13 May 2027), the R2 private-storage cutover, and the dashboard checking the 18+ rule at sign-up (a pi-dash pull request is in progress). A legal review is still worth doing when it becomes possible.
+- [ ] **Privacy policy follow-ups.** Published on 2026-10-09 after an internal review (no lawyer); a legal review is still worth doing when it becomes possible. The `<!-- NOTE: ... -->` comments in `src/content/privacy.md` list what is still open:
+  - a verifiable parental-consent process for photos and Kalakriti before the DPDP Rules on it apply (13 May 2027);
+  - the R2 private-storage cutover;
+  - the dashboard checking the 18+ rule at sign-up (a pi-dash pull request is in progress).
 - [ ] **Custom domains.** Add `proudindian.ngo` and `www` to the Pages project once the Razorpay URLs are checked.
 - [ ] **Real-device check.** The safe-area insets (notch, home indicator) for the sticky donate bar, the menu and the drawer are only verified in CSS; check them on an iPhone.
 - [ ] **Razorpay redirects and webhooks.** Before moving DNS, check the Razorpay dashboard for a redirect URL or webhook pointing at the current PHP site (`payment_success.php`, `verify-razorpay-payment.php`, `webhooks-verify.php`). The new site has no server, so those stop working.
