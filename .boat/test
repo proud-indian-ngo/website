@@ -57,7 +57,8 @@ for check in behaviour doodles markdown gift-a-smile; do
   if [ "$check" = gift-a-smile ]; then
     pkill -f mock-gift-a-smile.ts
     sleep 1
-    run "$check" env MODES=open,draft,missing,handed_over bun run qa:gift-a-smile
+    # Its builds go beside the repository: Astro moves files into them, and /tmp is another disk in a sandbox.
+    run "$check" env OUT="$HOME/pi-gift-a-smile" MODES=open,draft,missing,handed_over bun run qa:gift-a-smile
   else
     run "$check" bun run "qa:$check"
   fi
