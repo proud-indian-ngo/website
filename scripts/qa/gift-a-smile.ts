@@ -1116,8 +1116,11 @@ async function checkout(browser: Browser) {
       (await visible(page, '[data-ga="ending"]')) &&
       /Thank you\. 3 wishes/.test(await ending(page))
   );
+  // listening before the click: the status can answer before the click returns, and the clock is held, so no later
+  // one would come
+  const moved = page.waitForResponse((r) => r.url().endsWith("/status"));
   await page.locator('[data-ga="again"]').click();
-  await page.waitForResponse((r) => r.url().endsWith("/status"));
+  await moved;
   await page.waitForTimeout(200);
   check(
     "closing mid-payment: the wishlist closes once the donor moves on",
