@@ -1,0 +1,6 @@
+#!/bin/bash
+# Captures the screens $SCENARIO lists from the built site.
+set -euo pipefail
+
+"$BOAT_DIR/up"
+bun "$BOAT_DIR/capture.ts"

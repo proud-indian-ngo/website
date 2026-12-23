@@ -1,0 +1,24 @@
+#!/bin/bash
+# Builds the pi-website snapshot: CI's Bun, Node 22 for Wrangler, the
+# dependencies, Playwright's Chromium with its system libraries, and one build.
+# node_modules stays in the snapshot, since it holds Astro's cache of optimised
+# images (node_modules/.astro), which cuts a build from a minute to seconds.
+set -euo pipefail
+
+bun_version=$(grep -m1 -oE 'bun-version: "[^"]+"' .github/workflows/ci.yml | cut -d'"' -f2)
+curl -fsSL https://bun.sh/install | bash -s "bun-v$bun_version" >/dev/null
+sudo ln -sf "$HOME/.bun/bin/bun" /usr/local/bin/bun
+sudo ln -sf "$HOME/.bun/bin/bun" /usr/local/bin/bunx
+
+# Astro and the scripts run on Bun; `wrangler pages dev` (qa:markdown) needs Node.
+if ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - >/dev/null
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq nodejs >/dev/null
+fi
+
+bun install --frozen-lockfile
+bunx playwright install --with-deps chromium
+bun run build >/dev/null
+
+sudo apt-get clean
+sudo rm -rf /var/lib/apt/lists/*

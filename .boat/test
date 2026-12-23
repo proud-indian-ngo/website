@@ -1,0 +1,70 @@
+#!/bin/bash
+# Runs the QA checks CI's `checks` job runs, one result each: behaviour,
+# doodles, markdown and gift-a-smile. Arguments name the checks. With none,
+# the change picks them: behaviour and doodles for anything the browser checks
+# look at, markdown and gift-a-smile when the change touches their area.
+set -uo pipefail
+
+checks=("$@")
+if [ ${#checks[@]} = 0 ]; then
+  changed=$(git diff --name-only "$BASE" HEAD)
+  # .github/docs-only.sh's rule: Markdown outside src/ changes nothing the checks look at.
+  while IFS= read -r file; do
+    case "$file" in
+      src/*) checks=(behaviour doodles) ;;
+      "" | .github/* | *.md) ;;
+      *) checks=(behaviour doodles) ;;
+    esac
+  done <<<"$changed"
+  if grep -qE '^functions/|markdown|\.md\.ts$|llms\.txt|^public/_(headers|redirects)$' <<<"$changed"; then
+    checks+=(markdown)
+  fi
+  if grep -q 'gift-a-smile' <<<"$changed"; then
+    checks+=(gift-a-smile)
+  fi
+fi
+if [ ${#checks[@]} = 0 ]; then
+  echo "No checks to run."
+  exit 0
+fi
+for check in "${checks[@]}"; do
+  case "$check" in
+    behaviour | doodles | markdown | gift-a-smile) ;;
+    *)
+      echo "No check named $check: behaviour, doodles, markdown or gift-a-smile." >&2
+      exit 2
+      ;;
+  esac
+done
+
+mkdir -p "$EVIDENCE_DIR/tests"
+results=()
+run() {
+  local name=$1 status=passed
+  shift
+  echo "== qa:$name"
+  "$@" || status=failed
+  results+=("{\"name\": \"qa:$name\", \"status\": \"$status\"}")
+}
+
+"$BOAT_DIR/up" || {
+  printf '[{"name": "build and serve", "status": "failed"}]\n' >"$EVIDENCE_DIR/tests/tests.json"
+  exit 1
+}
+# gift-a-smile starts its own mock on the port up's mock holds, so it runs last.
+for check in behaviour doodles markdown gift-a-smile; do
+  [[ " ${checks[*]} " == *" $check "* ]] || continue
+  if [ "$check" = gift-a-smile ]; then
+    pkill -f mock-gift-a-smile.ts
+    sleep 1
+    # Its builds go beside the repository: Astro moves files into them, and /tmp is another disk in a sandbox.
+    run "$check" env OUT="$HOME/pi-gift-a-smile" MODES=open,draft,missing,handed_over bun run qa:gift-a-smile
+  else
+    run "$check" bun run "qa:$check"
+  fi
+done
+
+(
+  IFS=,
+  printf '[%s]\n' "${results[*]}"
+) >"$EVIDENCE_DIR/tests/tests.json"
