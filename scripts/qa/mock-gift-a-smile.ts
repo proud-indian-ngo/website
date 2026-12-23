@@ -9,6 +9,7 @@
  *                                                      handed_over, or how the API fails: error | missing | bad | slow
  * While it runs:
  *   curl -X POST 127.0.0.1:8789/mock/fund/5            someone else pays for 5 available Wishes
+ *   curl -X POST 127.0.0.1:8789/mock/fund/5/<id>,<id>  the same, leaving those Wishes alone
  *   curl -X POST 127.0.0.1:8789/mock/hold/<wish id>    someone else starts paying for one Wish
  *   curl -X POST 127.0.0.1:8789/mock/down/1            /status stops answering (0 brings it back)
  * The checkout (the page loads the stand-ins for Turnstile and Razorpay Checkout from here, /stand-in/*.js):
@@ -218,7 +219,7 @@ const json = (body: unknown, status = 200) =>
 const STATES = ["none", "draft", "open", "closed", "handed_over"];
 
 function control(parts: string[]): Response {
-  const [what, arg = ""] = parts;
+  const [what, arg = "", rest = ""] = parts;
   if (what === "campaign") {
     mode = arg;
     wishes = makeWishes();
@@ -260,7 +261,10 @@ function control(parts: string[]): Response {
     return new Response(String(stale));
   }
   if (what === "fund") {
-    const free = wishes.filter((w) => w.state === "available");
+    const spared = rest.split(",");
+    const free = wishes.filter(
+      (w) => w.state === "available" && !spared.includes(w.id)
+    );
     for (const w of free.slice(0, Number(arg) || 1)) w.state = "funded";
     return new Response("ok");
   }
