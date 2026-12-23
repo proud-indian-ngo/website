@@ -43,4 +43,4 @@ export default [
 - `prepare` reaches the state to show after the page settles: opens the menu or a drawer, fills a form.
 - `before: false` marks a screen the branch adds, so the merge base skips it.
 
-Captures run with reduced motion, so reveals and loops show their resting state. A screen that fails shows its error in the evidence; on the merge base that usually means the screen is new.
+Captures run with reduced motion and the fast-device drawing mode, so reveals and loops show their resting state and both sides draw alike. A screen that fails shows its error in the evidence; on the merge base that usually means the screen is new.
