@@ -1,0 +1,8 @@
+#!/bin/bash
+# After a checkout: dependencies, and the browser the checked-out Playwright
+# wants.
+set -euo pipefail
+
+bun install --frozen-lockfile
+# A no-op unless this Playwright is newer than the snapshot's.
+bunx playwright install chromium >/dev/null

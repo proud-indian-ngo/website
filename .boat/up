@@ -1,0 +1,36 @@
+#!/bin/bash
+# Builds the site as CI's lighthouse job does and serves it at
+# http://127.0.0.1:4321, as `checks` does. Gift a Smile comes from the mock
+# API with an open wishlist, so the page is in its fullest state whatever the
+# live Campaign is doing; sessions come from the public events feed.
+set -euo pipefail
+
+# A second run replaces the first one's servers.
+pkill -f 'preview --port 4321' || true
+pkill -f mock-gift-a-smile.ts || true
+
+nohup bun scripts/qa/mock-gift-a-smile.ts >/tmp/mock-gift-a-smile.log 2>&1 &
+for _ in $(seq 1 50); do
+  curl -sfo /dev/null http://127.0.0.1:8789/api/gift-a-smile/feed && break
+  sleep 0.2
+done
+
+events_url=$(grep -m1 '^PUBLIC_EVENTS_URL=' .env.example | cut -d= -f2-)
+PUBLIC_SITE_URL=https://proudindian.ngo \
+  PUBLIC_EVENTS_URL="$events_url" \
+  PUBLIC_GIFT_A_SMILE_API=http://127.0.0.1:8789/api/gift-a-smile \
+  PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
+  bun run build >/tmp/build.log 2>&1 || {
+  tail -40 /tmp/build.log
+  exit 1
+}
+# The site's CSP lets a page reach pi-dash only; the mock stands in for it.
+sed -i 's|connect-src '"'"'self'"'"' https://dash.proudindian.ngo|& http://127.0.0.1:8789|' dist/_headers
+
+nohup bun run preview --port 4321 --host 127.0.0.1 >/tmp/preview.log 2>&1 &
+for _ in $(seq 1 60); do
+  curl -sfo /dev/null http://127.0.0.1:4321/ && exit 0
+  sleep 1
+done
+tail -40 /tmp/preview.log
+exit 1
