@@ -282,13 +282,12 @@ async function wishlist(browser: Browser) {
     )
   );
 
-  // someone else takes a wish in the hand, and pays for five more
-  const mine = await page
-    .locator(".ga-letter")
-    .first()
-    .getAttribute("data-wish");
-  await mock(`hold/${mine}`);
-  await mock("fund/5");
+  // someone else takes a wish in the hand, and pays for five that are not in it: the draw is random
+  const hand = await letters.evaluateAll((all) =>
+    all.map((letter) => letter.getAttribute("data-wish"))
+  );
+  await mock(`hold/${hand[0]}`);
+  await mock(`fund/5/${hand.join(",")}`);
   await nextStatus(page);
   check(
     "open: a wish taken by someone else leaves the hand",
