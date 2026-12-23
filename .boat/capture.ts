@@ -25,9 +25,10 @@ async function settle(page: Page) {
 }
 
 // A busy sandbox can measure as a slow device, which swaps the header's frosted pills for solid ones
-// (src/scripts/lite.ts). Storing the fast-device decision and loading again gives both sides the same drawing.
+// (src/scripts/lite.ts). The fast-device decision is stored before the page's scripts run, and the page loads again
+// with it, so both sides draw alike.
 async function pinDrawMode(page: Page) {
-  await page.evaluate(() => sessionStorage.setItem("pi-draw", "full"));
+  await page.addInitScript(() => sessionStorage.setItem("pi-draw", "full"));
   return true;
 }
 
