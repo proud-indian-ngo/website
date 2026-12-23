@@ -64,7 +64,7 @@ const running = new Map<string, { step: string; since: number }>();
 /** a DevTools session per open page, to ask a stalled page what its script is doing */
 const sessions = new Map<string, CDPSession>();
 const LIMIT_MS = Number(process.env.LIMIT ?? 240) * 1000;
-/** one step of one page (loading, walking, measuring) taking longer than this is a stall, however slow the machine */
+/** one step of one page (loading, images, measuring) taking longer than this is a stall, however slow the machine */
 const STEP_MS = Number(process.env.STEP ?? 60) * 1000;
 const started = Date.now();
 
@@ -171,22 +171,26 @@ async function check(
     reducedMotion: "reduce",
   });
   sessions.set(name, await page.context().newCDPSession(page));
-  // with sound off: the walk's first scroll otherwise makes the page's AudioContext, and on a Linux runner with no
-  // sound card that sometimes left the page's main thread waiting on Chrome's audio service until the job timed out
-  await page.addInitScript(() => localStorage.setItem("pi-sound-off", "1"));
   at("loading");
   await page.goto(new URL(path, SITE!).href, { waitUntil: "networkidle" });
-  at("walking the page");
-  // walk the page so every lazy image has its size. The pauses are timed here, not by the page's own timers, which
-  // Chrome may throttle in the pages that run beside this one (a run once stalled here until the job timed out), and
-  // the walk is bounded by the height the page had when it started
-  const height = await page.evaluate(() => document.body.scrollHeight);
-  for (let y = 0; y < height; y += 600) {
-    await page.evaluate((to) => scrollTo(0, to), y);
-    await page.waitForTimeout(20);
-  }
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  at("loading the lazy images");
+  // each lazy image loads where the page stands, which gives it its size. Scrolling to them instead stalled the check:
+  // Playwright 1.63's Chromium sometimes never rasters a stretch painted as its images arrive, the compositor then
+  // takes no further commit, and the page's main thread waits on it for good
+  await page.evaluate(() => {
+    for (const img of document.images) img.loading = "eager";
+    return Promise.all(
+      [...document.images]
+        .filter((img) => !img.complete)
+        .map(
+          (img) =>
+            new Promise((done) => {
+              img.addEventListener("load", done, { once: true });
+              img.addEventListener("error", done, { once: true });
+            })
+        )
+    );
+  });
   if (process.env.SABOTAGE)
     await page.addStyleTag({
       content: ".mg.vol .mg-d.mg-l{left:calc(50% - 300px)!important}",
